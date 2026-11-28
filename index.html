@@ -72,9 +72,9 @@ input[type=search],input[type=text]{width:100%;height:40px;font:350 16px Inter,s
 .hidemk .ln.q:not(.cur){padding-left:14px}
 .hidemk .ln.li:has(.lp)::before{content:'•';position:absolute;left:6px;color:var(--faint)}
 .hidemk .ln.q:not(.cur)::before{content:'';position:absolute;left:0;top:.35em;bottom:.35em;width:2px;border-radius:1px;background:var(--line)}
-.hidemk .ln.task:has(.lp)::before{content:'';position:absolute;left:0;top:calc(.8em - 8px);width:16px;height:16px;box-sizing:border-box;border:1.5px solid var(--faint);border-radius:4px}
-.hidemk .ln.task.done:has(.lp)::before{background:var(--soft);border-color:var(--soft)}
-.hidemk .ln.task.done:has(.lp)::after{content:'';position:absolute;left:5px;top:calc(.8em - 5px);width:5px;height:8px;border:solid var(--bg);border-width:0 2px 2px 0;transform:rotate(45deg)}.q{color:var(--soft)}.task .mk{cursor:pointer}
+.hidemk .ln.task:has(.lp)::before{content:'';position:absolute;left:-2px;top:calc(.8em - 11px);width:22px;height:22px;background:var(--faint);-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='3.5' y='3.5' width='17' height='17' rx='4'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='3.5' y='3.5' width='17' height='17' rx='4'/%3E%3C/svg%3E") center/contain no-repeat}
+.hidemk .ln.task.done:has(.lp)::before{background:var(--soft);-webkit-mask-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='3.5' y='3.5' width='17' height='17' rx='4'/%3E%3Cpath d='M8 12.4l2.8 2.8 5.2-5.7'/%3E%3C/svg%3E");mask-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='3.5' y='3.5' width='17' height='17' rx='4'/%3E%3Cpath d='M8 12.4l2.8 2.8 5.2-5.7'/%3E%3C/svg%3E")}
+.q{color:var(--soft)}.task .mk{cursor:pointer}
 .focus .ln{color:var(--faint)}.focus .ln .mk{color:var(--line)}.focus .ln.cur{color:var(--ink)}.focus .ln.cur .mk{color:var(--faint)}
 .confirm{display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-size:15px;padding:10px 0;border-bottom:.5px solid var(--line)}
 .out{border:.5px solid var(--line)!important}
@@ -337,6 +337,11 @@ function caretIntoView(){if(!ed||document.activeElement!==ed)return;const s=getS
  let r=s.getRangeAt(0).getBoundingClientRect();if(!r.height){const L=lineOf(s.anchorNode);if(!L||!L.getBoundingClientRect)return;r=L.getBoundingClientRect()}
  const m=$('main'),b=m.getBoundingClientRect();if(r.bottom>b.bottom-16)m.scrollTop+=r.bottom-b.bottom+48;else if(r.top<b.top+8)m.scrollTop-=b.top-r.top+24}
 const barEl=$('#bar');
+{const marginTask=e=>{if(!hideMk)return null;const p=e.touches?e.touches[0]:e,eb=ed.getBoundingClientRect();if(p.clientX>eb.left+34)return null;
+  const el=document.elementFromPoint(eb.left+60,p.clientY),L=el&&el.closest&&el.closest('.ln');
+  if(!L||L.parentNode!==ed||!L.classList.contains('task')||!L.querySelector('.lp'))return null;return L};
+const onDown=e=>{const L=marginTask(e);if(L){e.preventDefault();toggleTask(L)}};
+const mn=$('main');mn.addEventListener('touchstart',e=>{if(ed)onDown(e)},{passive:false});mn.addEventListener('mousedown',e=>{if(ed&&!('ontouchstart' in window))onDown(e)});}
 {let y0=null;const m=$('main');
  m.addEventListener('touchstart',e=>{y0=(ed&&document.activeElement===ed&&document.body.classList.contains('kb'))?e.touches[0].clientY:null},{passive:true});
  m.addEventListener('touchmove',e=>{if(y0!=null&&e.touches[0].clientY-y0>60){y0=null;ed.blur()}},{passive:true});
@@ -372,10 +377,6 @@ function bind(){
   if(t==='insertParagraph'||t==='insertLineBreak'){e.preventDefault();enter()}
   else if(t==='historyUndo'||t==='historyRedo'){e.preventDefault();undo(t==='historyUndo'?-1:1)}});
  ed.addEventListener('click',e=>{const tg=e.target;if(!tg.classList||!tg.classList.contains('mk'))return;const L=lineOf(tg);if(!L||!L.classList.contains('task'))return;toggleTask(L)});
- const marginTask=e=>{if(!hideMk)return null;const p=e.touches?e.touches[0]:e,el=document.elementFromPoint(p.clientX,p.clientY),L=el&&el.closest&&el.closest('.ln');
-  if(!L||L.parentNode!==ed||!L.classList.contains('task')||!L.querySelector('.lp'))return null;return p.clientX<L.getBoundingClientRect().left+26?L:null};
- const onDown=e=>{const L=marginTask(e);if(L){e.preventDefault();toggleTask(L)}};
- ed.addEventListener('touchstart',onDown,{passive:false});ed.addEventListener('mousedown',e=>{if(!('ontouchstart' in window))onDown(e)});
  const clip=(e,cut)=>{const s=getSel();if(!s||s[0]===s[1])return;const t=readText();e.preventDefault();e.clipboardData.setData('text/plain',t.slice(s[0],s[1]));if(cut)setText(t.slice(0,s[0])+t.slice(s[1]),s[0],null,1)};
  ed.addEventListener('copy',e=>clip(e));ed.addEventListener('cut',e=>clip(e,1));
  ed.addEventListener('blur',mark);
