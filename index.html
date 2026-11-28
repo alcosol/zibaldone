@@ -268,7 +268,7 @@ async function openNote(n,caret){
 <button class="btn f" data-f="task" aria-label="Taak">${ic('task')}</button><button class="btn f" data-f="bold" aria-label="Vet">${ic('bold')}</button><button class="btn f" data-f="italic" aria-label="Cursief">${ic('italic')}</button><button class="btn f" data-f="head" aria-label="Kop">${ic('head')}</button><button class="btn f" data-f="list" aria-label="Lijst">${ic('list')}</button>
 <button class="btn" id="b-more" aria-label="Meer">${ic('more')}</button>`);
  $('#b-back').onclick=back;
- $('#b-more').onclick=()=>menu([[hideMk?'Tekens tonen':'Tekens verbergen',toggleHide],[focus?'Focusmodus uit':'Focusmodus aan',toggleFocus],['Verwijderen',askDelete]]);
+ $('#b-more').onclick=()=>menu([['Delen',share],[hideMk?'Tekens tonen':'Tekens verbergen',toggleHide],[focus?'Focusmodus uit':'Focusmodus aan',toggleFocus],['Verwijderen',askDelete]]);
  $('#view').innerHTML='<div class="ed" id="ed" contenteditable="false" spellcheck="true" autocapitalize="sentences"></div>';
  ed=$('#ed');ed.classList.toggle('focus',focus);ed.classList.toggle('hidemk',hideMk);
  if(n.text==null){ed.textContent='Laden…';
@@ -283,6 +283,9 @@ function renderNote(){if(!ed||!cur||cur.text==null)return;const w=(cur.text.repl
  else if(cur.dirty)status('Nog niet bewaard');
  else if(cur.err)status(cur.err,true);
  else status((cfg.name||'Zibaldone')+' › '+(cur.name||fname(cur.text)))}
+async function share(){const n=cur;if(!n)return;flush();const title=titleOf(n),text=n.text;
+ if(navigator.share){try{await navigator.share({title,text})}catch(e){if(e&&e.name!=='AbortError')status('Delen lukte niet',true)}return}
+ try{await navigator.clipboard.writeText(text);status('Gekopieerd')}catch(e){status('Delen lukte niet',true)}}
 function askDelete(){setTimeout(()=>menu([['Naar de prullenbak van Drive?'],['Verwijderen',doDelete,'danger'],['Annuleren',()=>{}]]),0)}
 async function doDelete(){const n=cur;clearTimeout(timer);
  if(n.fid){try{await drive.trash(n.fid)}catch(e){fail(e);return}}
