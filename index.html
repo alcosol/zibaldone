@@ -47,11 +47,11 @@ main{flex:1;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;oversc
 .st{flex:none;background:var(--bg);border-top:.5px solid var(--line);font-size:12px;color:var(--faint)}
 .st .wrap{display:flex;justify-content:center;align-items:baseline;gap:6px;padding:8px 32px;text-align:center}
 #st2:not(:empty)::before{content:'· ';}
-#st1{flex:0 1 auto}
 .kb .st{display:none}
 .auth{flex:none;border-bottom:.5px solid var(--line);background:var(--tint)}.auth .wrap{display:flex;align-items:center;justify-content:space-between;gap:12px;padding-top:8px;padding-bottom:8px;font-size:14px;color:var(--soft)}.auth button{min-height:40px;padding:0 14px;border-radius:8px;border:.5px solid var(--faint);color:var(--ink);font-size:15px}
 .st .bad{color:var(--warn)}.st button{text-decoration:underline;font-size:12px;color:inherit;margin-left:8px}
-#st1{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#st2{white-space:nowrap}
+#st1{flex:0 1 auto;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#st2{white-space:nowrap}
+.st:has(#st1:empty):has(#st2:empty){display:none}
 input[type=search],input[type=text]{width:100%;height:40px;font:var(--wb,350) 16px var(--ff);color:var(--ink);background:transparent;border:.5px solid var(--line);border-radius:8px;padding:0 12px}
 .find{padding:12px 0 2px}.find input:focus-visible{outline:none;border-color:var(--faint)}
 .rows{list-style:none;margin:0 0 32px;padding:0}
@@ -62,12 +62,11 @@ input[type=search],input[type=text]{width:100%;height:40px;font:var(--wb,350) 16
 .dot{display:inline-block;width:5px;height:5px;border-radius:3px;background:var(--faint);margin-left:6px;vertical-align:middle}
 .empty{padding:40px 0;color:var(--faint);font-size:15px}
 .ed{font-size:17px;line-height:1.6;outline:none;padding:20px 0 30vh 30px;min-height:60vh;white-space:pre-wrap;overflow-wrap:anywhere;caret-color:var(--blue)}
-.ln{min-height:1.6em}.h1{font-size:21px;line-height:1.4;font-weight:600}.h2{font-size:18px;line-height:1.5;font-weight:600;padding-top:6px}.h3{font-weight:600;padding-top:4px}
+.ln{position:relative;min-height:1.6em}.h1{font-size:21px;line-height:1.4;font-weight:600}.h2{font-size:18px;line-height:1.5;font-weight:600;padding-top:6px}.h3{font-weight:600;padding-top:4px}
 .hang{display:inline-block;width:30px;margin-left:-30px;font-size:17px;font-weight:var(--wb,350);white-space:pre}
 .mk{color:var(--faint);font-weight:var(--wb,350)}.b{font-weight:600}.i{font-style:italic}.lk{color:var(--blue)}
 .cd{font-family:"JetBrains Mono",ui-monospace,monospace;font-size:.85em;background:var(--tint);border-radius:4px;padding:0 3px}
 .done .tx{text-decoration:line-through;color:var(--soft)}
-.ln{position:relative}
 .hidemk .ln:not(.cur) .hx,.hidemk .ln .lp{display:none}
 .ed.hidemk{padding-left:0}
 .hidemk .hang{display:inline;width:auto;margin-left:0}
@@ -79,14 +78,12 @@ input[type=search],input[type=text]{width:100%;height:40px;font:var(--wb,350) 16
 .hidemk .ln.task.done:has(.lp)::before{background:var(--soft);-webkit-mask-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='3.5' y='3.5' width='17' height='17' rx='4'/%3E%3Cpath d='M8 12.4l2.8 2.8 5.2-5.7'/%3E%3C/svg%3E");mask-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='3.5' y='3.5' width='17' height='17' rx='4'/%3E%3Cpath d='M8 12.4l2.8 2.8 5.2-5.7'/%3E%3C/svg%3E")}
 .q{color:var(--soft)}.task .mk{cursor:pointer}
 .focus .ln{color:var(--faint)}.focus .ln .mk{color:var(--line)}.focus .ln.cur{color:var(--ink)}.focus .ln.cur .mk{color:var(--faint)}
-.confirm{display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-size:15px;padding:10px 0;border-bottom:.5px solid var(--line)}
 .out{border:.5px solid var(--line)!important}
 .panel{padding:24px 0 48px}.panel h1{font-size:23px;line-height:1.3;font-weight:500;margin:0 0 8px}
 .panel h2{font-size:16px;font-weight:500;margin:28px 0 6px}.panel p{color:var(--soft);margin:0 0 12px;max-width:60ch;font-size:15px}
 .stack{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
 .err{color:var(--warn);font-size:14px;margin-top:8px;min-height:1.2em}
 pre{font:12px/1.5 "JetBrains Mono",monospace;background:var(--tint);padding:12px;border-radius:8px;overflow-x:auto;white-space:pre-wrap;word-break:break-all;max-height:260px}
-.foot{font-size:13px;color:var(--faint)}
 </style>
 </head>
 <body>
@@ -100,7 +97,6 @@ pre{font:12px/1.5 "JetBrains Mono",monospace;background:var(--tint);padding:12px
 const $=s=>document.querySelector(s);
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const LS={get(k,d){try{const v=localStorage.getItem('zib:'+k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem('zib:'+k,JSON.stringify(v))}catch(e){}},del(k){try{localStorage.removeItem('zib:'+k)}catch(e){}}};
-const SRV='Google Drive';
 const FONTS={inter:'Inter',raleway:'Raleway',figtree:'Figtree',dmsans:'DM Sans',source:'Source Sans 3'},WB={inter:350,raleway:420,figtree:380,dmsans:350,source:400};
 const setFont=f=>{if(!FONTS[f])f='inter';document.documentElement.style.setProperty('--ff',`'${FONTS[f]}',system-ui,sans-serif`);document.documentElement.style.setProperty('--wb',WB[f]);LS.set('font',f)};setFont(LS.get('font','inter'));
 const ICON={
@@ -114,19 +110,20 @@ const ICON={
  head:'<path d="M6.5 5v14M17.5 5v14M6.5 12h11"/>',
  list:'<circle class="dot" cx="5" cy="7" r="1.3"/><circle class="dot" cx="5" cy="12" r="1.3"/><circle class="dot" cx="5" cy="17" r="1.3"/><path d="M9.5 7H20M9.5 12H20M9.5 17H20"/>'
 };
-const ic=(n,label)=>`<svg viewBox="0 0 24 24" aria-hidden="true">${ICON[n]}</svg>${label?'<span>'+label+'</span>':''}`;
+const ic=n=>`<svg viewBox="0 0 24 24" aria-hidden="true">${ICON[n]}</svg>`;
 
 let cfg=LS.get('cfg',{}),notes=LS.get('notes',[]),cur=null,q='',showFind=false,focus=LS.get('focus',false),hideMk=LS.get('hide',false),lastRaw='',ed=null,timer=null,hist=[],hi=-1,lastPush=0;
 const CLIENT_ID='944670607121-bg0sthlffrqt0flgh9re5qp8e8nqqifo.apps.googleusercontent.com',SCOPE='https://www.googleapis.com/auth/drive.file',API='https://www.googleapis.com/drive/v3/files',UP='https://www.googleapis.com/upload/drive/v3/files',FIELDS='id,name,modifiedTime,version,trashed,webViewLink';
 let auth=LS.get('auth',null),tc=null,afterAuth=null;
 notes.forEach(n=>{n.saving=false;n.again=false;n.busy=false});
-const persist=()=>LS.set('notes',notes.map(({saving,again,...n})=>n));
+let pT=null;
+function persistNow(){clearTimeout(pT);pT=null;const all=notes.map(({saving,again,busy,...n})=>n);
+ try{localStorage.setItem('zib:notes',JSON.stringify(all))}catch(e){try{localStorage.setItem('zib:notes',JSON.stringify(all.map(n=>n.dirty?n:{...n,text:null,base:null})))}catch(e2){}}}
+const persist=()=>{if(!pT)pT=setTimeout(persistNow,400)};
 const uid=()=>Math.random().toString(36).slice(2,10)+Date.now().toString(36);
 const tsOf=n=>n.t||Date.parse(n.mtime||0)||0;
-const clock=()=>new Date().toLocaleTimeString('nl-BE',{hour:'2-digit',minute:'2-digit'});
 const when=m=>{const d=new Date(m),n=new Date();return d.toDateString()===n.toDateString()?d.toLocaleTimeString('nl-BE',{hour:'2-digit',minute:'2-digit'}):d.toLocaleDateString('nl-BE',{day:'numeric',month:'short',year:d.getFullYear()===n.getFullYear()?undefined:'numeric'})};
 const stamp=()=>{const d=new Date(),p=x=>String(x).padStart(2,'0');return d.getFullYear()+p(d.getMonth()+1)+p(d.getDate())+'-'+p(d.getHours())+p(d.getMinutes())};
-const dec=b=>new TextDecoder().decode(Uint8Array.from(atob(String(b).replace(/\s/g,'')),c=>c.charCodeAt(0)));
 const firstLine=t=>(t.split('\n').find(x=>x.trim())||'').replace(/^#+\s*/,'').replace(/[*_`\[\]]/g,'').trim();
 const fname=t=>(firstLine(t).replace(/[\/\\:?"<>|*]/g,'-').slice(0,80).trim()||'Naamloos')+'.md';
 const titleOf=n=>n.text!=null?(firstLine(n.text)||'Naamloos'):String(n.name||'Naamloos').replace(/\.(md|markdown|txt)$/i,'');
@@ -194,7 +191,7 @@ async function refresh(){
  }catch(e){fail(e,refresh)}
 }
 let lastSync=0;let loading=0;
-function preload(){const todo=notes.filter(n=>n.text==null&&n.fid&&!n.busy).sort((a,b)=>tsOf(b)-tsOf(a)).slice(0,40);
+function preload(){const todo=notes.filter(n=>n.text==null&&n.fid&&!n.busy).sort((a,b)=>tsOf(b)-tsOf(a)).slice(0,500);
  const next=()=>{if(loading>=3||!valid())return;const n=todo.shift();if(!n)return;loading++;n.busy=true;
   drive.read(n.fid).then(t=>{if(n.text==null){n.text=t;n.base=t;persist();rows()}}).catch(()=>{}).finally(()=>{n.busy=false;loading--;next()});next()};
  next();next();next()}
@@ -205,7 +202,7 @@ async function save(n){
  if(!valid()){if(n===cur)renderNote();return}
  if(!cfg.folder){refresh();return}
  if(n.saving){n.again=true;return}
- if(!n.text.replace(/[#\s]/g,''))return;
+ if(!n.fid&&!n.text.replace(/[#\s]/g,''))return;
  n.saving=true;n.failed=false;n.err=null;if(n===cur)renderNote();
  const snap=n.text,name=fname(snap);
  try{
@@ -223,7 +220,7 @@ async function save(n){
  if(n.again){n.again=false;if(n.dirty&&!n.failed)save(n)}
 }
 function flush(){clearTimeout(timer);if(cur&&cur.dirty)save(cur)}
-document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')flush();else if(!cur&&Date.now()-lastSync>30000)refresh()});
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'){flush();persistNow()}else if(!cur&&Date.now()-lastSync>30000)refresh()});
 
 function bar(html){$('#bar').innerHTML=html;$('#menu').hidden=true}
 function renderList(){
@@ -245,7 +242,7 @@ function rows(){
  el.innerHTML=l.map(n=>`<li><button data-k="${esc(n.k)}"><div class="t"><span>${esc(titleOf(n))}${n.dirty?'<span class="dot" title="Nog niet in Drive"></span>':''}</span><span>${tsOf(n)?esc(when(tsOf(n))):''}</span></div><div class="p">${esc(previewOf(n))}</div></button></li>`).join('');
 }
 function moreList(){menu([['Drive nakijken',refresh],['Instellingen',renderSettings]])}
-function newNote(){const n={k:uid(),fid:null,name:null,text:'# ',base:'',mtime:null,t:Date.now(),dirty:false,canTrash:true};notes.push(n);openNote(n,2)}
+function newNote(){const n={k:uid(),fid:null,name:null,text:'# ',base:'',mtime:null,t:Date.now(),dirty:false};notes.push(n);openNote(n,2)}
 function back(){flush();if(cur&&!cur.fid&&!cur.text.replace(/[#\s]/g,''))notes=notes.filter(n=>n!==cur);persist();status('');renderList();if(Date.now()-lastSync>30000)refresh()}
 
 async function openNote(n,caret){
@@ -255,7 +252,7 @@ async function openNote(n,caret){
 <button class="btn" id="b-more" aria-label="Meer">${ic('more')}</button>`);
  $('#b-back').onclick=back;
  $('#b-more').onclick=()=>menu([[hideMk?'Tekens tonen':'Tekens verbergen',toggleHide],[focus?'Focusmodus uit':'Focusmodus aan',toggleFocus],['Verwijderen',askDelete]]);
- $('#view').innerHTML='<div id="msg"></div><div class="ed" id="ed" contenteditable="false" spellcheck="true" autocapitalize="sentences"></div>';
+ $('#view').innerHTML='<div class="ed" id="ed" contenteditable="false" spellcheck="true" autocapitalize="sentences"></div>';
  ed=$('#ed');ed.classList.toggle('focus',focus);ed.classList.toggle('hidemk',hideMk);
  if(n.text==null){ed.textContent='Laden…';
   try{const t=await drive.read(n.fid);if(cur!==n)return;n.text=t;n.base=t;persist()}catch(e){if(cur!==n)return;ed.textContent='';fail(e,()=>openNote(n));return}}
@@ -338,7 +335,8 @@ function toggleTask(L){const i=[...ed.childNodes].indexOf(L);if(i<0)return;const
 function toggleHide(){hideMk=!hideMk;LS.set('hide',hideMk);if(ed)ed.classList.toggle('hidemk',hideMk)}
 function toggleFocus(){focus=!focus;LS.set('focus',focus);if(ed)ed.classList.toggle('focus',focus)}
 function fmt(f){if(!ed||!cur)return;if(f==='bold')wrap('**');else if(f==='italic')wrap('*');else lines(f)}
-function fit(){const vv=window.visualViewport;document.body.style.height=Math.round(vv?vv.height:innerHeight)+'px';document.body.classList.toggle('kb',!!vv&&vv.height<innerHeight-120);if(scrollY||scrollX)scrollTo(0,0);caretIntoView()}
+let lastH=0;
+function fit(){const vv=window.visualViewport,h=Math.round(vv?vv.height:innerHeight);document.body.classList.toggle('kb',!!vv&&vv.height<innerHeight-120);if(scrollY||scrollX)scrollTo(0,0);if(h!==lastH){lastH=h;document.body.style.height=h+'px';caretIntoView()}}
 function caretIntoView(){if(!ed||document.activeElement!==ed)return;const s=getSelection();if(!s.rangeCount)return;
  let r=s.getRangeAt(0).getBoundingClientRect();if(!r.height){const L=lineOf(s.anchorNode);if(!L||!L.getBoundingClientRect)return;r=L.getBoundingClientRect()}
  const m=$('main'),b=m.getBoundingClientRect();if(r.bottom>b.bottom-16)m.scrollTop+=r.bottom-b.bottom+48;else if(r.top<b.top+8)m.scrollTop-=b.top-r.top+24}
@@ -356,7 +354,7 @@ barEl.addEventListener('pointerdown',e=>{const b=e.target.closest('button[data-f
 barEl.addEventListener('click',e=>{const b=e.target.closest('button[data-f]');if(b&&e.detail===0)fmt(b.dataset.f)});
 if(window.navigator.standalone===true||matchMedia('(display-mode: standalone)').matches)document.documentElement.classList.add('sa');
 if(window.visualViewport){visualViewport.addEventListener('resize',fit);visualViewport.addEventListener('scroll',fit)}
-addEventListener('resize',fit);addEventListener('scroll',()=>{if(scrollY)scrollTo(0,0)});fit();
+addEventListener('pagehide',persistNow);addEventListener('resize',fit);addEventListener('scroll',()=>{if(scrollY)scrollTo(0,0)});fit();
 function enter(){const s=getSel();if(!s)return;const t=readText(),c=s[0],ls=t.lastIndexOf('\n',c-1)+1,le=t.indexOf('\n',c),lt=t.slice(ls,le<0?t.length:le);
  const m=lt.match(/^(\s*)([-*] \[[ xX]\] |[-*] |(\d+)\. )/);
  if(m&&c>=ls+m[0].length){if(lt.trim()===m[0].trim()){setText(t.slice(0,ls)+t.slice(ls+m[0].length),ls,null,1);return}
@@ -391,7 +389,7 @@ document.addEventListener('selectionchange',mark);
 
 function renderSettings(){
  cur=null;ed=null;
- bar(`<button class="btn" id="b-back">${ic('back','Notities')}</button><span style="flex:1"></span>`);
+ bar(`<button class="btn" id="b-back" aria-label="Terug naar notities">${ic('back')}</button><span style="flex:1"></span>`);
  $('#b-back').onclick=renderList;
  $('#view').innerHTML=`<div class="panel"><h1>Instellingen</h1>
  <h2>Map</h2><p id="s-folder"></p>
