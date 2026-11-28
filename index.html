@@ -54,7 +54,13 @@ main{flex:1;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;oversc
 .st:has(#st1:empty):has(#st2:empty){display:none}
 input[type=search],input[type=text]{width:100%;height:40px;font:var(--wb,350) 16px var(--ff);color:var(--ink);background:transparent;border:.5px solid var(--line);border-radius:8px;padding:0 12px}
 .find{padding:12px 0 2px}.find input:focus-visible{outline:none;border-color:var(--faint)}
-.rows{list-style:none;margin:0 0 32px;padding:0}
+.hero{padding:22px 0 4px}.big{font-size:34px;line-height:1.1;font-weight:650;letter-spacing:-.02em;margin:0;display:flex;align-items:flex-end;gap:4px}.big i{display:inline-block;width:3px;height:29px;background:var(--blue);border-radius:2px;margin-bottom:2px}
+.sub{margin:8px 0 0;color:var(--faint);font-size:14px}
+.grp{margin:26px 0 0;font-size:13px;font-weight:600;color:var(--faint);letter-spacing:.01em}
+.brand{opacity:0;transition:opacity .15s}.scrolled .brand{opacity:1}
+.rows li:last-child button{border-bottom:0}
+#list{padding-bottom:40px}
+.rows{list-style:none;margin:0;padding:0}
 .rows button{display:block;width:100%;text-align:left;padding:14px 0;border-bottom:.5px solid var(--line)}
 .rows .t{display:flex;justify-content:space-between;align-items:baseline;gap:12px;font-weight:600;font-size:17px;line-height:1.35}
 .rows .t span:last-child{font-weight:var(--wb,350);font-size:13px;color:var(--faint);white-space:nowrap}
@@ -79,8 +85,8 @@ input[type=search],input[type=text]{width:100%;height:40px;font:var(--wb,350) 16
 .q{color:var(--soft)}.task .mk{cursor:pointer}
 .focus .ln{color:var(--faint)}.focus .ln .mk{color:var(--line)}.focus .ln.cur{color:var(--ink)}.focus .ln.cur .mk{color:var(--faint)}
 .out{border:.5px solid var(--line)!important}
-.panel{padding:24px 0 48px}.panel h1{font-size:23px;line-height:1.3;font-weight:500;margin:0 0 8px}
-.panel h2{font-size:16px;font-weight:500;margin:28px 0 6px}.panel p{color:var(--soft);margin:0 0 12px;max-width:60ch;font-size:15px}
+.panel{padding:22px 0 48px}.panel h1{font-size:34px;line-height:1.1;font-weight:650;letter-spacing:-.02em;margin:0 0 8px}
+.panel h2{font-size:13px;font-weight:600;color:var(--faint);letter-spacing:.01em;margin:30px 0 8px}.panel p{color:var(--soft);margin:0 0 12px;max-width:60ch;font-size:15px}
 .stack{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
 .err{color:var(--warn);font-size:14px;margin-top:8px;min-height:1.2em}
 pre{font:12px/1.5 "JetBrains Mono",monospace;background:var(--tint);padding:12px;border-radius:8px;overflow-x:auto;white-space:pre-wrap;word-break:break-all;max-height:260px}
@@ -224,22 +230,31 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState===
 
 function bar(html){$('#bar').innerHTML=html;$('#menu').hidden=true}
 function renderList(){
- cur=null;ed=null;
- bar(`<span class="brand">Zibaldone<i aria-hidden="true"></i></span><button class="btn${showFind?' on':''}" id="b-find" aria-label="Zoeken" aria-pressed="${showFind}">${ic('search')}</button><button class="btn" id="b-new" aria-label="Nieuwe notitie">${ic('plus')}</button><button class="btn" id="b-more" aria-label="Meer">${ic('more')}</button>`);
+ cur=null;ed=null;document.body.classList.remove('scrolled');$('main').scrollTop=0;
+ bar(`<span class="brand" aria-hidden="true">Zibaldone<i></i></span><button class="btn${showFind?' on':''}" id="b-find" aria-label="Zoeken" aria-pressed="${showFind}">${ic('search')}</button><button class="btn" id="b-new" aria-label="Nieuwe notitie">${ic('plus')}</button><button class="btn" id="b-more" aria-label="Meer">${ic('more')}</button>`);
  $('#b-find').onclick=()=>{showFind=!showFind;if(!showFind)q='';renderList();if(showFind)$('#q').focus()};
  $('#b-more').onclick=moreList;$('#b-new').onclick=newNote;
- $('#view').innerHTML=`<div class="find"${showFind?'':' hidden'}><input type="search" id="q" placeholder="Zoeken" value="${esc(q)}" aria-label="Zoeken" autocomplete="off"></div><ul class="rows" id="rows"></ul>`;
+ $('#view').innerHTML=`<header class="hero"><h1 class="big">Zibaldone<i aria-hidden="true"></i></h1><p class="sub" id="sub"></p></header><div class="find"${showFind?'':' hidden'}><input type="search" id="q" placeholder="Zoeken" value="${esc(q)}" aria-label="Zoeken" autocomplete="off"></div><div id="rows"></div>`;
  const qi=$('#q');qi.oninput=()=>{q=qi.value;rows()};
  qi.onkeydown=e=>{if(e.key==='Escape'){q='';showFind=false;renderList()}};
  $('#rows').onclick=e=>{const b=e.target.closest('button[data-k]');if(b)openNote(notes.find(n=>n.k===b.dataset.k))};
  rows();
 }
+function grp(ts){if(!ts)return 'Eerder';const d=new Date(ts),n=new Date(),sod=x=>new Date(x.getFullYear(),x.getMonth(),x.getDate()).getTime(),diff=Math.round((sod(n)-sod(d))/864e5);
+ if(diff<=0)return 'Vandaag';if(diff===1)return 'Gisteren';if(diff<7)return 'Deze week';
+ const m=d.toLocaleDateString('nl-BE',{month:'long',year:d.getFullYear()===n.getFullYear()?undefined:'numeric'});return m.charAt(0).toUpperCase()+m.slice(1)}
+function stampFor(ts,g){const d=new Date(ts);if(g==='Vandaag'||g==='Gisteren')return d.toLocaleTimeString('nl-BE',{hour:'2-digit',minute:'2-digit'});
+ if(g==='Deze week')return d.toLocaleDateString('nl-BE',{weekday:'long'});return when(ts)}
 function rows(){
  const el=$('#rows');if(cur||!el)return;
  const ql=q.toLowerCase(),l=notes.filter(n=>!ql||(titleOf(n)+'\n'+(n.text||'')).toLowerCase().includes(ql)).sort((a,b)=>tsOf(b)-tsOf(a));
- count(notes.length===1?'1 notitie':notes.length+' notities');
- if(!l.length){el.innerHTML=`<li class="empty">${q?'Niets gevonden.':!valid()&&!cfg.folder?'Meld je aan bij Google om je notities te laden.':'Nog geen notities. Begin met +.'}</li>`;return}
- el.innerHTML=l.map(n=>`<li><button data-k="${esc(n.k)}"><div class="t"><span>${esc(titleOf(n))}${n.dirty?'<span class="dot" title="Nog niet in Drive"></span>':''}</span><span>${tsOf(n)?esc(when(tsOf(n))):''}</span></div><div class="p">${esc(previewOf(n))}</div></button></li>`).join('');
+ const today=new Date().toLocaleDateString('nl-BE',{weekday:'long',day:'numeric',month:'long'});
+ $('#sub').textContent=(notes.length===1?'1 notitie':notes.length+' notities')+' · '+today;count('');
+ if(!l.length){el.innerHTML=`<p class="empty">${q?'Niets gevonden.':!valid()&&!cfg.folder?'Meld je aan bij Google om je notities te laden.':'Nog geen notities. Tik op + om te beginnen.'}</p>`;return}
+ let html='',g=null;
+ for(const n of l){const gg=grp(tsOf(n));if(gg!==g){if(g!==null)html+='</ul>';html+=`<h2 class="grp">${esc(gg)}</h2><ul class="rows">`;g=gg}
+  html+=`<li><button data-k="${esc(n.k)}"><div class="t"><span>${esc(titleOf(n))}${n.dirty?'<span class="dot" title="Nog niet in Drive"></span>':''}</span><span>${tsOf(n)?esc(stampFor(tsOf(n),gg)):''}</span></div><div class="p">${esc(previewOf(n))}</div></button></li>`}
+ el.innerHTML=html+'</ul>';
 }
 function moreList(){menu([['Drive nakijken',refresh],['Instellingen',renderSettings]])}
 function newNote(){const n={k:uid(),fid:null,name:null,text:'# ',base:'',mtime:null,t:Date.now(),dirty:false};notes.push(n);openNote(n,2)}
@@ -341,6 +356,7 @@ function caretIntoView(){if(!ed||document.activeElement!==ed)return;const s=getS
  let r=s.getRangeAt(0).getBoundingClientRect();if(!r.height){const L=lineOf(s.anchorNode);if(!L||!L.getBoundingClientRect)return;r=L.getBoundingClientRect()}
  const m=$('main'),b=m.getBoundingClientRect();if(r.bottom>b.bottom-16)m.scrollTop+=r.bottom-b.bottom+48;else if(r.top<b.top+8)m.scrollTop-=b.top-r.top+24}
 const barEl=$('#bar');
+$('main').addEventListener('scroll',()=>document.body.classList.toggle('scrolled',!cur&&$('main').scrollTop>30),{passive:true});
 {const marginTask=e=>{if(!hideMk)return null;const p=e.touches?e.touches[0]:e,eb=ed.getBoundingClientRect();if(p.clientX>eb.left+34)return null;
   const el=document.elementFromPoint(eb.left+60,p.clientY),L=el&&el.closest&&el.closest('.ln');
   if(!L||L.parentNode!==ed||!L.classList.contains('task')||!L.querySelector('.lp'))return null;return L};
