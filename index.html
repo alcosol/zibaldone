@@ -21,12 +21,12 @@
    PICTURE: the page itself; the text is the only image.
    COLOUR and TYPE: paper white or night grey, ink, one blue caret; Inter throughout.
    LAYOUT: one centred column of about 680px, a thin bar on top, nothing beside it. */
-:root{color-scheme:light dark;--bg:light-dark(#ffffff,#1a1a1a);--ink:light-dark(#1f1f1e,#e6e6e4);--soft:light-dark(#6b6b67,#9b9b97);--faint:light-dark(#a3a39e,#64645f);--line:light-dark(#e8e8e4,#2c2c2a);--tint:light-dark(#f3f3f0,#242424);--blue:light-dark(#2563eb,#6b9fff);--warn:light-dark(#9a4a06,#e9a25f)}
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#1a1a1a);--ink:light-dark(#1f1f1e,#e6e6e4);--soft:light-dark(#6b6b67,#9b9b97);--faint:light-dark(#a3a39e,#64645f);--line:light-dark(#e8e8e4,#2c2c2a);--tint:light-dark(#f3f3f0,#242424);--blue:light-dark(#2563eb,#6b9fff);--danger:light-dark(#c0392b,#ff7466);--warn:light-dark(#9a4a06,#e9a25f)}
 :root{--ff:Inter,system-ui,sans-serif}body{font-variant-numeric:lining-nums}
 .fontpick{display:flex;gap:8px;flex-wrap:wrap}.fontpick button{min-height:44px;padding:0 16px;border-radius:8px;border:.5px solid var(--line);font-size:16px;color:var(--soft)}.fontpick button.on{border-color:var(--ink);color:var(--ink)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
-body{position:relative;margin:0;background:var(--bg);color:var(--ink);font:350 16px/1.6 var(--ff);overflow:hidden;-webkit-text-size-adjust:100%;height:100vh;height:100dvh;display:flex;flex-direction:column;overscroll-behavior:none}
+body{position:relative;margin:0;background:var(--bg);color:var(--ink);font:var(--wb,350) 16px/1.6 var(--ff);overflow:hidden;-webkit-text-size-adjust:100%;height:100vh;height:100dvh;display:flex;flex-direction:column;overscroll-behavior:none}
 html{overflow:hidden;height:100%}
 button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
 button:focus-visible,input:focus-visible{outline:2px solid var(--blue);outline-offset:2px;border-radius:6px}
@@ -34,7 +34,7 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--blue);outline-o
 .bar{flex:none;z-index:5;background:var(--bg);border-bottom:.5px solid var(--line)}
 .sa .bar{padding-top:14px}
 .bar .wrap{display:flex;align-items:center;gap:0;min-height:48px;padding-left:8px;padding-right:8px}
-.brand{font-weight:600;font-size:17px;flex:1;padding-left:10px}
+.brand{font-weight:600;font-size:19px;letter-spacing:-.01em;flex:1;padding-left:10px;display:flex;align-items:center;gap:3px}.brand i{display:inline-block;width:2px;height:20px;background:var(--blue);border-radius:1px}
 .btn{min-height:40px;min-width:40px;padding:0 10px;border-radius:8px;color:var(--soft);display:inline-flex;align-items:center;justify-content:center;gap:4px;font-size:15px}
 .btn:hover{background:var(--tint)}.btn.f{min-width:40px}.btn.f:active{background:var(--tint);color:var(--ink)}.btn.on{color:var(--ink);background:var(--tint)}
 .btn svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;display:block}
@@ -42,7 +42,7 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--blue);outline-o
 .bar .btn{width:40px;padding:0}#b-back{width:auto;padding:0 10px}
 .menu{position:absolute;right:8px;z-index:20;min-width:200px;background:var(--bg);border:.5px solid var(--line);border-radius:12px;box-shadow:0 8px 24px rgba(0,0,0,.12);padding:4px 0}.menu .wrap{display:flex;flex-direction:column;padding:0}
 .menu[hidden]{display:none}
-.menu button{text-align:left;padding:11px 16px;font-size:15px;color:var(--ink)}.menu button+button{border-top:.5px solid var(--line)}.menu button:active,.menu button:hover{background:var(--tint)}
+.menu button{text-align:left;padding:11px 16px;font-size:15px;color:var(--ink)}.menu button+button,.menu .mnote+button{border-top:.5px solid var(--line)}.menu .mnote{padding:11px 16px 9px;font-size:13px;color:var(--soft)}.menu .danger{color:var(--danger)}.menu button:active,.menu button:hover{background:var(--tint)}
 main{flex:1;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
 .st{flex:none;background:var(--bg);border-top:.5px solid var(--line);font-size:12px;color:var(--faint)}
 .st .wrap{display:flex;justify-content:center;align-items:baseline;gap:6px;padding:8px 32px;text-align:center}
@@ -52,19 +52,19 @@ main{flex:1;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;oversc
 .auth{flex:none;border-bottom:.5px solid var(--line);background:var(--tint)}.auth .wrap{display:flex;align-items:center;justify-content:space-between;gap:12px;padding-top:8px;padding-bottom:8px;font-size:14px;color:var(--soft)}.auth button{min-height:40px;padding:0 14px;border-radius:8px;border:.5px solid var(--faint);color:var(--ink);font-size:15px}
 .st .bad{color:var(--warn)}.st button{text-decoration:underline;font-size:12px;color:inherit;margin-left:8px}
 #st1{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#st2{white-space:nowrap}
-input[type=search],input[type=text]{width:100%;height:40px;font:350 16px var(--ff);color:var(--ink);background:transparent;border:.5px solid var(--line);border-radius:8px;padding:0 12px}
+input[type=search],input[type=text]{width:100%;height:40px;font:var(--wb,350) 16px var(--ff);color:var(--ink);background:transparent;border:.5px solid var(--line);border-radius:8px;padding:0 12px}
 .find{padding:12px 0 2px}.find input:focus-visible{outline:none;border-color:var(--faint)}
 .rows{list-style:none;margin:0 0 32px;padding:0}
-.rows button{display:block;width:100%;text-align:left;padding:12px 0;border-bottom:.5px solid var(--line)}
-.rows .t{display:flex;justify-content:space-between;gap:12px;font-weight:500;font-size:15px}
-.rows .t span:last-child{font-weight:400;font-size:12px;color:var(--faint);white-space:nowrap}
-.rows .p{font-size:13px;color:var(--soft);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:2px;min-height:1.4em}
+.rows button{display:block;width:100%;text-align:left;padding:14px 0;border-bottom:.5px solid var(--line)}
+.rows .t{display:flex;justify-content:space-between;align-items:baseline;gap:12px;font-weight:600;font-size:17px;line-height:1.35}
+.rows .t span:last-child{font-weight:var(--wb,350);font-size:13px;color:var(--faint);white-space:nowrap}
+.rows .p{font-size:15px;color:var(--soft);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:2px;min-height:1.4em}
 .dot{display:inline-block;width:5px;height:5px;border-radius:3px;background:var(--faint);margin-left:6px;vertical-align:middle}
 .empty{padding:40px 0;color:var(--faint);font-size:15px}
 .ed{font-size:17px;line-height:1.6;outline:none;padding:20px 0 30vh 30px;min-height:60vh;white-space:pre-wrap;overflow-wrap:anywhere;caret-color:var(--blue)}
 .ln{min-height:1.6em}.h1{font-size:21px;line-height:1.4;font-weight:600}.h2{font-size:18px;line-height:1.5;font-weight:600;padding-top:6px}.h3{font-weight:600;padding-top:4px}
-.hang{display:inline-block;width:30px;margin-left:-30px;font-size:17px;font-weight:400;white-space:pre}
-.mk{color:var(--faint);font-weight:400}.b{font-weight:700}.i{font-style:italic}.lk{color:var(--blue)}
+.hang{display:inline-block;width:30px;margin-left:-30px;font-size:17px;font-weight:var(--wb,350);white-space:pre}
+.mk{color:var(--faint);font-weight:var(--wb,350)}.b{font-weight:600}.i{font-style:italic}.lk{color:var(--blue)}
 .cd{font-family:"JetBrains Mono",ui-monospace,monospace;font-size:.85em;background:var(--tint);border-radius:4px;padding:0 3px}
 .done .tx{text-decoration:line-through;color:var(--soft)}
 .ln{position:relative}
@@ -101,8 +101,8 @@ const $=s=>document.querySelector(s);
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const LS={get(k,d){try{const v=localStorage.getItem('zib:'+k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem('zib:'+k,JSON.stringify(v))}catch(e){}},del(k){try{localStorage.removeItem('zib:'+k)}catch(e){}}};
 const SRV='Google Drive';
-const FONTS={inter:'Inter',raleway:'Raleway',figtree:'Figtree',dmsans:'DM Sans',source:'Source Sans 3'};
-const setFont=f=>{if(!FONTS[f])f='inter';document.documentElement.style.setProperty('--ff',`'${FONTS[f]}',system-ui,sans-serif`);LS.set('font',f)};setFont(LS.get('font','inter'));
+const FONTS={inter:'Inter',raleway:'Raleway',figtree:'Figtree',dmsans:'DM Sans',source:'Source Sans 3'},WB={inter:350,raleway:420,figtree:380,dmsans:350,source:400};
+const setFont=f=>{if(!FONTS[f])f='inter';document.documentElement.style.setProperty('--ff',`'${FONTS[f]}',system-ui,sans-serif`);document.documentElement.style.setProperty('--wb',WB[f]);LS.set('font',f)};setFont(LS.get('font','inter'));
 const ICON={
  plus:'<path d="M12 5v14M5 12h14"/>',
  back:'<path d="M15 5l-7 7 7 7"/>',
@@ -136,7 +136,7 @@ const previewOf=n=>{if(n.text==null)return '';const l=n.text.split('\n').filter(
 function errMsg(e){const c=e&&e.code;return({auth:'Aanmelden bij Google nodig.',offline:'Geen verbinding.',notfound:'Bestand niet gevonden in Drive.',forbidden:'Google Drive weigert de toegang.',server:'Google Drive antwoordt niet. Probeer het zo opnieuw.',gis:'De aanmeldmodule van Google laadde niet. Herlaad de pagina.'}[c])||('Er liep iets mis ('+(c||e&&e.message||'onbekend')+').')}
 function status(msg,bad,retry,label){const s=$('#st1');s.className=bad?'bad':'';s.textContent=msg||'';if(retry){const b=document.createElement('button');b.textContent=label||'Opnieuw';b.onclick=retry;s.appendChild(b)}}
 const count=t=>$('#st2').textContent=t||'';
-function menu(items){const m=$('#menu'),i=$('#menu-in');if(!m.hidden){m.hidden=true;return}i.innerHTML='';items.forEach(([l,fn])=>{const b=document.createElement('button');b.textContent=l;b.onclick=()=>{m.hidden=true;fn()};i.appendChild(b)});
+function menu(items){const m=$('#menu'),i=$('#menu-in');if(!m.hidden){m.hidden=true;return}i.innerHTML='';items.forEach(([l,fn,cls])=>{if(!fn){const p=document.createElement('div');p.className='mnote';p.textContent=l;i.appendChild(p);return}const b=document.createElement('button');b.textContent=l;if(cls)b.className=cls;b.onclick=()=>{m.hidden=true;fn()};i.appendChild(b)});
  const r=$('#bar').getBoundingClientRect();m.style.top=Math.round(r.bottom+4)+'px';m.hidden=false}
 document.addEventListener('pointerdown',e=>{const m=$('#menu');if(!m.hidden&&!m.contains(e.target)&&!e.target.closest('#b-more'))m.hidden=true},true);
 
@@ -189,7 +189,7 @@ async function refresh(){
    if(!n)notes.push({k:uid(),fid:f.id,name:f.name,text:null,base:null,ver:f.version,mtime:f.modifiedTime,t:0,dirty:false});
    else if(n.ver!==f.version&&!n.dirty&&n!==cur){n.text=null;n.base=null;n.ver=f.version;n.mtime=f.modifiedTime;n.name=f.name;n.t=0}}
   notes=notes.filter(n=>!n.fid||seen.has(n.fid)||n.dirty||n===cur);
-  persist();lastSync=Date.now();if(!cur){status('Drive › '+(cfg.name||'Zibaldone'));rows()}else renderNote();preload();
+  persist();lastSync=Date.now();if(!cur){status('');rows()}else renderNote();preload();
   for(const n of notes)if(n.dirty&&n!==cur&&!n.saving)await save(n);
  }catch(e){fail(e,refresh)}
 }
@@ -228,7 +228,7 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState===
 function bar(html){$('#bar').innerHTML=html;$('#menu').hidden=true}
 function renderList(){
  cur=null;ed=null;
- bar(`<span class="brand">Notities</span><button class="btn${showFind?' on':''}" id="b-find" aria-label="Zoeken" aria-pressed="${showFind}">${ic('search')}</button><button class="btn" id="b-new" aria-label="Nieuwe notitie">${ic('plus')}</button><button class="btn" id="b-more" aria-label="Meer">${ic('more')}</button>`);
+ bar(`<span class="brand">Zibaldone<i aria-hidden="true"></i></span><button class="btn${showFind?' on':''}" id="b-find" aria-label="Zoeken" aria-pressed="${showFind}">${ic('search')}</button><button class="btn" id="b-new" aria-label="Nieuwe notitie">${ic('plus')}</button><button class="btn" id="b-more" aria-label="Meer">${ic('more')}</button>`);
  $('#b-find').onclick=()=>{showFind=!showFind;if(!showFind)q='';renderList();if(showFind)$('#q').focus()};
  $('#b-more').onclick=moreList;$('#b-new').onclick=newNote;
  $('#view').innerHTML=`<div class="find"${showFind?'':' hidden'}><input type="search" id="q" placeholder="Zoeken" value="${esc(q)}" aria-label="Zoeken" autocomplete="off"></div><ul class="rows" id="rows"></ul>`;
@@ -246,7 +246,7 @@ function rows(){
 }
 function moreList(){menu([['Drive nakijken',refresh],['Instellingen',renderSettings]])}
 function newNote(){const n={k:uid(),fid:null,name:null,text:'# ',base:'',mtime:null,t:Date.now(),dirty:false,canTrash:true};notes.push(n);openNote(n,2)}
-function back(){flush();if(cur&&!cur.fid&&!cur.text.replace(/[#\s]/g,''))notes=notes.filter(n=>n!==cur);persist();status('Drive › '+(cfg.name||'Zibaldone'));renderList();if(Date.now()-lastSync>30000)refresh()}
+function back(){flush();if(cur&&!cur.fid&&!cur.text.replace(/[#\s]/g,''))notes=notes.filter(n=>n!==cur);persist();status('');renderList();if(Date.now()-lastSync>30000)refresh()}
 
 async function openNote(n,caret){
  cur=n;
@@ -269,11 +269,10 @@ function renderNote(){if(!ed||!cur||cur.text==null)return;const w=(cur.text.repl
  else if(cur.dirty)status('Nog niet bewaard');
  else if(cur.err)status(cur.err,true);
  else status((cfg.name||'Zibaldone')+' › '+(cur.name||fname(cur.text)))}
-function askDelete(){const m=$('#msg');m.innerHTML='<div class="confirm"><span>Naar de prullenbak van Drive?</span><button class="btn out" id="d-yes">Verwijderen</button><button class="btn" id="d-no">Annuleren</button></div>';
- $('#d-no').onclick=()=>{m.innerHTML=''};
- $('#d-yes').onclick=async()=>{const n=cur;clearTimeout(timer);
-  if(n.fid){try{await drive.trash(n.fid)}catch(e){m.innerHTML='';fail(e);return}}
-  notes=notes.filter(x=>x!==n);persist();status('Naar de prullenbak verplaatst');renderList()}}
+function askDelete(){setTimeout(()=>menu([['Naar de prullenbak van Drive?'],['Verwijderen',doDelete,'danger'],['Annuleren',()=>{}]]),0)}
+async function doDelete(){const n=cur;clearTimeout(timer);
+ if(n.fid){try{await drive.trash(n.fid)}catch(e){fail(e);return}}
+ notes=notes.filter(x=>x!==n);persist();status('Naar de prullenbak verplaatst');renderList()}
 
 function inline(s){let h=esc(s);
  h=h.replace(/`([^`]+)`/g,'\u0005$1\u0006').replace(/\*\*([^*]+)\*\*/g,'\u0001$1\u0002').replace(/(^|[^*\w])\*([^*\s][^*]*?)\*(?!\w)/g,'$1\u0003$2\u0004').replace(/\[([^\]]+)\]\(([^)\s]+)\)/g,'<span class="mk hx">[</span><span class="lk">$1</span><span class="mk hx">]($2)</span>');
