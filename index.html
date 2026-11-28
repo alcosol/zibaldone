@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Zibaldone</title>
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -34,14 +34,15 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--blue);outline-o
 .bar .wrap{display:flex;align-items:center;gap:2px;min-height:48px;padding-left:max(18px,env(safe-area-inset-left));padding-right:max(10px,env(safe-area-inset-right))}
 .brand{font-weight:500;font-size:17px;flex:1}
 .btn{min-height:40px;min-width:40px;padding:0 8px;border-radius:8px;color:var(--soft);display:inline-flex;align-items:center;justify-content:center;gap:4px;font-size:15px}
-.btn:hover{background:var(--tint)}.btn.on{color:var(--ink);background:var(--tint)}
+.btn:hover{background:var(--tint)}.btn.f{min-width:38px;padding:0 4px;font-size:16px}.btn.f:active{background:var(--tint);color:var(--ink)}.btn.on{color:var(--ink);background:var(--tint)}
 .btn svg{width:19px;height:19px;stroke:currentColor;fill:none;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
 .menu{border-bottom:.5px solid var(--line)}.menu .wrap{display:flex;flex-direction:column;padding-top:4px;padding-bottom:6px}
 .menu button{text-align:left;padding:10px 0;font-size:15px;color:var(--soft)}.menu button:hover{color:var(--ink)}
 main{flex:1;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
 .st{flex:none;background:var(--bg);border-top:.5px solid var(--line);font-size:12px;color:var(--faint)}
 .st .wrap{display:flex;justify-content:space-between;gap:12px;padding:8px max(24px,env(safe-area-inset-right)) max(8px,env(safe-area-inset-bottom)) max(24px,env(safe-area-inset-left))}
-.kb .st .wrap{padding-bottom:8px}
+.sa .st .wrap{padding-bottom:22px}
+.kb .st{display:none}
 .auth{flex:none;border-bottom:.5px solid var(--line);background:var(--tint)}.auth .wrap{display:flex;align-items:center;justify-content:space-between;gap:12px;padding-top:8px;padding-bottom:8px;font-size:14px;color:var(--soft)}.auth button{min-height:40px;padding:0 14px;border-radius:8px;border:.5px solid var(--faint);color:var(--ink);font-size:15px}
 .st .bad{color:var(--warn)}.st button{text-decoration:underline;font-size:12px;color:inherit;margin-left:8px}
 #st1{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#st2{white-space:nowrap}
@@ -69,11 +70,6 @@ input[type=search],input[type=text]{width:100%;height:40px;font:16px Inter,sans-
 .err{color:var(--warn);font-size:14px;margin-top:8px;min-height:1.2em}
 pre{font:12px/1.5 "JetBrains Mono",monospace;background:var(--tint);padding:12px;border-radius:8px;overflow-x:auto;white-space:pre-wrap;word-break:break-all;max-height:260px}
 .foot{font-size:13px;color:var(--faint)}
-.tb{flex:none;background:var(--bg);border-top:.5px solid var(--line)}
-.tb .wrap{display:flex;gap:2px;padding-top:2px;padding-bottom:2px}
-.tb button{min-width:44px;height:40px;border-radius:8px;color:var(--soft);font-size:16px;display:inline-flex;align-items:center;justify-content:center}
-.tb button:active{background:var(--tint);color:var(--ink)}
-.tb svg{width:19px;height:19px;stroke:currentColor;fill:none;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
 </style>
 </head>
 <body>
@@ -81,13 +77,6 @@ pre{font:12px/1.5 "JetBrains Mono",monospace;background:var(--tint);padding:12px
 <div class="auth" id="auth" hidden><div class="wrap"><span>Meld je aan om je notities te laden en te bewaren.</span><button id="auth-btn">Aanmelden</button></div></div>
 <div class="menu" id="menu" hidden><div class="wrap" id="menu-in"></div></div>
 <main class="wrap"><div id="view"><p class="empty">Laden…</p></div></main>
-<div class="tb" id="tb" hidden><div class="wrap">
-<button data-f="task" aria-label="Taak"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M8.5 12.5l2.5 2.5 4.5-5"/></svg></button>
-<button data-f="bold" aria-label="Vet" style="font-weight:600">B</button>
-<button data-f="italic" aria-label="Cursief" style="font-style:italic;font-family:Georgia,serif">I</button>
-<button data-f="head" aria-label="Kop" style="font-weight:500">H</button>
-<button data-f="list" aria-label="Lijst"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 7h10M10 12h10M10 17h10"/><circle cx="5" cy="7" r=".9"/><circle cx="5" cy="12" r=".9"/><circle cx="5" cy="17" r=".9"/></svg></button>
-</div></div>
 <footer class="st"><div class="wrap"><span id="st1"></span><span id="st2"></span></div></footer>
 <script>
 {
@@ -205,7 +194,7 @@ async function save(n){
 function flush(){clearTimeout(timer);if(cur&&cur.dirty)save(cur)}
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')flush();else if(!cur&&Date.now()-lastSync>30000)refresh()});
 
-function bar(html){$('#bar').innerHTML=html;$('#menu').hidden=true;showTb(false)}
+function bar(html){$('#bar').innerHTML=html;$('#menu').hidden=true}
 function renderList(){
  cur=null;ed=null;
  bar(`<span class="brand">Notities</span><button class="btn${showFind?' on':''}" id="b-find" aria-label="Zoeken" aria-pressed="${showFind}">${ic('search')}</button><button class="btn" id="b-new" aria-label="Nieuwe notitie">${ic('plus')}</button><button class="btn" id="b-more" aria-label="Meer">${ic('more')}</button>`);
@@ -230,10 +219,11 @@ function back(){flush();if(cur&&!cur.fid&&!cur.text.replace(/[#\s]/g,''))notes=n
 
 async function openNote(n,caret){
  cur=n;
- bar(`<button class="btn" id="b-back">${ic('back','Notities')}</button><span style="flex:1"></span><button class="btn${focus?' on':''}" id="b-focus" aria-label="Focusmodus" aria-pressed="${focus}">${ic('eye')}</button><button class="btn" id="b-more" aria-label="Meer">${ic('more')}</button>`);
+ bar(`<button class="btn" id="b-back" aria-label="Terug naar notities">${ic('back')}</button><span style="flex:1"></span>
+<button class="btn f" data-f="task" aria-label="Taak"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M8.5 12.5l2.5 2.5 4.5-5"/></svg></button><button class="btn f" data-f="bold" aria-label="Vet" style="font-weight:700">B</button><button class="btn f" data-f="italic" aria-label="Cursief" style="font-style:italic;font-family:Georgia,serif">I</button><button class="btn f" data-f="head" aria-label="Kop" style="font-weight:600">H</button><button class="btn f" data-f="list" aria-label="Lijst"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 7h10M10 12h10M10 17h10"/><circle cx="5" cy="7" r=".9"/><circle cx="5" cy="12" r=".9"/><circle cx="5" cy="17" r=".9"/></svg></button>
+<button class="btn" id="b-more" aria-label="Meer">${ic('more')}</button>`);
  $('#b-back').onclick=back;
- $('#b-focus').onclick=()=>{focus=!focus;LS.set('focus',focus);$('#b-focus').classList.toggle('on',focus);$('#b-focus').setAttribute('aria-pressed',focus);if(ed)ed.classList.toggle('focus',focus)};
- $('#b-more').onclick=()=>menu([['Verwijderen',askDelete]]);
+ $('#b-more').onclick=()=>menu([[focus?'Focusmodus uit':'Focusmodus aan',toggleFocus],['Verwijderen',askDelete]]);
  $('#view').innerHTML='<div id="msg"></div><div class="ed" id="ed" contenteditable="false" spellcheck="true" autocapitalize="sentences"></div>';
  ed=$('#ed');ed.classList.toggle('focus',focus);
  if(n.text==null){ed.textContent='Laden…';
@@ -303,15 +293,16 @@ const LINE={
 function lines(kind){const s=getSel();if(!s)return;const t=readText(),a=t.lastIndexOf('\n',s[0]-1)+1;let b=t.indexOf('\n',s[1]);if(b<0)b=t.length;
  let d0=0,dAll=0;const out=t.slice(a,b).split('\n').map((l,i)=>{const n=LINE[kind](l);if(i===0)d0=n.length-l.length;dAll+=n.length-l.length;return n});
  const na=Math.max(a,s[0]+d0),nb=Math.max(na,s[1]+dAll);setText(t.slice(0,a)+out.join('\n')+t.slice(b),na,s[0]===s[1]?null:nb,1)}
+function toggleFocus(){focus=!focus;LS.set('focus',focus);if(ed)ed.classList.toggle('focus',focus)}
 function fmt(f){if(!ed||!cur)return;if(f==='bold')wrap('**');else if(f==='italic')wrap('*');else lines(f)}
-const tb=$('#tb');
 function fit(){const vv=window.visualViewport;document.body.style.height=Math.round(vv?vv.height:innerHeight)+'px';document.body.classList.toggle('kb',!!vv&&vv.height<innerHeight-120);if(scrollY||scrollX)scrollTo(0,0);caretIntoView()}
 function caretIntoView(){if(!ed||document.activeElement!==ed)return;const s=getSelection();if(!s.rangeCount)return;
  let r=s.getRangeAt(0).getBoundingClientRect();if(!r.height){const L=lineOf(s.anchorNode);if(!L||!L.getBoundingClientRect)return;r=L.getBoundingClientRect()}
  const m=$('main'),b=m.getBoundingClientRect();if(r.bottom>b.bottom-16)m.scrollTop+=r.bottom-b.bottom+48;else if(r.top<b.top+8)m.scrollTop-=b.top-r.top+24}
-function showTb(on){tb.hidden=!on;fit()}
-tb.addEventListener('pointerdown',e=>{const b=e.target.closest('button[data-f]');if(!b)return;e.preventDefault();fmt(b.dataset.f)});
-tb.addEventListener('click',e=>{const b=e.target.closest('button[data-f]');if(b&&e.detail===0)fmt(b.dataset.f)});
+const barEl=$('#bar');
+barEl.addEventListener('pointerdown',e=>{const b=e.target.closest('button[data-f]');if(!b)return;e.preventDefault();fmt(b.dataset.f)});
+barEl.addEventListener('click',e=>{const b=e.target.closest('button[data-f]');if(b&&e.detail===0)fmt(b.dataset.f)});
+if(window.navigator.standalone===true||matchMedia('(display-mode: standalone)').matches)document.documentElement.classList.add('sa');
 if(window.visualViewport){visualViewport.addEventListener('resize',fit);visualViewport.addEventListener('scroll',fit)}
 addEventListener('resize',fit);addEventListener('scroll',()=>{if(scrollY)scrollTo(0,0)});fit();
 function enter(){const s=getSel();if(!s)return;const t=readText(),c=s[0],ls=t.lastIndexOf('\n',c-1)+1,le=t.indexOf('\n',c),lt=t.slice(ls,le<0?t.length:le);
@@ -320,8 +311,6 @@ function enter(){const s=getSel();if(!s)return;const t=readText(),c=s[0],ls=t.la
   const mk='\n'+m[1]+(m[3]?(+m[3]+1)+'. ':m[2].replace(/\[[xX]\]/,'[ ]'));setText(t.slice(0,c)+mk+t.slice(s[1]),c+mk.length,null,1)}
  else setText(t.slice(0,c)+'\n'+t.slice(s[1]),c+1,null,1)}
 function bind(){
- ed.addEventListener('focus',()=>showTb(true));
- ed.addEventListener('blur',()=>setTimeout(()=>{if(document.activeElement!==ed)showTb(false)},150));
  ed.addEventListener('input',e=>{if(!e.isComposing)sync()});
  ed.addEventListener('compositionend',sync);
  ed.addEventListener('paste',e=>{e.preventDefault();const s=getSel(),t=readText(),p=(e.clipboardData||window.clipboardData).getData('text/plain').replace(/\r\n?/g,'\n');if(s)setText(t.slice(0,s[0])+p+t.slice(s[1]),s[0]+p.length)});
