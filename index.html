@@ -72,6 +72,7 @@ input[type=search],input[type=text]{width:100%;height:40px;font:var(--wb,350) 16
 .hang{display:inline-block;width:30px;margin-left:-30px;font-size:17px;font-weight:var(--wb,350);white-space:pre}
 .mk{color:var(--faint);font-weight:var(--wb,350)}.b{font-weight:600}.i{font-style:italic}.lk{color:var(--blue)}
 .cd{font-family:"JetBrains Mono",ui-monospace,monospace;font-size:.85em;background:var(--tint);border-radius:4px;padding:0 3px}
+.ph .tx::before{content:'Titel';position:absolute;color:var(--faint);pointer-events:none}
 .done .tx{text-decoration:line-through;color:var(--soft)}
 .hidemk .ln:not(.cur) .hx,.hidemk .ln .lp{display:none}
 .ed.hidemk{padding-left:0}
@@ -137,7 +138,8 @@ const plain=s=>s.replace(/^\s*#+\s*|^\s*[-*] (\[[ xX]\] )?|^\s*\d+\. |^> ?/,'').
 const previewOf=n=>{if(n.text==null)return '';const l=n.text.split('\n').filter(x=>x.trim());return plain(l[1]||'')};
 
 function errMsg(e){const c=e&&e.code;return({auth:'Aanmelden bij Google nodig.',offline:'Geen verbinding.',notfound:'Bestand niet gevonden in Drive.',forbidden:'Google Drive weigert de toegang.',server:'Google Drive antwoordt niet. Probeer het zo opnieuw.',gis:'De aanmeldmodule van Google laadde niet. Herlaad de pagina.'}[c])||('Er liep iets mis ('+(c||e&&e.message||'onbekend')+').')}
-function status(msg,bad,retry,label){const s=$('#st1');s.className=bad?'bad':'';s.textContent=msg||'';if(retry){const b=document.createElement('button');b.textContent=label||'Opnieuw';b.onclick=retry;s.appendChild(b)}}
+let sT=null;
+function status(msg,bad,retry,label){const s=$('#st1');clearTimeout(sT);s.className=bad?'bad':'';s.textContent=msg||'';if(!bad&&!retry&&/^(Bewaard|Naar de prullenbak verplaatst|Gekopieerd|Afgemeld|Lokale kopie gewist|Bijgewerkt)$/.test(msg||''))sT=setTimeout(()=>{if(s.textContent===msg)s.textContent=''},2500);if(retry){const b=document.createElement('button');b.textContent=label||'Opnieuw';b.onclick=retry;s.appendChild(b)}}
 const count=t=>$('#st2').textContent=t||'';
 function menu(items){const m=$('#menu'),i=$('#menu-in');if(!m.hidden){m.hidden=true;return}i.innerHTML='';items.forEach(([l,fn,cls])=>{if(!fn){const p=document.createElement('div');p.className='mnote';p.textContent=l;i.appendChild(p);return}const b=document.createElement('button');b.textContent=l;if(cls)b.className=cls;b.onclick=()=>{m.hidden=true;fn()};i.appendChild(b)});
  const r=$('#bar').getBoundingClientRect();m.style.top=Math.round(r.bottom+4)+'px';m.hidden=false}
@@ -231,9 +233,9 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState===
 function bar(html){$('#bar').innerHTML=html;$('#menu').hidden=true}
 function renderList(){
  cur=null;ed=null;document.body.classList.remove('scrolled');$('main').scrollTop=0;
- bar(`<span class="brand" aria-hidden="true">Zibaldone<i></i></span><button class="btn${showFind?' on':''}" id="b-find" aria-label="Zoeken" aria-pressed="${showFind}">${ic('search')}</button><button class="btn" id="b-new" aria-label="Nieuwe notitie">${ic('plus')}</button><button class="btn" id="b-more" aria-label="Meer">${ic('more')}</button>`);
+ bar(`<span class="brand" id="brand" aria-hidden="true">Zibaldone<i></i></span><button class="btn${showFind?' on':''}" id="b-find" aria-label="Zoeken" aria-pressed="${showFind}">${ic('search')}</button><button class="btn" id="b-new" aria-label="Nieuwe notitie">${ic('plus')}</button><button class="btn" id="b-more" aria-label="Meer">${ic('more')}</button>`);
  $('#b-find').onclick=()=>{showFind=!showFind;if(!showFind)q='';renderList();if(showFind)$('#q').focus()};
- $('#b-more').onclick=moreList;$('#b-new').onclick=newNote;
+ $('#b-more').onclick=moreList;$('#b-new').onclick=newNote;$('#brand').onclick=()=>$('main').scrollTo({top:0,behavior:'smooth'});
  $('#view').innerHTML=`<header class="hero"><h1 class="big">Zibaldone<i aria-hidden="true"></i></h1><p class="sub" id="sub"></p></header><div class="find"${showFind?'':' hidden'}><input type="search" id="q" placeholder="Zoeken" value="${esc(q)}" aria-label="Zoeken" autocomplete="off"></div><div id="rows"></div>`;
  const qi=$('#q');qi.oninput=()=>{q=qi.value;rows()};
  qi.onkeydown=e=>{if(e.key==='Escape'){q='';showFind=false;renderList()}};
@@ -298,7 +300,7 @@ function line(s){let m,c='ln',hang='',pre='',r=s;
  else if(m=s.match(/^(\s+[-*] |\s+\d+\. )(.*)$/)){pre=m[1];r=m[2]}
  else if(m=s.match(/^(> ?)(.*)$/)){c+=' q';hang=m[1];r=m[2]}
  const hx=/ (h\d|li|q|task)\b/.test(c)&&!/^\s/.test(s)?' hx':'';
- const lp=hx&&/ (li|task)\b/.test(c)?' lp':'';
+ const lp=hx&&/ (li|task)\b/.test(c)?' lp':'';if(c==='ln h1'&&!r)c+=' ph';
  return `<div class="${c}">${s.length?(hang?'<span class="mk hang'+hx+lp+'">'+esc(hang)+'</span>':'')+(pre?'<span class="mk'+hx+lp+'">'+esc(pre)+'</span>':'')+'<span class="tx">'+(inline(r)||(hang||pre?'<br>':''))+'</span>':'<br>'}</div>`}
 function render(t,full){const ls=t.split('\n'),html=ls.map(line),kids=ed.childNodes;
  if(full||kids.length!==ls.length||[...kids].some(k=>k.nodeType!==1)){ed.innerHTML=html.join('');[...ed.childNodes].forEach((k,i)=>k.dataset.h=html[i]);return}
@@ -356,6 +358,12 @@ function caretIntoView(){if(!ed||document.activeElement!==ed)return;const s=getS
  let r=s.getRangeAt(0).getBoundingClientRect();if(!r.height){const L=lineOf(s.anchorNode);if(!L||!L.getBoundingClientRect)return;r=L.getBoundingClientRect()}
  const m=$('main'),b=m.getBoundingClientRect();if(r.bottom>b.bottom-16)m.scrollTop+=r.bottom-b.bottom+48;else if(r.top<b.top+8)m.scrollTop-=b.top-r.top+24}
 const barEl=$('#bar');
+{let sx=null,sy=null,pull=false;const m=$('main');
+ m.addEventListener('touchstart',e=>{const t=e.touches[0];sx=t.clientX;sy=t.clientY;pull=!cur&&$('#rows')&&m.scrollTop<=0},{passive:true});
+ m.addEventListener('touchend',e=>{if(sx==null)return;const t=e.changedTouches[0],dx=t.clientX-sx,dy=t.clientY-sy;
+  if(sx<24&&dx>80&&Math.abs(dy)<60&&$('#b-back')){$('#b-back').click()}
+  else if(pull&&dy>90&&Math.abs(dx)<60&&m.scrollTop<=0){status('Drive nakijken…');refresh()}
+  sx=sy=null;pull=false},{passive:true});}
 $('main').addEventListener('scroll',()=>document.body.classList.toggle('scrolled',!cur&&$('main').scrollTop>30),{passive:true});
 {const marginTask=e=>{if(!hideMk)return null;const p=e.touches?e.touches[0]:e,eb=ed.getBoundingClientRect();if(p.clientX>eb.left+34)return null;
   const el=document.elementFromPoint(eb.left+60,p.clientY),L=el&&el.closest&&el.closest('.ln');
