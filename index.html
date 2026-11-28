@@ -14,7 +14,7 @@
 <link rel="icon" href="icon-192.png">
 <script src="https://accounts.google.com/gsi/client" async></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300..700&family=Raleway:wght@300..700&family=JetBrains+Mono:wght@400&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300..700&family=Raleway:wght@300..700&family=Figtree:wght@300..700&family=DM+Sans:wght@300..700&family=Source+Sans+3:wght@300..700&family=JetBrains+Mono:wght@400&display=swap" rel="stylesheet">
 <style>
 /* VOICE: quiet, private, a writing room with nothing on the walls.
    IDEA: a bound commonplace book: one page at a time, the index in front.
@@ -22,7 +22,7 @@
    COLOUR and TYPE: paper white or night grey, ink, one blue caret; Inter throughout.
    LAYOUT: one centred column of about 680px, a thin bar on top, nothing beside it. */
 :root{color-scheme:light dark;--bg:light-dark(#ffffff,#1a1a1a);--ink:light-dark(#1f1f1e,#e6e6e4);--soft:light-dark(#6b6b67,#9b9b97);--faint:light-dark(#a3a39e,#64645f);--line:light-dark(#e8e8e4,#2c2c2a);--tint:light-dark(#f3f3f0,#242424);--blue:light-dark(#2563eb,#6b9fff);--warn:light-dark(#9a4a06,#e9a25f)}
-:root{--ff:Inter,system-ui,sans-serif}:root.f-raleway{--ff:Raleway,system-ui,sans-serif}:root.f-raleway body{font-variant-numeric:lining-nums;font-feature-settings:'lnum' 1}
+:root{--ff:Inter,system-ui,sans-serif}body{font-variant-numeric:lining-nums}
 .fontpick{display:flex;gap:8px;flex-wrap:wrap}.fontpick button{min-height:44px;padding:0 16px;border-radius:8px;border:.5px solid var(--line);font-size:16px;color:var(--soft)}.fontpick button.on{border-color:var(--ink);color:var(--ink)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
@@ -100,7 +100,8 @@ const $=s=>document.querySelector(s);
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const LS={get(k,d){try{const v=localStorage.getItem('zib:'+k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem('zib:'+k,JSON.stringify(v))}catch(e){}},del(k){try{localStorage.removeItem('zib:'+k)}catch(e){}}};
 const SRV='Google Drive';
-const setFont=f=>{document.documentElement.classList.toggle('f-raleway',f==='raleway');LS.set('font',f)};setFont(LS.get('font','inter'));
+const FONTS={inter:'Inter',raleway:'Raleway',figtree:'Figtree',dmsans:'DM Sans',source:'Source Sans 3'};
+const setFont=f=>{if(!FONTS[f])f='inter';document.documentElement.style.setProperty('--ff',`'${FONTS[f]}',system-ui,sans-serif`);LS.set('font',f)};setFont(LS.get('font','inter'));
 const ICON={
  plus:'<path d="M12 5v14M5 12h14"/>',
  back:'<path d="M15 5l-7 7 7 7"/>',
@@ -393,7 +394,7 @@ function renderSettings(){
  $('#view').innerHTML=`<div class="panel"><h1>Instellingen</h1>
  <h2>Map</h2><p id="s-folder"></p>
  <h2>Aanmelding</h2><p id="s-auth"></p><div class="stack"><button class="btn out" id="s-out">Afmelden</button></div>
- <h2>Lettertype</h2><div class="fontpick"><button id="fp-inter" style="font-family:Inter,sans-serif">Inter 2026</button><button id="fp-raleway" style="font-family:Raleway,sans-serif;font-variant-numeric:lining-nums">Raleway 2026</button></div>
+ <h2>Lettertype</h2><div class="fontpick" id="fontpick">${Object.entries(FONTS).map(([k,n])=>`<button data-font="${k}" style="font-family:'${n}',sans-serif">${n}</button>`).join('')}</div>
  <h2>Dit toestel</h2><p>Zibaldone houdt een kopie van je notities bij op dit toestel, zodat je zonder netwerk verder kan schrijven. Wissen verwijdert niets in Drive.</p>
  <div class="stack"><button class="btn out" id="s-wipe">Lokale kopie wissen</button></div><div class="err" id="s-err"></div>
  <h2>Diagnose</h2><p>Het laatste antwoord van Google Drive, om problemen op te sporen.</p><pre id="s-raw"></pre><div class="stack"><button class="btn out" id="s-copy">Kopiëren</button></div></div>`;
@@ -401,8 +402,8 @@ function renderSettings(){
  if(cfg.url&&/^https:\/\//.test(cfg.url)){f.append(' ');const a=document.createElement('a');a.href=cfg.url;a.target='_blank';a.rel='noopener';a.textContent='Openen in Drive';a.style.color='var(--blue)';f.appendChild(a)}
  $('#s-auth').textContent=valid()?'Aangemeld tot '+new Date(auth.exp).toLocaleTimeString('nl-BE',{hour:'2-digit',minute:'2-digit'})+'. Daarna vraagt Zibaldone je opnieuw aan te melden.':'Niet aangemeld.';
  $('#s-raw').textContent=lastRaw||'Nog geen oproep in deze sessie.';
- const fp=()=>{const f=LS.get('font','inter');$('#fp-inter').classList.toggle('on',f==='inter');$('#fp-raleway').classList.toggle('on',f==='raleway')};fp();
- $('#fp-inter').onclick=()=>{setFont('inter');fp()};$('#fp-raleway').onclick=()=>{setFont('raleway');fp()};
+ const fp=()=>{const f=LS.get('font','inter');document.querySelectorAll('#fontpick button').forEach(b=>b.classList.toggle('on',b.dataset.font===f))};fp();
+ $('#fontpick').onclick=e=>{const b=e.target.closest('button[data-font]');if(b){setFont(b.dataset.font);fp()}};
  $('#s-out').onclick=()=>{try{if(auth&&window.google&&google.accounts)google.accounts.oauth2.revoke(auth.t,()=>{})}catch(e){}auth=null;LS.del('auth');renderSettings();needAuth();status('Afgemeld')};
  $('#s-copy').onclick=()=>{navigator.clipboard&&navigator.clipboard.writeText(lastRaw).then(()=>status('Gekopieerd')).catch(()=>status('Kopiëren lukte niet',true))};
  $('#s-wipe').onclick=()=>{if(notes.some(n=>n.dirty)){$('#s-err').textContent='Er staan nog notities die niet in Drive zitten. Wacht tot ze bewaard zijn.';return}notes=[];persist();status('Lokale kopie gewist');refresh()};
