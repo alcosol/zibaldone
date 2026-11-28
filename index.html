@@ -2,7 +2,7 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Zibaldone</title>
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -30,7 +30,8 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 button:focus-visible,input:focus-visible{outline:2px solid var(--blue);outline-offset:2px;border-radius:6px}
 .wrap{width:100%;max-width:680px;margin:0 auto;padding:0 18px}
 .bar{flex:none;z-index:5;background:var(--bg);border-bottom:.5px solid var(--line)}
-.bar .wrap{display:flex;align-items:center;gap:2px;min-height:48px}
+.bar{padding-top:env(safe-area-inset-top)}
+.bar .wrap{display:flex;align-items:center;gap:2px;min-height:48px;padding-left:max(18px,env(safe-area-inset-left));padding-right:max(10px,env(safe-area-inset-right))}
 .brand{font-weight:500;font-size:17px;flex:1}
 .btn{min-height:40px;min-width:40px;padding:0 8px;border-radius:8px;color:var(--soft);display:inline-flex;align-items:center;justify-content:center;gap:4px;font-size:15px}
 .btn:hover{background:var(--tint)}.btn.on{color:var(--ink);background:var(--tint)}
@@ -39,7 +40,9 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--blue);outline-o
 .menu button{text-align:left;padding:10px 0;font-size:15px;color:var(--soft)}.menu button:hover{color:var(--ink)}
 main{flex:1;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
 .st{flex:none;background:var(--bg);border-top:.5px solid var(--line);font-size:12px;color:var(--faint)}
-.st .wrap{display:flex;justify-content:space-between;gap:12px;padding-top:8px;padding-bottom:8px}
+.st .wrap{display:flex;justify-content:space-between;gap:12px;padding:8px max(24px,env(safe-area-inset-right)) max(8px,env(safe-area-inset-bottom)) max(24px,env(safe-area-inset-left))}
+.kb .st .wrap{padding-bottom:8px}
+.auth{flex:none;border-bottom:.5px solid var(--line);background:var(--tint)}.auth .wrap{display:flex;align-items:center;justify-content:space-between;gap:12px;padding-top:8px;padding-bottom:8px;font-size:14px;color:var(--soft)}.auth button{min-height:40px;padding:0 14px;border-radius:8px;border:.5px solid var(--faint);color:var(--ink);font-size:15px}
 .st .bad{color:var(--warn)}.st button{text-decoration:underline;font-size:12px;color:inherit;margin-left:8px}
 #st1{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#st2{white-space:nowrap}
 input[type=search],input[type=text]{width:100%;height:40px;font:16px Inter,sans-serif;color:var(--ink);background:transparent;border:.5px solid var(--line);border-radius:8px;padding:0 12px}
@@ -51,8 +54,9 @@ input[type=search],input[type=text]{width:100%;height:40px;font:16px Inter,sans-
 .rows .p{font-size:13px;color:var(--soft);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:2px;min-height:1.4em}
 .dot{display:inline-block;width:5px;height:5px;border-radius:3px;background:var(--faint);margin-left:6px;vertical-align:middle}
 .empty{padding:40px 0;color:var(--faint);font-size:15px}
-.ed{font-size:17px;line-height:1.6;outline:none;padding:18px 0 30vh;min-height:60vh;white-space:pre-wrap;overflow-wrap:anywhere;caret-color:var(--blue)}
-.ln{min-height:1.6em}.h1{font-size:23px;line-height:1.35;font-weight:600}.h2{font-size:19px;line-height:1.4;font-weight:600}.h3{font-weight:600}
+.ed{font-size:17px;line-height:1.6;outline:none;padding:20px 0 30vh 30px;min-height:60vh;white-space:pre-wrap;overflow-wrap:anywhere;caret-color:var(--blue)}
+.ln{min-height:1.6em}.h1{font-size:21px;line-height:1.4;font-weight:600}.h2{font-size:18px;line-height:1.5;font-weight:600;padding-top:6px}.h3{font-weight:600;padding-top:4px}
+.hang{display:inline-block;width:30px;margin-left:-30px;font-size:17px;font-weight:400;white-space:pre}
 .mk{color:var(--faint);font-weight:400}.b{font-weight:700}.i{font-style:italic}.lk{color:var(--blue)}
 .cd{font-family:"JetBrains Mono",ui-monospace,monospace;font-size:.85em;background:var(--tint);border-radius:4px;padding:0 3px}
 .done .tx{text-decoration:line-through;color:var(--soft)}.q{color:var(--soft)}.task .mk{cursor:pointer}
@@ -74,6 +78,7 @@ pre{font:12px/1.5 "JetBrains Mono",monospace;background:var(--tint);padding:12px
 </head>
 <body>
 <header class="bar"><div class="wrap" id="bar"><span class="brand">Zibaldone</span></div></header>
+<div class="auth" id="auth" hidden><div class="wrap"><span>Meld je aan om je notities te laden en te bewaren.</span><button id="auth-btn">Aanmelden</button></div></div>
 <div class="menu" id="menu" hidden><div class="wrap" id="menu-in"></div></div>
 <main class="wrap"><div id="view"><p class="empty">Laden…</p></div></main>
 <div class="tb" id="tb" hidden><div class="wrap">
@@ -120,12 +125,14 @@ function start(){refresh();if(cur&&cur.dirty)save(cur)}
 function login(){
  if(!window.google||!google.accounts||!google.accounts.oauth2){status(errMsg({code:'gis'}),true);return}
  if(!tc)tc=google.accounts.oauth2.initTokenClient({client_id:CLIENT_ID,scope:SCOPE,
-  callback:r=>{if(r.error){status('Aanmelden mislukt ('+r.error+').',true,login,'Aanmelden');return}
-   auth={t:r.access_token,exp:Date.now()+r.expires_in*1000};LS.set('auth',auth);const f=afterAuth;afterAuth=null;(f||start)()},
-  error_callback:()=>status('Aanmelden onderbroken.',true,login,'Aanmelden')});
+  callback:r=>{if(r.error){$('#auth').hidden=false;status('Aanmelden mislukt ('+r.error+').',true);return}
+   auth={t:r.access_token,exp:Date.now()+r.expires_in*1000};LS.set('auth',auth);authOk();const f=afterAuth;afterAuth=null;(f||start)()},
+  error_callback:()=>{$('#auth').hidden=false;status('Aanmelden onderbroken.',true)}});
  tc.requestAccessToken({prompt:''});
 }
-function needAuth(then){afterAuth=then||null;status('Aanmelden bij Google nodig.',false,login,'Aanmelden')}
+function needAuth(then){if(then)afterAuth=then;$('#auth').hidden=false;status('Niet aangemeld')}
+function authOk(){$('#auth').hidden=true}
+$('#auth-btn').onclick=login;
 function fail(e,retry){if(e&&e.code==='auth')needAuth(retry);else status(errMsg(e),true,retry)}
 async function req(url,opt={},raw){
  if(!valid())throw{code:'auth'};
@@ -201,7 +208,7 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState===
 function bar(html){$('#bar').innerHTML=html;$('#menu').hidden=true;showTb(false)}
 function renderList(){
  cur=null;ed=null;
- bar(`<span class="brand">Notities</span><button class="btn${showFind?' on':''}" id="b-find" aria-label="Zoeken" aria-pressed="${showFind}">${ic('search')}</button><button class="btn" id="b-more" aria-label="Meer">${ic('more')}</button><button class="btn" id="b-new" aria-label="Nieuwe notitie">${ic('plus')}</button>`);
+ bar(`<span class="brand">Notities</span><button class="btn${showFind?' on':''}" id="b-find" aria-label="Zoeken" aria-pressed="${showFind}">${ic('search')}</button><button class="btn" id="b-new" aria-label="Nieuwe notitie">${ic('plus')}</button><button class="btn" id="b-more" aria-label="Meer">${ic('more')}</button>`);
  $('#b-find').onclick=()=>{showFind=!showFind;if(!showFind)q='';renderList();if(showFind)$('#q').focus()};
  $('#b-more').onclick=moreList;$('#b-new').onclick=newNote;
  $('#view').innerHTML=`<div class="find"${showFind?'':' hidden'}><input type="search" id="q" placeholder="Zoeken" value="${esc(q)}" aria-label="Zoeken" autocomplete="off"></div><ul class="rows" id="rows"></ul>`;
@@ -235,7 +242,7 @@ async function openNote(n,caret){
  if(caret!=null){ed.focus();setSel(caret)}
 }
 function renderNote(){if(!ed||!cur||cur.text==null)return;const w=(cur.text.replace(/[#*`>\-\[\]]/g,' ').match(/\S+/g)||[]).length;count(w===1?'1 woord':w+' woorden');
- if(cur.dirty&&!valid())status('Nog niet bewaard.',false,login,'Aanmelden');
+ if(cur.dirty&&!valid()){needAuth();status('Nog niet bewaard')}
  else if(cur.failed)status(cur.err||'Bewaren mislukt.',true,()=>save(cur));
  else if(cur.saving)status('Bewaren…');
  else if(cur.dirty)status('Nog niet bewaard');
@@ -250,12 +257,14 @@ function askDelete(){const m=$('#msg');m.innerHTML='<div class="confirm"><span>N
 function inline(s){let h=esc(s);
  h=h.replace(/`([^`]+)`/g,'\u0005$1\u0006').replace(/\*\*([^*]+)\*\*/g,'\u0001$1\u0002').replace(/(^|[^*\w])\*([^*\s][^*]*?)\*(?!\w)/g,'$1\u0003$2\u0004').replace(/\[([^\]]+)\]\(([^)\s]+)\)/g,'<span class="mk">[</span><span class="lk">$1</span><span class="mk">]($2)</span>');
  return h.replace(/\u0005/g,'<span class="mk">`</span><span class="cd">').replace(/\u0006/g,'</span><span class="mk">`</span>').replace(/\u0001/g,'<span class="mk">**</span><span class="b">').replace(/\u0002/g,'</span><span class="mk">**</span>').replace(/\u0003/g,'<span class="mk">*</span><span class="i">').replace(/\u0004/g,'</span><span class="mk">*</span>')}
-function line(s){let m,c='ln',pre='',r=s;
- if(m=s.match(/^(#{1,3} )(.*)$/)){c+=' h'+(m[1].length-1);pre=m[1];r=m[2]}
- else if(m=s.match(/^(\s*[-*] \[([ xX])\] )(.*)$/)){c+=' task'+(m[2]!==' '?' done':'');pre=m[1];r=m[3]}
- else if(m=s.match(/^(\s*[-*] |\s*\d+\. )(.*)$/)){pre=m[1];r=m[2]}
- else if(m=s.match(/^(> ?)(.*)$/)){c+=' q';pre=m[1];r=m[2]}
- return `<div class="${c}">${s.length?(pre?'<span class="mk">'+esc(pre)+'</span>':'')+'<span class="tx">'+inline(r)+'</span>':'<br>'}</div>`}
+function line(s){let m,c='ln',hang='',pre='',r=s;
+ if(m=s.match(/^(#{1,3} )(.*)$/)){c+=' h'+(m[1].length-1);hang=m[1];r=m[2]}
+ else if(m=s.match(/^([-*] )(\[([ xX])\] )(.*)$/)){c+=' task'+(m[3]!==' '?' done':'');hang=m[1];pre=m[2];r=m[4]}
+ else if(m=s.match(/^(\s+[-*] \[([ xX])\] )(.*)$/)){c+=' task'+(m[2]!==' '?' done':'');pre=m[1];r=m[3]}
+ else if(m=s.match(/^([-*] |\d+\. )(.*)$/)){hang=m[1];r=m[2]}
+ else if(m=s.match(/^(\s+[-*] |\s+\d+\. )(.*)$/)){pre=m[1];r=m[2]}
+ else if(m=s.match(/^(> ?)(.*)$/)){c+=' q';hang=m[1];r=m[2]}
+ return `<div class="${c}">${s.length?(hang?'<span class="mk hang">'+esc(hang)+'</span>':'')+(pre?'<span class="mk">'+esc(pre)+'</span>':'')+'<span class="tx">'+inline(r)+'</span>':'<br>'}</div>`}
 function render(t,full){const ls=t.split('\n'),html=ls.map(line),kids=ed.childNodes;
  if(full||kids.length!==ls.length||[...kids].some(k=>k.nodeType!==1)){ed.innerHTML=html.join('');[...ed.childNodes].forEach((k,i)=>k.dataset.h=html[i]);return}
  html.forEach((h,i)=>{const el=kids[i];if(el.dataset.h!==h||el.textContent!==ls[i]){const d=document.createElement('div');d.innerHTML=h;const nn=d.firstChild;nn.dataset.h=h;ed.replaceChild(nn,el)}})}
@@ -296,7 +305,7 @@ function lines(kind){const s=getSel();if(!s)return;const t=readText(),a=t.lastIn
  const na=Math.max(a,s[0]+d0),nb=Math.max(na,s[1]+dAll);setText(t.slice(0,a)+out.join('\n')+t.slice(b),na,s[0]===s[1]?null:nb,1)}
 function fmt(f){if(!ed||!cur)return;if(f==='bold')wrap('**');else if(f==='italic')wrap('*');else lines(f)}
 const tb=$('#tb');
-function fit(){const vv=window.visualViewport;document.body.style.height=Math.round(vv?vv.height:innerHeight)+'px';if(scrollY||scrollX)scrollTo(0,0);caretIntoView()}
+function fit(){const vv=window.visualViewport;document.body.style.height=Math.round(vv?vv.height:innerHeight)+'px';document.body.classList.toggle('kb',!!vv&&vv.height<innerHeight-120);if(scrollY||scrollX)scrollTo(0,0);caretIntoView()}
 function caretIntoView(){if(!ed||document.activeElement!==ed)return;const s=getSelection();if(!s.rangeCount)return;
  let r=s.getRangeAt(0).getBoundingClientRect();if(!r.height){const L=lineOf(s.anchorNode);if(!L||!L.getBoundingClientRect)return;r=L.getBoundingClientRect()}
  const m=$('main'),b=m.getBoundingClientRect();if(r.bottom>b.bottom-16)m.scrollTop+=r.bottom-b.bottom+48;else if(r.top<b.top+8)m.scrollTop-=b.top-r.top+24}
@@ -347,7 +356,7 @@ function renderSettings(){
  if(cfg.url&&/^https:\/\//.test(cfg.url)){f.append(' ');const a=document.createElement('a');a.href=cfg.url;a.target='_blank';a.rel='noopener';a.textContent='Openen in Drive';a.style.color='var(--blue)';f.appendChild(a)}
  $('#s-auth').textContent=valid()?'Aangemeld tot '+new Date(auth.exp).toLocaleTimeString('nl-BE',{hour:'2-digit',minute:'2-digit'})+'. Daarna vraagt Zibaldone je opnieuw aan te melden.':'Niet aangemeld.';
  $('#s-raw').textContent=lastRaw||'Nog geen oproep in deze sessie.';
- $('#s-out').onclick=()=>{try{if(auth&&window.google&&google.accounts)google.accounts.oauth2.revoke(auth.t,()=>{})}catch(e){}auth=null;LS.del('auth');renderSettings();status('Afgemeld',false,login,'Aanmelden')};
+ $('#s-out').onclick=()=>{try{if(auth&&window.google&&google.accounts)google.accounts.oauth2.revoke(auth.t,()=>{})}catch(e){}auth=null;LS.del('auth');renderSettings();needAuth();status('Afgemeld')};
  $('#s-copy').onclick=()=>{navigator.clipboard&&navigator.clipboard.writeText(lastRaw).then(()=>status('Gekopieerd')).catch(()=>status('Kopiëren lukte niet',true))};
  $('#s-wipe').onclick=()=>{if(notes.some(n=>n.dirty)){$('#s-err').textContent='Er staan nog notities die niet in Drive zitten. Wacht tot ze bewaard zijn.';return}notes=[];persist();status('Lokale kopie gewist');refresh()};
 }
