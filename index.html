@@ -26,7 +26,7 @@
 .fontpick{display:flex;gap:8px;flex-wrap:wrap}.fontpick button{min-height:44px;padding:0 16px;border-radius:8px;border:.5px solid var(--line);font-size:16px;color:var(--soft)}.fontpick button.on{border-color:var(--ink);color:var(--ink)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:350 16px/1.6 var(--ff);overflow:hidden;-webkit-text-size-adjust:100%;height:100vh;height:100dvh;display:flex;flex-direction:column;overscroll-behavior:none}
+body{position:relative;margin:0;background:var(--bg);color:var(--ink);font:350 16px/1.6 var(--ff);overflow:hidden;-webkit-text-size-adjust:100%;height:100vh;height:100dvh;display:flex;flex-direction:column;overscroll-behavior:none}
 html{overflow:hidden;height:100%}
 button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
 button:focus-visible,input:focus-visible{outline:2px solid var(--blue);outline-offset:2px;border-radius:6px}
@@ -40,8 +40,9 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--blue);outline-o
 .btn svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;display:block}
 .btn svg .dot{fill:currentColor;stroke:none}
 .bar .btn{width:40px;padding:0}#b-back{width:auto;padding:0 10px}
-.menu{border-bottom:.5px solid var(--line)}.menu .wrap{display:flex;flex-direction:column;padding-top:4px;padding-bottom:6px}
-.menu button{text-align:left;padding:10px 0;font-size:15px;color:var(--soft)}.menu button:hover{color:var(--ink)}
+.menu{position:absolute;right:8px;z-index:20;min-width:200px;background:var(--bg);border:.5px solid var(--line);border-radius:12px;box-shadow:0 8px 24px rgba(0,0,0,.12);padding:4px 0}.menu .wrap{display:flex;flex-direction:column;padding:0}
+.menu[hidden]{display:none}
+.menu button{text-align:left;padding:11px 16px;font-size:15px;color:var(--ink)}.menu button+button{border-top:.5px solid var(--line)}.menu button:active,.menu button:hover{background:var(--tint)}
 main{flex:1;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
 .st{flex:none;background:var(--bg);border-top:.5px solid var(--line);font-size:12px;color:var(--faint)}
 .st .wrap{display:flex;justify-content:center;align-items:baseline;gap:6px;padding:8px 32px;text-align:center}
@@ -135,7 +136,9 @@ const previewOf=n=>{if(n.text==null)return '';const l=n.text.split('\n').filter(
 function errMsg(e){const c=e&&e.code;return({auth:'Aanmelden bij Google nodig.',offline:'Geen verbinding.',notfound:'Bestand niet gevonden in Drive.',forbidden:'Google Drive weigert de toegang.',server:'Google Drive antwoordt niet. Probeer het zo opnieuw.',gis:'De aanmeldmodule van Google laadde niet. Herlaad de pagina.'}[c])||('Er liep iets mis ('+(c||e&&e.message||'onbekend')+').')}
 function status(msg,bad,retry,label){const s=$('#st1');s.className=bad?'bad':'';s.textContent=msg||'';if(retry){const b=document.createElement('button');b.textContent=label||'Opnieuw';b.onclick=retry;s.appendChild(b)}}
 const count=t=>$('#st2').textContent=t||'';
-function menu(items){const m=$('#menu'),i=$('#menu-in');if(!m.hidden){m.hidden=true;return}i.innerHTML='';items.forEach(([l,fn])=>{const b=document.createElement('button');b.textContent=l;b.onclick=()=>{m.hidden=true;fn()};i.appendChild(b)});m.hidden=false}
+function menu(items){const m=$('#menu'),i=$('#menu-in');if(!m.hidden){m.hidden=true;return}i.innerHTML='';items.forEach(([l,fn])=>{const b=document.createElement('button');b.textContent=l;b.onclick=()=>{m.hidden=true;fn()};i.appendChild(b)});
+ const r=$('#bar').getBoundingClientRect();m.style.top=Math.round(r.bottom+4)+'px';m.hidden=false}
+document.addEventListener('pointerdown',e=>{const m=$('#menu');if(!m.hidden&&!m.contains(e.target)&&!e.target.closest('#b-more'))m.hidden=true},true);
 
 const valid=()=>!!(auth&&auth.exp>Date.now()+60000);
 function start(){refresh();if(cur&&cur.dirty)save(cur)}
