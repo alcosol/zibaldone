@@ -19,14 +19,13 @@
 /* VOICE: quiet, private, a writing room with nothing on the walls.
    IDEA: a bound commonplace book: one page at a time, the index in front.
    PICTURE: the page itself; the text is the only image.
-   COLOUR and TYPE: paper white or night grey, ink, one blue caret; Inter throughout.
+   COLOUR and TYPE: warm paper or night grey, ink, one accent colour; one typeface, chosen in Settings.
    LAYOUT: one centred column of about 680px, a thin bar on top, nothing beside it. */
 :root{color-scheme:light dark;--bg:light-dark(#fbfbf9,#1a1a19);--ink:light-dark(#1f1e1d,#e6e5e3);--soft:light-dark(#6b6965,#9d9c98);--faint:light-dark(#a5a39e,#676663);--line:light-dark(#e8e7e3,#2d2c2b);--rule:light-dark(#dedcd7,#363534);--mute:light-dark(#8a8883,#83827e);--tint:light-dark(#f2f1ed,#242423);--blue:light-dark(#2563eb,#6b9fff);--danger:light-dark(#c0392b,#ff7466);--warn:light-dark(#9a4a06,#e9a25f)}
 :root{--ff:Inter,system-ui,sans-serif}body{font-variant-numeric:lining-nums}
 .fontpick{display:flex;gap:8px;flex-wrap:wrap}
 .accpick{display:flex;gap:10px;flex-wrap:wrap;align-items:center}.accpick button,.accpick .own{width:31px;height:31px;flex:none;border-radius:50%;background:var(--c);box-shadow:0 0 0 2px var(--bg),0 0 0 3px transparent;position:relative;cursor:pointer}
 .accpick .on{box-shadow:0 0 0 2px var(--bg),0 0 0 3.5px var(--ink)}.accpick .own{--c:conic-gradient(#c22a3a,#deac4a,#2f7d4f,#2563eb,#6d43c6,#c22a3a);overflow:hidden}.accpick .own input{position:absolute;inset:0;opacity:0;width:100%;height:100%;cursor:pointer;border:0;padding:0}.fontpick button{min-height:44px;padding:0 16px;border-radius:8px;border:.5px solid var(--line);font-size:16px;color:var(--soft)}.fontpick button.on{border-color:var(--ink);color:var(--ink)}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{position:relative;margin:0;background:var(--bg);color:var(--ink);font:var(--wb,350) 16px/1.6 var(--ff);overflow:hidden;-webkit-text-size-adjust:100%;height:100vh;height:100dvh;display:flex;flex-direction:column;overscroll-behavior:none}
 html{overflow:hidden;height:100%}
@@ -53,8 +52,7 @@ html,body,#scrim,.bar,#rows,#rows *,.flt,.menu,.menu button,.sug,.st{-webkit-use
 [hidden]{display:none!important}
 #scrim{position:fixed;inset:0;z-index:19}#scrim[hidden]{display:none}@keyframes inF{from{opacity:0;transform:translateX(28px)}to{opacity:1;transform:none}}@keyframes inB{from{opacity:0;transform:translateX(-28px)}to{opacity:1;transform:none}}
 #view.in-f{animation:inF .4s cubic-bezier(.2,.7,.3,1)}#view.in-b{animation:inB .4s cubic-bezier(.2,.7,.3,1)}@media (prefers-reduced-motion:reduce){#view.in-f,#view.in-b{animation:none}}
-.menu[hidden]{display:none}.menu input[type=text]:focus-visible{outline:none;border-color:var(--faint)}.menu input[type=text]{display:block;box-sizing:border-box;margin:6px 12px 8px;width:calc(100% - 24px)}.menu .on::after{content:'✓';float:right;color:var(--soft)}
-.tg{background:var(--tint);border-radius:4px;box-shadow:0 0 0 2px var(--tint);color:var(--soft)}
+.menu[hidden]{display:none}.menu input[type=text]:focus-visible{outline:none;border-color:var(--faint)}.menu input[type=text]{display:block;box-sizing:border-box;margin:6px 12px 8px;width:calc(100% - 24px)}
 .flt[hidden]{display:none}.flt{display:flex;align-items:center;gap:6px;padding:12px 0 0;font-size:15px;color:var(--soft)}.flt .ren{margin-left:auto;font-size:14px;padding:0 2px}.flt button{min-width:32px;min-height:32px;font-size:18px;color:var(--faint)}
 .rows li{position:relative}
 .acts{position:absolute;right:0;top:1px;bottom:2px;display:flex;align-items:center;gap:2px;padding-left:30px;background:linear-gradient(to right,color-mix(in srgb,var(--bg) 0%,transparent),var(--bg) 26px);opacity:0;transform:translateX(16px);pointer-events:none;transition:opacity .25s,transform .3s cubic-bezier(.2,.7,.3,1)}
@@ -73,7 +71,7 @@ html,body,#scrim,.bar,#rows,#rows *,.flt,.menu,.menu button,.sug,.st{-webkit-use
 .tagbar svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
 .tagbar input[type=text]{flex:1;min-width:0;width:auto;border:0;border-bottom:1.5px solid var(--blue);border-radius:0;background:none;font-size:16px;padding:6px 2px;margin:0 8px 0 0;outline:none;color:var(--ink);box-shadow:none}
 .tb-none{color:var(--faint);font-size:15px;padding-left:2px}
-.rows button.held{background:var(--tint)}.rows button{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
+.rows button{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
 .menu button{text-align:left;padding:11px 16px;font-size:15px;color:var(--ink)}.menu button+button,.menu .mnote+button{border-top:.5px solid var(--line)}.menu .mnote{padding:11px 16px 9px;font-size:13px;color:var(--soft)}.menu .danger{color:var(--danger)}.menu button:active,.menu button:hover{background:var(--tint)}
 main{flex:1;min-height:0;overflow-y:auto;overflow-x:hidden;touch-action:pan-y;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
 .st{flex:none;background:var(--bg);border-top:.5px solid var(--line);font-size:12px;color:var(--faint)}
@@ -86,12 +84,12 @@ main{flex:1;min-height:0;overflow-y:auto;overflow-x:hidden;touch-action:pan-y;-w
 .st:has(#st1:empty):has(#st2:empty){display:none}
 input[type=search],input[type=text]{width:100%;height:40px;font:var(--wb,350) 16px var(--ff);color:var(--ink);background:transparent;border:.5px solid var(--line);border-radius:8px;padding:0 12px}
 .find{padding:12px 0 2px}.find input:focus-visible{outline:none;border-color:var(--faint)}
-#list{padding-bottom:40px}#rows{padding-top:4px}
+#rows{padding-top:4px}
 .rows{list-style:none;margin:0;padding:0}
 .rows button{display:block;width:100%;text-align:left;padding:14px 0;border-bottom:1px solid var(--rule)}
 .rows .pin{width:14px;height:14px;margin-right:5px;vertical-align:-2px}
 .rows .t{display:flex;justify-content:space-between;align-items:baseline;gap:12px;font-weight:calc(var(--wb,350) + 100);font-size:17px;line-height:1.35}
-.rows .t>span:last-child{font-weight:var(--wb,350);font-size:14px;color:var(--faint);white-space:nowrap}
+.rows .t>span:last-child{font-weight:var(--wb,350);font-size:14px;color:var(--faint);white-space:nowrap}.rows .t>span:last-child{flex:none}.rows:not(.compact) .t>span:first-child{flex:1 1 auto;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .rows .p{display:flex;align-items:center;gap:5px;font-size:15px;color:var(--mute);white-space:nowrap;overflow:hidden;margin-top:2px;min-height:1.4em}
 .dot{display:inline-block;width:5px;height:5px;border-radius:3px;background:var(--faint);margin-left:6px;vertical-align:middle}
 .empty{padding:40px 0;color:var(--faint);font-size:15px}
@@ -131,7 +129,7 @@ pre{font:12px/1.5 "JetBrains Mono",monospace;background:var(--tint);padding:12px
 .hidemk .ln.li:has(.lp)::before{color:var(--blue)}
 .task:has(.lp)::before,.task.done:has(.lp)::before,.done:has(.lp)::before,.hidemk .ln.task:has(.lp)::before,.hidemk .ln.task.done:has(.lp)::before{background:var(--blue)}
 .hidemk .ln.q:not(.cur)::before{background:color-mix(in srgb,var(--blue) 55%,var(--bg))}
-.tg{background:none;box-shadow:none;color:var(--blue)}
+.tg{color:var(--blue)}
 .pt{color:var(--blue)}
 .rows .pin,.flt span,#b-new{color:var(--blue)}#b-new svg{stroke-width:2.2}
 </style>
@@ -141,7 +139,7 @@ pre{font:12px/1.5 "JetBrains Mono",monospace;background:var(--tint);padding:12px
 <div class="auth" id="auth" hidden><div class="wrap"><span>Meld je aan om je notities te laden en te bewaren.</span><button id="auth-btn">Aanmelden</button></div></div>
 <div id="scrim" hidden></div>
 <div class="menu" id="menu" hidden><div class="wrap" id="menu-in"></div></div>
-<main class="wrap"><div id="view"><p class="empty">Laden…</p></div></main>
+<main><div class="wrap" id="view"><p class="empty">Laden…</p></div></main>
 <div class="sug" id="sug" hidden><div class="wrap" id="sug-in"></div></div>
 <footer class="st"><div class="wrap"><span id="st1"></span><span id="st2"></span></div></footer>
 <script>
@@ -173,7 +171,7 @@ let tag=null,cfg=LS.get('cfg',{}),notes=LS.get('notes',[]),cur=null,q='',showFin
 const CLIENT_ID='944670607121-bg0sthlffrqt0flgh9re5qp8e8nqqifo.apps.googleusercontent.com',SCOPE='https://www.googleapis.com/auth/drive.file',API='https://www.googleapis.com/drive/v3/files',UP='https://www.googleapis.com/upload/drive/v3/files',FIELDS='id,name,modifiedTime,version,trashed,webViewLink,appProperties';
 let auth=LS.get('auth',null),tc=null,afterAuth=null;
 notes.forEach(n=>{n.saving=false;n.again=false;n.busy=false});
-const VER='2026-11-29t';
+const VER='2026-11-29v';
 let logBuf=LS.get('log',[]),lT=null;
 let logDirty=false,logPushed=0,logBusy=false;
 function log(k,m,key){logDirty=true;const L=logBuf[logBuf.length-1];m=String(m).slice(0,300);if(key&&L&&L[3]===key&&Date.now()-L[0]<6e5){L[0]=Date.now();L[2]=m;L[4]=(L[4]||1)+1}else logBuf.push(key?[Date.now(),k,m,key]:[Date.now(),k,m]);if(logBuf.length>300)logBuf.splice(0,logBuf.length-300);if(!lT)lT=setTimeout(saveLog,800)}
@@ -222,13 +220,14 @@ let sT=null;
 function flash(msg){status(msg);const s=$('#st1');sT=setTimeout(()=>{if(s.textContent===msg)s.textContent=''},2500)}
 function status(msg,bad,retry,label){const s=$('#st1');clearTimeout(sT);s.className=bad?'bad':'';s.textContent=msg||'';if(retry){const b=document.createElement('button');b.textContent=label||'Opnieuw';b.onclick=retry;s.appendChild(b)}}
 const count=t=>$('#st2').textContent=t||'';
-let mY=null,mT=0;
+let mT=0;
 function menu(items,y){const m=$('#menu'),i=$('#menu-in');if(!m.hidden&&y==null){m.hidden=true;return}i.innerHTML='';items.forEach(it=>{if(it instanceof Node){i.appendChild(it);return}const[l,fn,cls]=it;if(!fn){const p=document.createElement('div');p.className='mnote';p.textContent=l;i.appendChild(p);return}const b=document.createElement('button');b.textContent=l;if(cls)b.className=cls;b.onclick=()=>{if(Date.now()-mT<400)return;m.hidden=true;fn()};i.appendChild(b)});
- mY=y==null?null:y;const r=$('#bar').getBoundingClientRect();m.style.top=Math.round(r.bottom+4)+'px';m.hidden=false;
+ const r=$('#bar').getBoundingClientRect();m.style.top=Math.round(r.bottom+4)+'px';m.hidden=false;
  if(y!=null){const h=m.offsetHeight,H=$('main').getBoundingClientRect().bottom;m.style.top=Math.round(Math.max(r.bottom+4,Math.min(y,H-h-8)))+'px'}}
 let downT=0,downEl=null;document.addEventListener('pointerdown',e=>{downT=Date.now();downEl=e.target;if((!e.target.closest||!e.target.closest('#rows li.open'))&&document.querySelector('#rows li.open')){closeActs();actsT=Date.now()}
  if((!e.target.closest||!e.target.closest('#rows li.tagging'))&&document.querySelector('#rows li.tagging')){closeTagbar();actsT=Date.now()}
  if(!$('#strip').hidden&&e.target.closest&&!e.target.closest('#strip')&&!e.target.closest('#b-more')){closeStrip();actsT=Date.now()}},true);let actsT=0;
+document.addEventListener('keydown',e=>{if(e.key!=='Escape')return;if(!$('#strip').hidden){e.preventDefault();closeStrip()}else if(!$('#menu').hidden)$('#menu').hidden=true;else if(document.querySelector('#rows li.tagging'))closeTagbar();else if(document.querySelector('#rows li.open'))closeActs()});
 new MutationObserver(()=>{$('#scrim').hidden=$('#menu').hidden}).observe($('#menu'),{attributes:true,attributeFilter:['hidden']});
 $('#scrim').addEventListener('click',e=>{e.preventDefault();e.stopPropagation();$('#menu').hidden=true});
 $('#scrim').addEventListener('touchmove',e=>e.preventDefault(),{passive:false});
@@ -274,7 +273,6 @@ const drive={
  revisions:fid=>req(API+'/'+fid+'/revisions?fields=revisions(id,modifiedTime,size)&pageSize=200').then(p=>p.revisions||[]),
  revText:(fid,rid)=>req(API+'/'+fid+'/revisions/'+rid+'?alt=media',{},true),
  props:(fid,p)=>req(API+'/'+fid+'?fields='+FIELDS,{method:'PATCH',headers:{'Content-Type':'application/json'},body:JSON.stringify({appProperties:p})}),
- pin:(fid,on)=>req(API+'/'+fid+'?fields='+FIELDS,{method:'PATCH',headers:{'Content-Type':'application/json'},body:JSON.stringify({appProperties:{zibPin:on?'1':null}})}),
  trash:fid=>req(API+'/'+fid+'?fields=id',{method:'PATCH',headers:{'Content-Type':'application/json'},body:JSON.stringify({trashed:true})}),
  async sub(parent,name){const p=await req(API+'?'+qs({q:`name = '${name}' and mimeType = 'application/vnd.google-apps.folder' and '${parent}' in parents and trashed = false`,fields:'files(id)'}));if(p.files&&p.files.length)return p.files[0].id;
   return (await req(API+'?fields=id',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name,mimeType:'application/vnd.google-apps.folder',parents:[parent]})})).id},
@@ -307,7 +305,7 @@ async function doRefresh(){
 let lastSync=0;let loading=0;
 function preload(){const todo=notes.filter(n=>n.text==null&&n.fid&&!n.busy).sort((a,b)=>tsOf(b)-tsOf(a)).slice(0,500);
  const next=()=>{if(loading>=3||!valid())return;const n=todo.shift();if(!n)return;loading++;n.busy=true;
-  drive.read(n.fid).then(t=>{if(n.text==null){n.text=t;n.base=t;persist();rows()}}).catch(()=>{}).finally(()=>{n.busy=false;loading--;next()});next()};
+  drive.read(n.fid).then(t=>{if(n.text==null){n.text=t;n.base=t;persist();rowsSoon()}}).catch(()=>{}).finally(()=>{n.busy=false;loading--;next()});next()};
  next();next();next()}
 
 function schedule(){clearTimeout(timer);timer=setTimeout(()=>save(cur),2500)}
@@ -325,7 +323,7 @@ async function save(n){
    if(m&&!m.trashed){
     if(n.ver&&m.version!==n.ver){const remote=await drive.read(n.fid);if(remote!==n.base){const mg=n.base!=null?merge3(n.base,snap,remote):null;
      if(mg!=null){merged=mg;f=await drive.update(n.fid,fname(mg),mg);log('samengevoegd',nid(n)+' v'+n.ver+' → v'+m.version)}
-     else{const of=n.fid;f=await drive.create(cfg.folder,name.replace(/\.md$/,' (conflict '+stamp()+').md'),snap,false,{appProperties:{zibConflictOf:of}});conf=true;log('conflict',nid(n)+' v'+n.ver+' ≠ v'+m.version+', conflictbestand …'+f.id.slice(-6));n.conflictOf=of;if(!notes.some(x=>x!==n&&x.fid===of))notes.push({k:uid(),fid:of,name:m.name,text:remote,base:remote,ver:m.version,mtime:m.modifiedTime,t:0,dirty:false,pin:n.pin,conflictOf:null});n.pin=false;n.err='Dit bestand was elders gewijzigd. Je versie staat ernaast als conflictbestand. Kies ··· › Vergelijken.'}}}
+     else{const of=n.fid;f=await drive.create(cfg.folder,name.replace(/\.md$/,' (conflict '+stamp()+').md'),snap,false,{appProperties:{zibConflictOf:of}});conf=true;log('conflict',nid(n)+' v'+n.ver+' ≠ v'+m.version+', conflictbestand …'+f.id.slice(-6));n.conflictOf=of;if(!notes.some(x=>x!==n&&x.fid===of))notes.push({k:uid(),fid:of,name:m.name,text:remote,base:remote,ver:m.version,mtime:m.modifiedTime,t:0,dirty:false,pin:n.pin,conflictOf:null});n.pin=false;n.err='Dit bestand was elders gewijzigd. Je versie staat ernaast als conflictbestand. Tik op ··· en kies het vergelijkingsicoon.'}}}
     if(!f)f=await drive.update(n.fid,name,snap)}}
   if(!f){f=await drive.create(cfg.folder,name,snap,n.pin);log('bewaard','nieuw bestand …'+f.id.slice(-6)+(m0?' (origineel weg)':''))}else if(merged==null&&!conf)log('bewaard',nid(n)+' v'+f.version,'b'+n.k);
   n.fid=f.id;n.ver=f.version;n.mtime=f.modifiedTime;n.name=f.name;
@@ -384,7 +382,7 @@ function renderList(){
 }
 function stampFor(ts){const d=new Date(ts),n=new Date(),day=x=>new Date(x.getFullYear(),x.getMonth(),x.getDate()).getTime(),diff=Math.round((day(n)-day(d))/864e5);
  return diff<=0?d.toLocaleTimeString('nl-BE',{hour:'2-digit',minute:'2-digit'}):diff===1?'gisteren':diff<7?d.toLocaleDateString('nl-BE',{weekday:'long'}):when(ts)}
-let pendRows=false;
+let pendRows=false,rT=0;const rowsSoon=()=>{if(!rT)rT=setTimeout(()=>{rT=0;rows()},300)};
 function rows(){
  const el=$('#rows');if(cur||!el)return;if(el.querySelector('li.tagging,li.open')){pendRows=true;return}pendRows=false;
  const ql=q.toLowerCase(),f=$('#flt');f.hidden=!tag;if(tag){f.innerHTML=`<span>#${esc(tag)}</span><button class="x" aria-label="Filter wissen">×</button><button class="ren">Hernoemen</button>`;f.querySelector('.x').onclick=()=>{tag=null;rows()};f.querySelector('.ren').onclick=()=>renameTag(tag)}
@@ -427,7 +425,7 @@ async function share(){const n=cur;if(!n)return;flush();const title=titleOf(n),t
  try{await navigator.clipboard.writeText(text);flash('Gekopieerd')}catch(e){status('Delen lukte niet',true)}}
 function togglePin(n=cur){if(!n)return;n.pin=!n.pin;n.pinDirty=true;persist();flash(n.pin?'Vastgepind':'Losgemaakt');if(!cur)rows();syncPin(n)}
 async function syncPin(n){if(!n.fid||!valid())return;n.pinBusy=true;const want=n.pin;
- try{const f=await drive.pin(n.fid,want);if(f&&f.version&&n.ver===String(+f.version-1))n.ver=f.version;if(n.pin===want)n.pinDirty=false}catch(e){}n.pinBusy=false;persist()}
+ try{const f=await drive.props(n.fid,{zibPin:want?'1':null});if(f&&f.version&&n.ver===String(+f.version-1))n.ver=f.version;if(n.pin===want)n.pinDirty=false}catch(e){}n.pinBusy=false;persist()}
 async function compare(n){flush();let o=notes.find(x=>x.fid===n.conflictOf);cur=null;ed=null;
  if(!o&&n.conflictOf){try{const m=await drive.meta(n.conflictOf);if(m&&!m.trashed){o={k:uid(),fid:m.id,name:m.name,text:null,base:null,ver:m.version,mtime:m.modifiedTime,t:0,dirty:false,pin:false};notes.push(o)}}catch(e){if(e.code!=='notfound'){fail(e,()=>compare(n));return}}}
  bar(`<button class="btn" id="b-back" aria-label="Terug naar de notitie">${ic('back')}</button><span style="flex:1"></span>`);$('#b-back').onclick=()=>{navDir=-1;openNote(n)};
@@ -595,7 +593,7 @@ function pick(e){const b=e.target.closest('#sug button');if(!b||!ed)return;$('#s
  if(b.dataset.w!=null){const ins=b.dataset.w+']]';setText(t.slice(0,a)+ins+t.slice(z),a+ins.length,null,1);return}
  const ins=b.dataset.g+(t[z]===' '?'':' ');setText(t.slice(0,a)+ins+t.slice(z),a+ins.length+(t[z]===' '?1:0),null,1)}
 let navStack=[];
-function follow(L){if(L.u){const u=/^[a-z][\w+.-]*:/i.test(L.u)?L.u:hrefOf(L.u);if(/^(mailto|tel):/.test(u))location.href=u;else window.open(u,'_blank','noopener');return}
+function follow(L){if(L.u){const u=/^[a-z][\w+.-]*:/i.test(L.u)?L.u:hrefOf(L.u);if(!/^(https?:\/\/|mailto:|tel:)/i.test(u))return;if(/^(mailto|tel):/.test(u))location.href=u;else window.open(u,'_blank','noopener');return}
  const t=L.w.trim(),k=t.toLowerCase(),n=notes.find(x=>titleOf(x).toLowerCase()===k);
  if(n){if(n===cur)return;flush();if(cur)navStack.push(cur);openNote(n);return}
  menu([['“'+t+'” bestaat nog niet'],['Notitie maken',()=>{flush();if(cur)navStack.push(cur);const m={k:uid(),fid:null,name:null,text:'# '+t+'\n',base:'',mtime:null,t:Date.now(),dirty:true};notes.push(m);openNote(m,m.text.length)}],['Annuleren',()=>{}]])}
