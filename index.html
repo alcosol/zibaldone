@@ -47,6 +47,7 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--blue);outline-o
 .rows .p .pp{flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis}.rows .p .pp:empty{display:none}
 .tgs{margin-left:auto;display:flex;gap:5px;flex:none;padding-left:8px}.pt{flex:none;font-size:12.5px;line-height:1;padding:4px 7px;border-radius:5px;background:var(--tint);color:var(--soft);letter-spacing:.01em}
 html,body,#scrim,.bar,#rows,#rows *,.flt,.menu,.menu button,.sug,.st{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}.ed,.ed *,input,.pv,.panel p{-webkit-user-select:text;user-select:text;-webkit-touch-callout:default}
+[hidden]{display:none!important}
 #scrim{position:fixed;inset:0;z-index:19}#scrim[hidden]{display:none}.menu[hidden]{display:none}.menu input[type=text]:focus-visible{outline:none;border-color:var(--faint)}.menu input[type=text]{display:block;box-sizing:border-box;margin:6px 12px 8px;width:calc(100% - 24px)}.menu .on::after{content:'✓';float:right;color:var(--soft)}
 .tg{background:var(--tint);border-radius:4px;box-shadow:0 0 0 2px var(--tint);color:var(--soft)}
 .flt[hidden]{display:none}.flt{display:flex;align-items:center;gap:6px;padding:12px 0 0;font-size:15px;color:var(--soft)}.flt .ren{margin-left:auto;font-size:14px;padding:0 2px}.flt button{min-width:32px;min-height:32px;font-size:18px;color:var(--faint)}
@@ -202,7 +203,7 @@ const drive={
  async list(folder){let out=[],tok;for(let i=0;i<10;i++){const p=await req(API+'?'+qs({q:`'${folder}' in parents and trashed = false`,fields:'nextPageToken,files('+FIELDS+',mimeType)',pageSize:200,orderBy:'modifiedTime desc',...(tok?{pageToken:tok}:{})}));out=out.concat(p.files||[]);tok=p.nextPageToken;if(!tok)break}return out.filter(f=>/\.(md|markdown|txt)$/i.test(f.name||'')&&!/folder/.test(f.mimeType||''))},
  read:fid=>req(API+'/'+fid+'?alt=media',{},true),
  meta:fid=>req(API+'/'+fid+'?fields='+FIELDS),
- create(folder,name,text,pin){const m=mp({name,mimeType:'text/markdown',parents:[folder],...(pin?{appProperties:{zibPin:'1'}}:{})},text);return req(UP+'?uploadType=multipart&fields='+FIELDS,{method:'POST',...m})},
+ create(folder,name,text,pin,extra){const m=mp({name,mimeType:'text/markdown',parents:[folder],...(pin?{appProperties:{zibPin:'1'}}:{}),...(extra||{})},text);return req(UP+'?uploadType=multipart&fields='+FIELDS,{method:'POST',...m})},
  update(fid,name,text){const m=mp({name},text);return req(UP+'/'+fid+'?uploadType=multipart&fields='+FIELDS,{method:'PATCH',...m})},
  revisions:fid=>req(API+'/'+fid+'/revisions?fields=revisions(id,modifiedTime,size)&pageSize=200').then(p=>p.revisions||[]),
  revText:(fid,rid)=>req(API+'/'+fid+'/revisions/'+rid+'?alt=media',{},true),
@@ -529,12 +530,55 @@ function bind(){
 }
 document.addEventListener('selectionchange',mark);
 
+async function unzip(buf){const d=new DataView(buf),u8=new Uint8Array(buf),td=new TextDecoder();let e=-1;
+ for(let i=buf.byteLength-22;i>=Math.max(0,buf.byteLength-65557);i--)if(d.getUint32(i,true)===0x06054b50){e=i;break}
+ if(e<0)throw new Error('Dit is geen geldig zip-bestand.');const cnt=d.getUint16(e+10,true),out=[];let p=d.getUint32(e+16,true);
+ for(let i=0;i<cnt&&d.getUint32(p,true)===0x02014b50;i++){const method=d.getUint16(p+10,true),cs=d.getUint32(p+20,true),nl=d.getUint16(p+28,true),xl=d.getUint16(p+30,true),cl=d.getUint16(p+32,true),off=d.getUint32(p+42,true),name=td.decode(u8.subarray(p+46,p+46+nl));p+=46+nl+xl+cl;
+  if(name.endsWith('/'))continue;
+  out.push({name,get:async()=>{const s0=off+30+d.getUint16(off+26,true)+d.getUint16(off+28,true),raw=u8.subarray(s0,s0+cs);if(method===0)return td.decode(raw);
+   if(method!==8||!window.DecompressionStream)throw new Error('Dit zip-bestand kan niet gelezen worden.');
+   return td.decode(await new Response(new Blob([raw]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).arrayBuffer())}})}
+ return out}
+const normT=t=>String(t||'').replace(/\r\n?/g,'\n').replace(/\s+$/,'');
+const withHead=t=>{const i=t.search(/\S/);return i<0||t[i]==='#'?t:t.slice(0,i)+'# '+t.slice(i)};
+function fromSimplenote(j){return (j.activeNotes||[]).map(n=>{let t=withHead(normT(n.content));const have=tagsOf(t);
+ const g=[...new Set((n.tags||[]).map(x=>String(x).trim().replace(/^#+/,'').replace(/\s+/g,'-').toLowerCase()))].filter(x=>/^[\p{L}_][\p{L}\p{N}_\/-]*$/u.test(x)&&!have.includes(x));
+ if(g.length)t+='\n\n'+g.map(x=>'#'+x).join(' ');
+ return {text:t,mtime:n.lastModified,ctime:n.creationDate,pin:!!(n.pinned||(n.systemTags||[]).includes('pinned'))}})}
+let impItems=null;
+async function prepImport(fl){const st=$('#s-imp-st'),go=$('#s-imp-go');st.hidden=false;go.hidden=true;st.textContent='Bestanden lezen…';const items=[];
+ try{for(const f of fl){const nm=f.name.toLowerCase();
+  if(nm.endsWith('.zip')){const z=await unzip(await f.arrayBuffer()),j=z.find(x=>/(^|\/)notes\.json$/i.test(x.name));
+   if(j)items.push(...fromSimplenote(JSON.parse(await j.get())));
+   else for(const x of z)if(/\.(md|markdown|txt)$/i.test(x.name)&&!/(^|\/)(trash|__MACOSX)\//i.test(x.name)){const t=normT(await x.get());items.push({text:/\.txt$/i.test(x.name)?withHead(t):t})}}
+  else if(nm.endsWith('.json'))items.push(...fromSimplenote(JSON.parse(await f.text())));
+  else{const t=normT(await f.text());items.push({text:nm.endsWith('.txt')?withHead(t):t,mtime:f.lastModified?new Date(f.lastModified).toISOString():null})}}}
+ catch(e){st.textContent='Lezen lukte niet: '+(e.message||e);return}
+ const todo=notes.filter(n=>n.text==null&&n.fid);
+ if(todo.length){if(!valid()){st.textContent='Meld je eerst aan, zodat bestaande notities vergeleken kunnen worden.';needAuth(()=>{renderSettings();prepImport(fl)});return}
+  st.textContent='Bestaande notities vergelijken…';for(const n of todo){try{const t=await drive.read(n.fid);if(n.text==null){n.text=t;n.base=t}}catch(e){st.textContent='Vergelijken lukte niet: '+errMsg(e);return}}persist()}
+ const have=new Set(notes.map(n=>normT(n.text))),seen=new Set();impItems=[];let dup=0,empty=0;
+ for(const it of items){const k=normT(it.text);if(!k.replace(/[#\s]/g,'')){empty++;continue}if(have.has(k)||seen.has(k)){dup++;continue}seen.add(k);impItems.push(it)}
+ st.textContent=(impItems.length===1?'1 nieuwe notitie':impItems.length+' nieuwe notities')+' gevonden'+(dup?', '+dup+' al aanwezig':'')+(empty?', '+empty+' leeg':'')+'.';
+ go.hidden=!impItems.length;$('#s-imp-run').onclick=runImport}
+async function runImport(){if(!impItems||!impItems.length)return;if(!valid()){needAuth(runImport);return}
+ const st=$('#s-imp-st'),go=$('#s-imp-go'),list=impItems;impItems=null;go.hidden=true;let done=0;
+ try{if(!cfg.folder){const f=await drive.folder();cfg={folder:f.id,name:f.name||'Zibaldone',url:f.webViewLink||''};LS.set('cfg',cfg)}
+  for(const it of list){const name=fname(it.text),ex={...(it.mtime?{modifiedTime:it.mtime}:{}),...(it.ctime?{createdTime:it.ctime}:{})};let f;
+   try{f=await drive.create(cfg.folder,name,it.text,it.pin,ex)}catch(e){if(e.code==='auth'||!Object.keys(ex).length)throw e;f=await drive.create(cfg.folder,name,it.text,it.pin)}
+   notes.push({k:uid(),fid:f.id,name:f.name,text:it.text,base:it.text,ver:f.version,mtime:f.modifiedTime,t:0,dirty:false,pin:!!it.pin});done++;
+   if(st.isConnected)st.textContent='Importeren… '+done+' van '+list.length;if(done%10===0)persist()}
+  persist();const msg=(done===1?'1 notitie':done+' notities')+' geïmporteerd';if(st.isConnected)st.textContent=msg+'.';status(msg)}
+ catch(e){persist();const msg=done+' van '+list.length+' geïmporteerd. Daarna: '+errMsg(e)+' Opnieuw importeren slaat de bestaande over.';if(st.isConnected)st.textContent=msg;status(msg,true)}}
 function renderSettings(){
  cur=null;ed=null;
  bar(`<button class="btn" id="b-back" aria-label="Terug naar notities">${ic('back')}</button><span style="flex:1"></span>`);
  $('#b-back').onclick=renderList;
  $('#view').innerHTML=`<div class="panel"><h1>Instellingen</h1>
  <h2>Map</h2><p id="s-folder"></p>
+ <h2>Importeren</h2><p>Een Simplenote-export (het zip-bestand of notes.json) of losse .md- en .txt-bestanden. Notities die er al zijn, worden overgeslagen.</p>
+ <div class="stack"><button class="btn out" id="s-imp">Bestanden kiezen</button></div><input type="file" id="s-file" multiple hidden accept=".zip,.json,.md,.txt,.markdown,application/zip,application/json,text/plain,text/markdown">
+ <p id="s-imp-st" hidden></p><div class="stack" id="s-imp-go" hidden><button class="btn out" id="s-imp-run">Importeren</button></div>
  <h2>Aanmelding</h2><p id="s-auth"></p><div class="stack"><button class="btn out" id="s-out">Afmelden</button></div>
  <h2>Lettertype</h2><div class="fontpick" id="fontpick">${Object.entries(FONTS).map(([k,n])=>`<button data-font="${k}" style="font-family:'${n}',sans-serif">${n}</button>`).join('')}</div>
  <h2>Dit toestel</h2><p>Zibaldone houdt een kopie van je notities bij op dit toestel, zodat je zonder netwerk verder kan schrijven. Wissen verwijdert niets in Drive.</p>
@@ -547,6 +591,7 @@ function renderSettings(){
  const fp=()=>{const f=LS.get('font','inter');document.querySelectorAll('#fontpick button').forEach(b=>b.classList.toggle('on',b.dataset.font===f))};fp();
  $('#fontpick').onclick=e=>{const b=e.target.closest('button[data-font]');if(b){setFont(b.dataset.font);fp()}};
  $('#s-out').onclick=()=>{try{if(auth&&window.google&&google.accounts)google.accounts.oauth2.revoke(auth.t,()=>{})}catch(e){}auth=null;LS.del('auth');renderSettings();needAuth();status('Afgemeld')};
+ $('#s-imp').onclick=()=>$('#s-file').click();$('#s-file').onchange=e=>{const fl=[...e.target.files];e.target.value='';if(fl.length)prepImport(fl)};
  $('#s-copy').onclick=()=>{navigator.clipboard&&navigator.clipboard.writeText(lastRaw).then(()=>status('Gekopieerd')).catch(()=>status('Kopiëren lukte niet',true))};
  $('#s-wipe').onclick=()=>{if(notes.some(n=>n.dirty)){$('#s-err').textContent='Er staan nog notities die niet in Drive zitten. Wacht tot ze bewaard zijn.';return}notes=[];persist();status('Lokale kopie gewist');refresh()};
 }
