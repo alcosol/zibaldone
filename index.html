@@ -37,7 +37,7 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--blue);outline-o
 .bar .wrap{display:flex;align-items:center;gap:0;min-height:48px;padding-left:8px;padding-right:8px}
 .brand{margin:0;font-weight:700;font-size:23px;letter-spacing:-.02em;flex:1;cursor:default;padding-left:10px;display:flex;align-items:center;gap:3px}.brand i{animation:zb 1.06s steps(1) infinite;display:inline-block;width:12px;height:2.5px;align-self:flex-end;margin:0 0 7.5px -1px;background:var(--blue);border-radius:1px}
 .btn{min-height:40px;min-width:40px;padding:0 10px;border-radius:8px;color:var(--soft);display:inline-flex;align-items:center;justify-content:center;gap:4px;font-size:15px}
-.btn:hover{background:var(--tint)}.btn.f{min-width:40px}.btn.f:active{background:var(--tint);color:var(--ink)}.btn.on{color:var(--ink);background:var(--tint)}
+@media (hover:hover){.btn:hover{background:var(--tint)}}.btn.f{min-width:40px}.btn.f:active{background:var(--tint);color:var(--ink)}.btn.on{color:var(--ink);background:var(--tint)}
 .btn svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;display:block}
 .btn svg .dot{fill:currentColor;stroke:none}
 .bar .btn{width:40px;padding:0}#b-back{width:auto;padding:0 10px}
@@ -75,7 +75,7 @@ main{flex:1;min-height:0;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scro
 .st .wrap{display:flex;justify-content:center;align-items:baseline;gap:6px;padding:8px 32px;text-align:center}
 #st1:not(:empty)+#st2:not(:empty)::before{content:'· ';}
 .kb .st{display:none}
-.auth{flex:none;border-bottom:.5px solid var(--line);background:var(--tint)}.auth .wrap{display:flex;align-items:center;justify-content:space-between;gap:12px;padding-top:8px;padding-bottom:8px;font-size:14px;color:var(--soft)}.auth button{min-height:40px;padding:0 14px;border-radius:8px;border:.5px solid var(--faint);color:var(--ink);font-size:15px}
+.auth{flex:none;border-bottom:.5px solid var(--line);background:var(--tint)}.auth .wrap{display:flex;align-items:center;justify-content:space-between;gap:12px;padding-top:8px;padding-bottom:8px;font-size:14px;color:var(--soft)}.auth button{flex:none;white-space:nowrap;min-height:40px;padding:0 14px;border-radius:8px;border:.5px solid var(--faint);color:var(--ink);font-size:15px}
 .st .bad{color:var(--warn)}.st button{text-decoration:underline;font-size:12px;color:inherit;margin-left:8px}
 #st1{flex:0 1 auto;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#st2{white-space:nowrap}
 .st:has(#st1:empty):has(#st2:empty){display:none}
@@ -132,7 +132,7 @@ pre{font:12px/1.5 "JetBrains Mono",monospace;background:var(--tint);padding:12px
 </head>
 <body>
 <header class="bar"><div class="wrap" id="bar"><span class="brand">Zibaldone</span></div><div class="strip" id="strip" hidden><div class="wrap" id="strip-in"></div></div></header>
-<div class="auth" id="auth" hidden><div class="wrap"><span>Meld je aan om je notities te laden en te bewaren.</span><button id="auth-btn">Aanmelden</button></div></div>
+<div class="auth" id="auth" hidden><div class="wrap"><span>Meld je aan om je notities te laden.</span><button id="auth-btn">Aanmelden</button></div></div>
 <main><div class="wrap" id="view"><p class="empty">Laden…</p></div></main>
 <div class="sug" id="sug" hidden><div class="wrap" id="sug-in"></div></div>
 <footer class="st"><div class="wrap"><span id="st1"></span><span id="st2"></span></div></footer>
@@ -162,7 +162,7 @@ let tag=null,cfg=LS.get('cfg',{}),notes=LS.get('notes',[]),cur=null,q='',focus=L
 const CLIENT_ID='944670607121-bg0sthlffrqt0flgh9re5qp8e8nqqifo.apps.googleusercontent.com',SCOPE='https://www.googleapis.com/auth/drive.file',API='https://www.googleapis.com/drive/v3/files',UP='https://www.googleapis.com/upload/drive/v3/files',FIELDS='id,name,modifiedTime,version,trashed,webViewLink,appProperties';
 let auth=LS.get('auth',null),tc=null,afterAuth=null;
 notes.forEach(n=>{n.saving=false;n.again=false;n.busy=false});
-const VER='2026-11-29y';
+const VER='2026-11-29z';
 let logBuf=LS.get('log',[]),lT=null;
 let logDirty=false,logPushed=0,logBusy=false;
 function log(k,m,key){logDirty=true;const L=logBuf[logBuf.length-1];m=String(m).slice(0,300);if(key&&L&&L[3]===key&&Date.now()-L[0]<6e5){L[0]=Date.now();L[2]=m;L[4]=(L[4]||1)+1}else logBuf.push(key?[Date.now(),k,m,key]:[Date.now(),k,m]);if(logBuf.length>300)logBuf.splice(0,logBuf.length-300);if(!lT)lT=setTimeout(saveLog,800)}
@@ -230,7 +230,7 @@ let autoT=0;
 document.addEventListener('click',e=>{if(!(LS.get('seen',0)||cfg.folder)||!navigator.onLine||Date.now()-autoT<6e4)return;if(auth&&auth.exp-Date.now()>3e5)return;
  if(e.target.closest&&e.target.closest('#auth'))return;if(!window.google||!google.accounts||!google.accounts.oauth2)return;autoT=Date.now();log('aanmelding','automatisch bij tik');
  if(!afterAuth)afterAuth=()=>{refresh();if(cur&&cur.dirty)save(cur)};login()},true);
-function needAuth(then){if(then)afterAuth=then;$('#auth').hidden=false;status('Niet aangemeld')}
+function needAuth(then){if(then)afterAuth=then;$('#auth').hidden=false}
 function authOk(){$('#auth').hidden=true}
 $('#auth-btn').onclick=login;
 function fail(e,retry){if(e&&e.code==='auth')needAuth(retry);else status(errMsg(e),true,retry)}
@@ -377,7 +377,7 @@ function rows(){
  const ql=q.toLowerCase(),f=$('#flt');f.hidden=!tag;if(tag){f.innerHTML=`<span>#${esc(tag)}</span><button class="x" aria-label="Filter wissen">×</button><button class="ren">Hernoemen</button>`;f.querySelector('.x').onclick=()=>{tag=null;rows()};f.querySelector('.ren').onclick=()=>renameTag(tag)}
  const l=notes.filter(n=>(!tag||tagsOf(n.text).includes(tag))&&(!ql||(titleOf(n)+'\n'+(n.text||'')).toLowerCase().includes(ql))).sort((a,b)=>(b.pin?1:0)-(a.pin?1:0)||tsOf(b)-tsOf(a));
  const N=notes.length;count(l.length===N?(N===1?'1 notitie':N+' notities'):l.length+' van '+N+' notities');
- if(!l.length){el.innerHTML=`<p class="empty">${tag?'Geen notities met #'+esc(tag)+'.':q?'Niets gevonden.':!valid()&&!cfg.folder?'Meld je aan bij Google om je notities te laden.':'Nog geen notities. Tik op + om te beginnen.'}</p>`;return}
+ if(!l.length){el.innerHTML=`<p class="empty">${tag?'Geen notities met #'+esc(tag)+'.':q?'Niets gevonden.':!valid()&&!cfg.folder?'':'Nog geen notities. Tik op + om te beginnen.'}</p>`;return}
  const pin='<svg class="pin" viewBox="0 0 24 24" aria-label="Vastgepind"><path d="M8.5 3h7l-.8 6.2L18 13.5H6l3.3-4.3z" fill="currentColor" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round"/><path d="M12 13.5V21" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>';
  const cp=LS.get('compact',false),pv=n=>{const p=previewOf(n).replace(TAG,'$1').replace(/\s+/g,' ').trim();return p?'<span class="ex">'+esc(p)+'</span>':''};
  el.innerHTML='<ul class="rows'+(cp?' compact':'')+'">'+l.map(n=>`<li><button data-k="${esc(n.k)}"><div class="t"><span>${cp?'<span class="tt">'+esc(titleOf(n))+'</span>':esc(titleOf(n))}${n.dirty?'<span class="dot" title="Nog niet in Drive"></span>':''}${cp?pv(n):''}</span><span>${n.conflictOf?'<span class="cf">conflict</span>':''}${n.pin?pin:''}${tsOf(n)?esc(stampFor(tsOf(n))):''}</span></div>${cp?'':'<div class="p">'+rowP(n)+'</div>'}</button>${actsFor(n)}</li>`).join('')+'</ul>';
@@ -415,7 +415,7 @@ async function share(){const n=cur;if(!n)return;flush();const title=titleOf(n),t
 function togglePin(n=cur){if(!n)return;n.pin=!n.pin;n.pinDirty=true;persist();flash(n.pin?'Vastgepind':'Losgemaakt');if(!cur)rows();syncPin(n)}
 async function syncPin(n){if(!n.fid||!valid())return;n.pinBusy=true;const want=n.pin;
  try{const f=await drive.props(n.fid,{zibPin:want?'1':null});if(f&&f.version&&n.ver===String(+f.version-1))n.ver=f.version;if(n.pin===want)n.pinDirty=false}catch(e){}n.pinBusy=false;persist()}
-async function compare(n){flush();let o=notes.find(x=>x.fid===n.conflictOf);cur=null;ed=null;
+async function compare(n){flush();let o=notes.find(x=>x.fid===n.conflictOf);cur=null;ed=null;status('');count('');
  if(!o&&n.conflictOf){try{const m=await drive.meta(n.conflictOf);if(m&&!m.trashed){o={k:uid(),fid:m.id,name:m.name,text:null,base:null,ver:m.version,mtime:m.modifiedTime,t:0,dirty:false,pin:false};notes.push(o)}}catch(e){if(e.code!=='notfound'){fail(e,()=>compare(n));return}}}
  bar(`<button class="btn" id="b-back" aria-label="Terug naar de notitie">${ic('back')}</button><span style="flex:1"></span>`);$('#b-back').onclick=()=>{navDir=-1;openNote(n)};
  const v=$('#view');
@@ -432,7 +432,7 @@ async function compare(n){flush();let o=notes.find(x=>x.fid===n.conflictOf);cur=
  $('#c-theirs').onclick=async()=>{try{await drive.trash(n.fid)}catch(e){fail(e);return}notes=notes.filter(x=>x!==n);persist();(navDir=-1,openNote(o));flash('Origineel gehouden, jouw versie in de prullenbak')};
  $('#c-mine').onclick=async()=>{o.text=n.text;o.base=ot;o.ver=ov;o.dirty=true;o.failed=false;o.t=Date.now();await save(o);if(o.failed||o.dirty){$('#c-err').textContent='Bewaren lukte niet. Probeer opnieuw.';return}
   try{await drive.trash(n.fid)}catch(e){}notes=notes.filter(x=>x!==n);persist();(navDir=-1,openNote(o));flash('Jouw versie bewaard in het origineel')}}
-async function versions(n){flush();cur=null;ed=null;
+async function versions(n){flush();cur=null;ed=null;status('');count('');
  bar(`<button class="btn" id="b-back" aria-label="Terug naar de notitie">${ic('back')}</button><span style="flex:1"></span>`);
  $('#b-back').onclick=()=>(navDir=-1,openNote(n));
  const v=$('#view');v.innerHTML=`<div class="panel"><h1>Eerdere versies</h1><p></p><ul class="vers" id="vers"><li class="empty">Laden…</li></ul></div>`;slide(1);
@@ -741,17 +741,16 @@ async function runImport(){if(!impItems||!impItems.length)return;if(!valid()){ne
   persist();log('import',done+' van '+list.length);const msg=(done===1?'1 notitie':done+' notities')+' geïmporteerd';if(st.isConnected)st.textContent=msg+'.';flash(msg)}
  catch(e){persist();log('import',done+' van '+list.length+', daarna '+errMsg(e));const msg=done+' van '+list.length+' geïmporteerd. Daarna: '+errMsg(e)+' Opnieuw importeren slaat de bestaande over.';if(st.isConnected)st.textContent=msg;status(msg,true)}}
 function renderSettings(){
- cur=null;ed=null;
+ cur=null;ed=null;status('');count('');
  bar(`<button class="btn" id="b-back" aria-label="Terug naar notities">${ic('back')}</button><span style="flex:1"></span>`);
  $('#b-back').onclick=()=>{navDir=-1;renderList()};
  $('#view').innerHTML=`<div class="panel"><h1>Instellingen</h1>
- <h2>Map</h2><p id="s-folder"></p>
+ <h2>Lettertype</h2><div class="fontpick" id="fontpick">${Object.entries(FONTS).map(([k,n])=>`<button data-font="${k}" style="font-family:'${n}',sans-serif">${n}</button>`).join('')}</div>
+ <h2>Accentkleur</h2><p>Voor de cursor, links, tags, lijsttekens en de plusknop.</p><div class="accpick" id="accpick">${Object.entries(ACC).map(([k,c])=>`<button data-acc="${k}" aria-label="${k}" style="--c:light-dark(${c[0]},${c[1]})"></button>`).join('')}<label class="own" aria-label="Eigen kleur"><input type="color" id="acc-own"></label></div>
+ <h2>Google Drive</h2><p id="s-folder"></p><p id="s-auth"></p><div class="stack"><button class="btn out" id="s-out">Afmelden</button></div>
  <h2>Importeren</h2><p>Een Simplenote-export (het zip-bestand of notes.json) of losse .md- en .txt-bestanden. Notities die er al zijn, worden overgeslagen.</p>
  <div class="stack"><button class="btn out" id="s-imp">Bestanden kiezen</button></div><input type="file" id="s-file" multiple hidden accept=".zip,.json,.md,.txt,.markdown,application/zip,application/json,text/plain,text/markdown">
  <p id="s-imp-st" hidden></p><div class="stack" id="s-imp-go" hidden><button class="btn out" id="s-imp-run">Importeren</button></div>
- <h2>Aanmelding</h2><p id="s-auth"></p><div class="stack"><button class="btn out" id="s-out">Afmelden</button></div>
- <h2>Lettertype</h2><div class="fontpick" id="fontpick">${Object.entries(FONTS).map(([k,n])=>`<button data-font="${k}" style="font-family:'${n}',sans-serif">${n}</button>`).join('')}</div>
- <h2>Accentkleur</h2><p>Voor de cursor, links, tags, lijsttekens en de plusknop.</p><div class="accpick" id="accpick">${Object.entries(ACC).map(([k,c])=>`<button data-acc="${k}" aria-label="${k}" style="--c:light-dark(${c[0]},${c[1]})"></button>`).join('')}<label class="own" aria-label="Eigen kleur"><input type="color" id="acc-own"></label></div>
  <h2>Dit toestel</h2><p>Zibaldone houdt een kopie van je notities bij op dit toestel, zodat je zonder netwerk verder kan schrijven. Wissen verwijdert niets in Drive.</p>
  <div class="stack"><button class="btn out" id="s-wipe">Lokale kopie wissen</button></div><div class="err" id="s-err"></div>
  <h2>Logboek</h2><p>Wat de app de laatste tijd deed, zonder de inhoud van je notities. Het wordt ook bewaard in Drive, in Zibaldone › _log › ${DEV}.txt, zodat Claude het kan lezen als je dat vraagt.</p><pre id="s-log"></pre>
@@ -759,7 +758,7 @@ function renderSettings(){
  <h2>Laatste antwoord van Drive</h2><pre id="s-raw"></pre><p>Versie ${VER}</p></div>`;
  slide(1);const f=$('#s-folder');f.textContent=cfg.folder?(cfg.name||'Zibaldone')+' in Mijn Drive.':'Nog geen map. Die wordt aangemaakt bij de eerste aanmelding.';
  if(cfg.url&&/^https:\/\//.test(cfg.url)){f.append(' ');const a=document.createElement('a');a.href=cfg.url;a.target='_blank';a.rel='noopener';a.textContent='Openen in Drive';a.style.color='var(--blue)';f.appendChild(a)}
- $('#s-auth').textContent=valid()?'Aangemeld tot '+new Date(auth.exp).toLocaleTimeString('nl-BE',{hour:'2-digit',minute:'2-digit'})+'. Daarna vraagt Zibaldone je opnieuw aan te melden.':'Niet aangemeld.';
+ $('#s-auth').textContent=valid()?'Aangemeld'+(LS.get('who','')?' als '+LS.get('who',''):'')+'. Na een uur vernieuwt de aanmelding vanzelf bij je volgende tik.':'Niet aangemeld.';
  $('#s-raw').textContent=lastRaw||'Nog geen oproep in deze sessie.';
  const sl=$('#s-log');sl.textContent=fmtLog()||'Nog leeg.';sl.scrollTop=sl.scrollHeight;
  $('#s-clear').onclick=()=>{logBuf=[];saveLog();sl.textContent='Nog leeg.'};
