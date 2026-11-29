@@ -21,7 +21,7 @@
    PICTURE: the page itself; the text is the only image.
    COLOUR and TYPE: paper white or night grey, ink, one blue caret; Inter throughout.
    LAYOUT: one centred column of about 680px, a thin bar on top, nothing beside it. */
-:root{color-scheme:light dark;--bg:light-dark(#ffffff,#1a1a1a);--ink:light-dark(#1f1f1e,#e6e6e4);--soft:light-dark(#6b6b67,#9b9b97);--faint:light-dark(#a3a39e,#64645f);--line:light-dark(#e8e8e4,#2c2c2a);--rule:light-dark(#dededa,#363634);--tint:light-dark(#f3f3f0,#242424);--blue:light-dark(#2563eb,#6b9fff);--danger:light-dark(#c0392b,#ff7466);--warn:light-dark(#9a4a06,#e9a25f)}
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#1a1a1a);--ink:light-dark(#1f1f1e,#e6e6e4);--soft:light-dark(#6b6b67,#9b9b97);--faint:light-dark(#a3a39e,#64645f);--line:light-dark(#e8e8e4,#2c2c2a);--rule:light-dark(#dededa,#363634);--mute:light-dark(#8a8a85,#7f7f7b);--tint:light-dark(#f3f3f0,#242424);--blue:light-dark(#2563eb,#6b9fff);--danger:light-dark(#c0392b,#ff7466);--warn:light-dark(#9a4a06,#e9a25f)}
 :root{--ff:Inter,system-ui,sans-serif}body{font-variant-numeric:lining-nums}
 .fontpick{display:flex;gap:8px;flex-wrap:wrap}.fontpick button{min-height:44px;padding:0 16px;border-radius:8px;border:.5px solid var(--line);font-size:16px;color:var(--soft)}.fontpick button.on{border-color:var(--ink);color:var(--ink)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
@@ -31,10 +31,10 @@ html{overflow:hidden;height:100%}
 button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
 button:focus-visible,input:focus-visible{outline:2px solid var(--blue);outline-offset:2px;border-radius:6px}
 .wrap{width:100%;max-width:680px;margin:0 auto;padding:0 18px}
-.bar{flex:none;z-index:5;background:var(--bg);border-bottom:1px solid var(--rule)}
+.bar{flex:none;z-index:5;background:var(--bg)}.bar .wrap{position:relative}.bar .wrap::after{content:'';position:absolute;left:18px;right:18px;bottom:0;height:2px;background:var(--rule)}
 .sa .bar{padding-top:14px}
 .bar .wrap{display:flex;align-items:center;gap:0;min-height:48px;padding-left:8px;padding-right:8px}
-.brand{margin:0;font-weight:600;font-size:20px;letter-spacing:-.015em;flex:1;cursor:default;padding-left:10px;display:flex;align-items:center;gap:3px}.brand i{display:inline-block;width:2px;height:20px;background:var(--blue);border-radius:1px}
+.brand{margin:0;font-weight:600;font-size:23px;letter-spacing:-.02em;flex:1;cursor:default;padding-left:10px;display:flex;align-items:center;gap:3px}.brand i{display:inline-block;width:2px;height:22px;background:var(--blue);border-radius:1px}
 .btn{min-height:40px;min-width:40px;padding:0 10px;border-radius:8px;color:var(--soft);display:inline-flex;align-items:center;justify-content:center;gap:4px;font-size:15px}
 .btn:hover{background:var(--tint)}.btn.f{min-width:40px}.btn.f:active{background:var(--tint);color:var(--ink)}.btn.on{color:var(--ink);background:var(--tint)}
 .btn svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;display:block}
@@ -58,9 +58,9 @@ input[type=search],input[type=text]{width:100%;height:40px;font:var(--wb,350) 16
 .rows{list-style:none;margin:0;padding:0}
 .rows button{display:block;width:100%;text-align:left;padding:14px 0;border-bottom:1px solid var(--rule)}
 .rows .pin{width:13px;height:13px;margin-right:5px;vertical-align:-1px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
-.rows .t{display:flex;justify-content:space-between;align-items:baseline;gap:12px;font-weight:600;font-size:17px;line-height:1.35}
+.rows .t{display:flex;justify-content:space-between;align-items:baseline;gap:12px;font-weight:var(--wb,350);font-size:17px;line-height:1.35}
 .rows .t span:last-child{font-weight:var(--wb,350);font-size:13px;color:var(--faint);white-space:nowrap}
-.rows .p{font-size:15px;color:var(--soft);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:2px;min-height:1.4em}
+.rows .p{font-size:15px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:2px;min-height:1.4em}
 .dot{display:inline-block;width:5px;height:5px;border-radius:3px;background:var(--faint);margin-left:6px;vertical-align:middle}
 .empty{padding:40px 0;color:var(--faint);font-size:15px}
 .ed{font-size:17px;line-height:1.6;outline:none;padding:20px 0 30vh 30px;min-height:60vh;white-space:pre-wrap;overflow-wrap:anywhere;caret-color:var(--blue)}
