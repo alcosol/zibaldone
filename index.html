@@ -153,7 +153,7 @@ let tag=null,cfg=LS.get('cfg',{}),notes=LS.get('notes',[]),cur=null,q='',showFin
 const CLIENT_ID='944670607121-bg0sthlffrqt0flgh9re5qp8e8nqqifo.apps.googleusercontent.com',SCOPE='https://www.googleapis.com/auth/drive.file',API='https://www.googleapis.com/drive/v3/files',UP='https://www.googleapis.com/upload/drive/v3/files',FIELDS='id,name,modifiedTime,version,trashed,webViewLink,appProperties';
 let auth=LS.get('auth',null),tc=null,afterAuth=null;
 notes.forEach(n=>{n.saving=false;n.again=false;n.busy=false});
-const VER='2026-11-29g';
+const VER='2026-11-29h';
 let logBuf=LS.get('log',[]),lT=null;
 let logDirty=false,logPushed=0,logBusy=false;
 function log(k,m,key){logDirty=true;const L=logBuf[logBuf.length-1];m=String(m).slice(0,300);if(key&&L&&L[3]===key&&Date.now()-L[0]<6e5){L[0]=Date.now();L[2]=m;L[4]=(L[4]||1)+1}else logBuf.push(key?[Date.now(),k,m,key]:[Date.now(),k,m]);if(logBuf.length>300)logBuf.splice(0,logBuf.length-300);if(!lT)lT=setTimeout(saveLog,800)}
@@ -358,7 +358,7 @@ function rows(){
  const el=$('#rows');if(cur||!el)return;
  const ql=q.toLowerCase(),f=$('#flt');f.hidden=!tag;if(tag){f.innerHTML=`<span>#${esc(tag)}</span><button class="x" aria-label="Filter wissen">×</button><button class="ren">Hernoemen</button>`;f.querySelector('.x').onclick=()=>{tag=null;rows()};f.querySelector('.ren').onclick=()=>renameTag(tag)}
  const l=notes.filter(n=>(!tag||tagsOf(n.text).includes(tag))&&(!ql||(titleOf(n)+'\n'+(n.text||'')).toLowerCase().includes(ql))).sort((a,b)=>(b.pin?1:0)-(a.pin?1:0)||tsOf(b)-tsOf(a));
- count('');
+ const N=notes.length;count(l.length===N?(N===1?'1 notitie':N+' notities'):l.length+' van '+N+' notities');
  if(!l.length){el.innerHTML=`<p class="empty">${tag?'Geen notities met #'+esc(tag)+'.':q?'Niets gevonden.':!valid()&&!cfg.folder?'Meld je aan bij Google om je notities te laden.':'Nog geen notities. Tik op + om te beginnen.'}</p>`;return}
  const pin='<svg class="pin" viewBox="0 0 24 24" aria-label="Vastgepind"><path d="M8.5 3h7l-.8 6.2L18 13.5H6l3.3-4.3z" fill="currentColor" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round"/><path d="M12 13.5V21" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>';
  el.innerHTML='<ul class="rows">'+l.map(n=>`<li><button data-k="${esc(n.k)}"><div class="t"><span>${esc(titleOf(n))}${n.dirty?'<span class="dot" title="Nog niet in Drive"></span>':''}</span><span>${n.conflictOf?'<span class="cf">conflict</span>':''}${n.pin?pin:''}${tsOf(n)?esc(stampFor(tsOf(n))):''}</span></div><div class="p">${rowP(n)}</div></button></li>`).join('')+'</ul>';
