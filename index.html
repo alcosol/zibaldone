@@ -152,13 +152,22 @@ let auth=LS.get('auth',null),tc=null,afterAuth=null;
 notes.forEach(n=>{n.saving=false;n.again=false;n.busy=false});
 const VER='2026-11-29b';
 let logBuf=LS.get('log',[]),lT=null;
-function log(k,m,key){const L=logBuf[logBuf.length-1];m=String(m).slice(0,300);if(key&&L&&L[3]===key&&Date.now()-L[0]<6e5){L[0]=Date.now();L[2]=m;L[4]=(L[4]||1)+1}else logBuf.push(key?[Date.now(),k,m,key]:[Date.now(),k,m]);if(logBuf.length>300)logBuf.splice(0,logBuf.length-300);if(!lT)lT=setTimeout(saveLog,800)}
+let logDirty=false,logPushed=0,logBusy=false;
+function log(k,m,key){logDirty=true;const L=logBuf[logBuf.length-1];m=String(m).slice(0,300);if(key&&L&&L[3]===key&&Date.now()-L[0]<6e5){L[0]=Date.now();L[2]=m;L[4]=(L[4]||1)+1}else logBuf.push(key?[Date.now(),k,m,key]:[Date.now(),k,m]);if(logBuf.length>300)logBuf.splice(0,logBuf.length-300);if(!lT)lT=setTimeout(saveLog,800)}
 function saveLog(){clearTimeout(lT);lT=null;LS.set('log',logBuf)}
+const DEV=LS.get('dev',null)||(()=>{const u=navigator.userAgent,t=/iPhone/.test(u)?'iPhone':/iPad/.test(u)||/Macintosh/.test(u)&&navigator.maxTouchPoints>1?'iPad':/Macintosh/.test(u)?'Mac':/Android/.test(u)?'Android':/Windows/.test(u)?'Windows':'Toestel',d=t+'-'+Math.random().toString(16).slice(2,6);LS.set('dev',d);return d})();
 const nid=n=>n?(n.fid?'…'+n.fid.slice(-6):'nieuw'):'?';
 const fmtLog=()=>logBuf.map(([t,k,m,,c])=>{const d=new Date(t),p=x=>String(x).padStart(2,'0');return p(d.getDate())+'/'+p(d.getMonth()+1)+' '+p(d.getHours())+':'+p(d.getMinutes())+':'+p(d.getSeconds())+'  '+k+'  '+m+(c>1?' (×'+c+')':'')}).join('\n');
 addEventListener('error',e=>log('fout',(e.message||'onbekend')+(e.lineno?' @'+e.lineno+':'+e.colno:'')));
 addEventListener('unhandledrejection',e=>{const r=e.reason;log('fout','onopgevangen: '+(r&&(r.message||r.code)||r))});
 let pT=null;
+async function pushLog(force){if(logBusy||!logDirty||!valid()||!cfg.folder||!force&&Date.now()-logPushed<6e5)return;logBusy=true;logDirty=false;
+ const text='Zibaldone '+VER+' · '+DEV+'\n'+navigator.userAgent+'\nBijgewerkt '+new Date().toLocaleString('nl-BE')+'\n\n'+fmtLog()+'\n';
+ try{if(!cfg.logDir){cfg.logDir=await drive.sub(cfg.folder,'_log');LS.set('cfg',cfg)}
+  try{const f=await drive.putText(cfg.logFile,cfg.logDir,DEV+'.txt',text);if(f.id!==cfg.logFile){cfg.logFile=f.id;LS.set('cfg',cfg)}}
+  catch(e){if(e.code!=='notfound')throw e;cfg.logFile=null;cfg.logDir=null;LS.set('cfg',cfg);logDirty=true}
+  logPushed=Date.now()}catch(e){logDirty=true}logBusy=false}
+setInterval(()=>pushLog(false),6e4);
 function persistNow(){clearTimeout(pT);pT=null;saveLog();const all=notes.map(({saving,again,busy,pinBusy,...n})=>n);
  try{localStorage.setItem('zib:notes',JSON.stringify(all))}catch(e){try{localStorage.setItem('zib:notes',JSON.stringify(all.map(n=>n.dirty?n:{...n,text:null,base:null})))}catch(e2){}}}
 const persist=()=>{if(!pT)pT=setTimeout(persistNow,400)};
@@ -238,6 +247,9 @@ const drive={
  props:(fid,p)=>req(API+'/'+fid+'?fields='+FIELDS,{method:'PATCH',headers:{'Content-Type':'application/json'},body:JSON.stringify({appProperties:p})}),
  pin:(fid,on)=>req(API+'/'+fid+'?fields='+FIELDS,{method:'PATCH',headers:{'Content-Type':'application/json'},body:JSON.stringify({appProperties:{zibPin:on?'1':null}})}),
  trash:fid=>req(API+'/'+fid+'?fields=id',{method:'PATCH',headers:{'Content-Type':'application/json'},body:JSON.stringify({trashed:true})}),
+ async sub(parent,name){const p=await req(API+'?'+qs({q:`name = '${name}' and mimeType = 'application/vnd.google-apps.folder' and '${parent}' in parents and trashed = false`,fields:'files(id)'}));if(p.files&&p.files.length)return p.files[0].id;
+  return (await req(API+'?fields=id',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name,mimeType:'application/vnd.google-apps.folder',parents:[parent]})})).id},
+ putText(fid,parent,name,text){const m=mp(fid?{name}:{name,mimeType:'text/plain',parents:[parent]},text);return req(UP+(fid?'/'+fid:'')+'?uploadType=multipart&fields=id',{method:fid?'PATCH':'POST',...m})},
  async folder(){const p=await req(API+'?'+qs({q:"name = 'Zibaldone' and mimeType = 'application/vnd.google-apps.folder' and 'root' in parents and trashed = false",fields:'files('+FIELDS+')'}));if(p.files&&p.files.length)return p.files[0];return req(API+'?fields='+FIELDS,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name:'Zibaldone',mimeType:'application/vnd.google-apps.folder',parents:['root']})})}
 };
 
@@ -258,6 +270,7 @@ async function refresh(){
   log('sync',files.length+' bestanden, '+nNew+' nieuw, '+nUpd+' elders gewijzigd, '+(before+nNew-notes.length)+' weg'+(files.partial?', lijst onvolledig':'')+', '+notes.filter(n=>n.dirty).length+' te bewaren');
   persist();lastSync=Date.now();if(!cur){status('');rows()}else renderNote();preload();
   for(const n of notes)if(n.dirty&&n!==cur&&!n.saving)await save(n);
+  pushLog(false);
  }catch(e){log('sync','mislukt: '+errMsg(e));fail(e,refresh)}
 }
 let lastSync=0;let loading=0;
@@ -310,7 +323,7 @@ function merge3(base,mine,theirs){if(mine===theirs)return mine;if(base===theirs)
 function applyText(t,old){const s=document.activeElement===ed?getSel():null;let p=0;while(p<t.length&&p<old.length&&t[p]===old[p])p++;
  const d=t.length-old.length,mv=x=>x<=p?x:Math.max(p,x+d);cur.text=t;render(t);if(s)setSel(mv(s[0]),mv(s[1]))}
 function flush(){clearTimeout(timer);if(cur&&cur.dirty)save(cur)}
-document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'){flush();persistNow()}else if(!cur&&Date.now()-lastSync>30000)refresh()});
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'){flush();persistNow();pushLog(true)}else if(!cur&&Date.now()-lastSync>30000)refresh()});
 
 function bar(html){$('#bar').innerHTML=html;$('#menu').hidden=true;$('#sug').hidden=true}
 function renderList(){
@@ -654,7 +667,7 @@ function renderSettings(){
  <h2>Accentkleur</h2><p>Voor de cursor, links, tags, lijsttekens en de plusknop.</p><div class="accpick" id="accpick">${Object.entries(ACC).map(([k,c])=>`<button data-acc="${k}" aria-label="${k}" style="--c:light-dark(${c[0]},${c[1]})"></button>`).join('')}<label class="own" aria-label="Eigen kleur"><input type="color" id="acc-own"></label></div>
  <h2>Dit toestel</h2><p>Zibaldone houdt een kopie van je notities bij op dit toestel, zodat je zonder netwerk verder kan schrijven. Wissen verwijdert niets in Drive.</p>
  <div class="stack"><button class="btn out" id="s-wipe">Lokale kopie wissen</button></div><div class="err" id="s-err"></div>
- <h2>Logboek</h2><p>Wat de app de laatste tijd deed, zonder de inhoud van je notities. Het blijft op dit toestel. Kopieer het om een probleem door te geven.</p><pre id="s-log"></pre>
+ <h2>Logboek</h2><p>Wat de app de laatste tijd deed, zonder de inhoud van je notities. Het wordt ook bewaard in Drive, in Zibaldone › _log › ${DEV}.txt, zodat Claude het kan lezen als je dat vraagt.</p><pre id="s-log"></pre>
  <div class="stack"><button class="btn out" id="s-copy">Kopiëren</button><button class="btn out" id="s-clear">Wissen</button></div>
  <h2>Laatste antwoord van Drive</h2><pre id="s-raw"></pre><p>Versie ${VER}</p></div>`;
  const f=$('#s-folder');f.textContent=cfg.folder?(cfg.name||'Zibaldone')+' in Mijn Drive.':'Nog geen map. Die wordt aangemaakt bij de eerste aanmelding.';
