@@ -47,7 +47,7 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--blue);outline-o
 .sug{flex:none;background:var(--bg);border-top:1px solid var(--rule)}.sug[hidden]{display:none}.sug .wrap{display:flex;gap:8px;overflow-x:auto;padding-top:8px;padding-bottom:8px;scrollbar-width:none}.sug .wrap::-webkit-scrollbar{display:none}
 .sug button{flex:none;min-height:34px;padding:0 12px;border-radius:8px;background:var(--tint);color:var(--ink);font-size:15px}
 .rows .p .pp{flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis}.rows .p .pp:empty{display:none}
-.tgs{margin-left:auto;display:flex;gap:5px;flex:none;padding-left:8px}.pt{flex:none;font-size:12.5px;line-height:1;padding:4px 7px;border-radius:5px;background:var(--tint);color:var(--soft);letter-spacing:.01em}
+.tgs{margin-left:auto;display:flex;gap:5px;flex:none;padding-left:8px}.pt{flex:none;font-size:13px;line-height:1;padding:4px 0 4px 6px;color:var(--soft);letter-spacing:.01em}.pt::before{content:'#';opacity:.6}
 html,body,#scrim,.bar,#rows,#rows *,.flt,.menu,.menu button,.sug,.st{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}.ed,.ed *,input,.pv,.panel p{-webkit-user-select:text;user-select:text;-webkit-touch-callout:default}
 [hidden]{display:none!important}
 #scrim{position:fixed;inset:0;z-index:19}#scrim[hidden]{display:none}.menu[hidden]{display:none}.menu input[type=text]:focus-visible{outline:none;border-color:var(--faint)}.menu input[type=text]{display:block;box-sizing:border-box;margin:6px 12px 8px;width:calc(100% - 24px)}.menu .on::after{content:'✓';float:right;color:var(--soft)}
@@ -69,7 +69,7 @@ input[type=search],input[type=text]{width:100%;height:40px;font:var(--wb,350) 16
 #list{padding-bottom:40px}#rows{padding-top:4px}
 .rows{list-style:none;margin:0;padding:0}
 .rows button{display:block;width:100%;text-align:left;padding:14px 0;border-bottom:1px solid var(--rule)}
-.rows .pin{width:13px;height:13px;margin-right:5px;vertical-align:-1px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.rows .pin{width:14px;height:14px;margin-right:5px;vertical-align:-2px}
 .rows .t{display:flex;justify-content:space-between;align-items:baseline;gap:12px;font-weight:var(--wb,350);font-size:17px;line-height:1.35}
 .rows .t span:last-child{font-weight:var(--wb,350);font-size:13px;color:var(--faint);white-space:nowrap}
 .rows .p{display:flex;align-items:center;gap:5px;font-size:15px;color:var(--mute);white-space:nowrap;overflow:hidden;margin-top:2px;min-height:1.4em}
@@ -105,8 +105,8 @@ pre{font:12px/1.5 "JetBrains Mono",monospace;background:var(--tint);padding:12px
 .hidemk .ln.li:has(.lp)::before{color:var(--blue)}
 .task:has(.lp)::before,.task.done:has(.lp)::before,.done:has(.lp)::before,.hidemk .ln.task:has(.lp)::before,.hidemk .ln.task.done:has(.lp)::before{background:var(--blue)}
 .hidemk .ln.q:not(.cur)::before{background:color-mix(in srgb,var(--blue) 55%,var(--bg))}
-.tg{background:color-mix(in srgb,var(--blue) 13%,transparent);box-shadow:0 0 0 2px color-mix(in srgb,var(--blue) 13%,transparent);color:var(--blue)}
-.pt{background:color-mix(in srgb,var(--blue) 13%,transparent);color:var(--blue)}
+.tg{background:none;box-shadow:none;color:var(--blue)}
+.pt{color:var(--blue)}
 .rows .pin,.flt span,#b-new{color:var(--blue)}#b-new svg{stroke-width:2.2}
 </style>
 </head>
@@ -302,7 +302,7 @@ function rows(){
  const l=notes.filter(n=>(!tag||tagsOf(n.text).includes(tag))&&(!ql||(titleOf(n)+'\n'+(n.text||'')).toLowerCase().includes(ql))).sort((a,b)=>(b.pin?1:0)-(a.pin?1:0)||tsOf(b)-tsOf(a));
  count('');
  if(!l.length){el.innerHTML=`<p class="empty">${tag?'Geen notities met #'+esc(tag)+'.':q?'Niets gevonden.':!valid()&&!cfg.folder?'Meld je aan bij Google om je notities te laden.':'Nog geen notities. Tik op + om te beginnen.'}</p>`;return}
- const pin='<svg class="pin" viewBox="0 0 24 24" aria-label="Vastgepind"><path d="M9 4h6M10 4l-.6 6L7 13.5h10L14.6 10 14 4M12 13.5V20"/></svg>';
+ const pin='<svg class="pin" viewBox="0 0 24 24" aria-label="Vastgepind"><path d="M8.5 3h7l-.8 6.2L18 13.5H6l3.3-4.3z" fill="currentColor" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round"/><path d="M12 13.5V21" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>';
  el.innerHTML='<ul class="rows">'+l.map(n=>`<li><button data-k="${esc(n.k)}"><div class="t"><span>${esc(titleOf(n))}${n.dirty?'<span class="dot" title="Nog niet in Drive"></span>':''}</span><span>${n.pin?pin:''}${tsOf(n)?esc(stampFor(tsOf(n))):''}</span></div><div class="p">${rowP(n)}</div></button></li>`).join('')+'</ul>';
 }
 function rowP(n){const p=previewOf(n).replace(TAG,'$1').replace(/\s+/g,' ').replace(/ ([,.;:!?])/g,'$1').trim(),g=tagsOf(n.text).filter(x=>x!==tag),more=g.length>3?g.length-2:0;
