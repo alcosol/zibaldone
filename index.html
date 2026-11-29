@@ -58,7 +58,7 @@ html,body,#scrim,.bar,#rows,#rows *,.flt,.menu,.menu button,.sug,.st{-webkit-use
 main{flex:1;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
 .st{flex:none;background:var(--bg);border-top:.5px solid var(--line);font-size:12px;color:var(--faint)}
 .st .wrap{display:flex;justify-content:center;align-items:baseline;gap:6px;padding:8px 32px;text-align:center}
-#st2:not(:empty)::before{content:'· ';}
+#st1:not(:empty)+#st2:not(:empty)::before{content:'· ';}
 .kb .st{display:none}
 .auth{flex:none;border-bottom:.5px solid var(--line);background:var(--tint)}.auth .wrap{display:flex;align-items:center;justify-content:space-between;gap:12px;padding-top:8px;padding-bottom:8px;font-size:14px;color:var(--soft)}.auth button{min-height:40px;padding:0 14px;border-radius:8px;border:.5px solid var(--faint);color:var(--ink);font-size:15px}
 .st .bad{color:var(--warn)}.st button{text-decoration:underline;font-size:12px;color:inherit;margin-left:8px}
@@ -94,7 +94,7 @@ input[type=search],input[type=text]{width:100%;height:40px;font:var(--wb,350) 16
 .q{color:var(--soft)}.task .mk{cursor:pointer}
 .focus .ln{color:var(--faint)}.focus .ln .mk{color:var(--line)}.focus .ln.cur{color:var(--ink)}.focus .ln.cur .mk{color:var(--faint)}
 .out{border:.5px solid var(--line)!important}
-.panel{padding:22px 0 48px}.panel h1{font-size:34px;line-height:1.1;font-weight:650;letter-spacing:-.02em;margin:0 0 8px}
+.panel{padding:20px 0 48px}.panel h1{font-size:21px;line-height:1.4;font-weight:600;margin:0 0 10px}
 .cf{font-size:12.5px;color:var(--danger);margin-right:8px;letter-spacing:.01em}
 .df{font-size:15.5px;line-height:1.55;margin-top:16px;border-top:.5px solid var(--line);padding-top:12px;white-space:pre-wrap;overflow-wrap:anywhere}
 .df div{padding:1px 0 1px 22px;position:relative;min-height:1.55em}.df .k{color:var(--soft)}.df i{position:absolute;left:4px;font-style:normal;color:var(--faint)}
@@ -102,7 +102,7 @@ input[type=search],input[type=text]{width:100%;height:40px;font:var(--wb,350) 16
 .legend{font-size:14px;color:var(--soft)}.legend b{font-weight:600;color:var(--blue)}
 .vers{list-style:none;margin:8px 0 0;padding:0}.vers button{display:flex;justify-content:space-between;width:100%;padding:13px 0;border-bottom:.5px solid var(--line);font-size:16px;text-align:left}.vers span:last-child{color:var(--faint);font-size:13px}
 .pv{white-space:pre-wrap;overflow-wrap:anywhere;font-size:16px;line-height:1.6;color:var(--soft);border-top:.5px solid var(--line);margin-top:16px;padding-top:16px}
-.panel h2{font-size:13px;font-weight:600;color:var(--faint);letter-spacing:.01em;margin:30px 0 8px}.panel p{color:var(--soft);margin:0 0 12px;max-width:60ch;font-size:15px}
+.panel h2{font-size:14px;font-weight:600;color:var(--faint);letter-spacing:.01em;margin:30px 0 8px}.panel p{color:var(--soft);margin:0 0 12px;max-width:60ch;font-size:15px}
 .stack{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
 .err{color:var(--warn);font-size:14px;margin-top:8px;min-height:1.2em}
 #s-log{word-break:normal;overflow-wrap:anywhere}
@@ -153,7 +153,7 @@ let tag=null,cfg=LS.get('cfg',{}),notes=LS.get('notes',[]),cur=null,q='',showFin
 const CLIENT_ID='944670607121-bg0sthlffrqt0flgh9re5qp8e8nqqifo.apps.googleusercontent.com',SCOPE='https://www.googleapis.com/auth/drive.file',API='https://www.googleapis.com/drive/v3/files',UP='https://www.googleapis.com/upload/drive/v3/files',FIELDS='id,name,modifiedTime,version,trashed,webViewLink,appProperties';
 let auth=LS.get('auth',null),tc=null,afterAuth=null;
 notes.forEach(n=>{n.saving=false;n.again=false;n.busy=false});
-const VER='2026-11-29i';
+const VER='2026-11-29j';
 let logBuf=LS.get('log',[]),lT=null;
 let logDirty=false,logPushed=0,logBusy=false;
 function log(k,m,key){logDirty=true;const L=logBuf[logBuf.length-1];m=String(m).slice(0,300);if(key&&L&&L[3]===key&&Date.now()-L[0]<6e5){L[0]=Date.now();L[2]=m;L[4]=(L[4]||1)+1}else logBuf.push(key?[Date.now(),k,m,key]:[Date.now(),k,m]);if(logBuf.length>300)logBuf.splice(0,logBuf.length-300);if(!lT)lT=setTimeout(saveLog,800)}
