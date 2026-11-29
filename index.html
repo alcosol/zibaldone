@@ -129,7 +129,7 @@ pre{font:12px/1.5 "JetBrains Mono",monospace;background:var(--tint);padding:12px
 const $=s=>document.querySelector(s);
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const LS={get(k,d){try{const v=localStorage.getItem('zib:'+k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem('zib:'+k,JSON.stringify(v))}catch(e){}},del(k){try{localStorage.removeItem('zib:'+k)}catch(e){}}};
-const FONTS={inter:'Inter',raleway:'Raleway',figtree:'Figtree',dmsans:'DM Sans',source:'Source Sans 3'},WB={inter:350,raleway:450,figtree:380,dmsans:350,source:400};
+const FONTS={inter:'Inter',raleway:'Raleway',figtree:'Figtree',dmsans:'DM Sans',source:'Source Sans 3'},WB={inter:350,raleway:480,figtree:380,dmsans:350,source:400};
 const ACC={blauw:['#2563eb','#6b9fff'],groen:['#2f7d4f','#62bf88'],oker:['#a8740f','#deac4a'],terracotta:['#b5532f','#e5845e'],rood:['#c22a3a','#f06a77'],paars:['#6d43c6','#a58cf0'],grafiet:['#55524d','#b3b0a9']};
 const setAccent=a=>{const c=ACC[a]||(/^#[0-9a-f]{6}$/i.test(a)?[`oklch(from ${a} min(l,0.6) c h)`,`oklch(from ${a} max(l,0.74) c h)`].map((x,i)=>CSS.supports('color',x)?x:i?`color-mix(in oklab,${a} 70%,white)`:a):ACC.blauw);document.documentElement.style.setProperty('--blue',`light-dark(${c[0]},${c[1]})`);LS.set('accent',ACC[a]||/^#[0-9a-f]{6}$/i.test(a)?a:'blauw')};setAccent(LS.get('accent','blauw'));
 const setFont=f=>{if(!FONTS[f])f='inter';document.documentElement.style.setProperty('--ff',`'${FONTS[f]}',system-ui,sans-serif`);document.documentElement.style.setProperty('--wb',WB[f]);LS.set('font',f)};setFont(LS.get('font','inter'));
@@ -150,7 +150,7 @@ let tag=null,cfg=LS.get('cfg',{}),notes=LS.get('notes',[]),cur=null,q='',showFin
 const CLIENT_ID='944670607121-bg0sthlffrqt0flgh9re5qp8e8nqqifo.apps.googleusercontent.com',SCOPE='https://www.googleapis.com/auth/drive.file',API='https://www.googleapis.com/drive/v3/files',UP='https://www.googleapis.com/upload/drive/v3/files',FIELDS='id,name,modifiedTime,version,trashed,webViewLink,appProperties';
 let auth=LS.get('auth',null),tc=null,afterAuth=null;
 notes.forEach(n=>{n.saving=false;n.again=false;n.busy=false});
-const VER='2026-11-29d';
+const VER='2026-11-29e';
 let logBuf=LS.get('log',[]),lT=null;
 let logDirty=false,logPushed=0,logBusy=false;
 function log(k,m,key){logDirty=true;const L=logBuf[logBuf.length-1];m=String(m).slice(0,300);if(key&&L&&L[3]===key&&Date.now()-L[0]<6e5){L[0]=Date.now();L[2]=m;L[4]=(L[4]||1)+1}else logBuf.push(key?[Date.now(),k,m,key]:[Date.now(),k,m]);if(logBuf.length>300)logBuf.splice(0,logBuf.length-300);if(!lT)lT=setTimeout(saveLog,800)}
