@@ -51,7 +51,9 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--blue);outline-o
 .tgs{margin-left:auto;display:flex;gap:5px;flex:none;padding-left:8px}.pt{flex:none;font-size:14px;line-height:1;padding:4px 0 4px 6px;color:var(--soft);letter-spacing:.01em}.pt::before{content:'#';opacity:.6}
 html,body,#scrim,.bar,#rows,#rows *,.flt,.menu,.menu button,.sug,.st{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}.ed,.ed *,input,.pv,.panel p{-webkit-user-select:text;user-select:text;-webkit-touch-callout:default}
 [hidden]{display:none!important}
-#scrim{position:fixed;inset:0;z-index:19}#scrim[hidden]{display:none}.menu[hidden]{display:none}.menu input[type=text]:focus-visible{outline:none;border-color:var(--faint)}.menu input[type=text]{display:block;box-sizing:border-box;margin:6px 12px 8px;width:calc(100% - 24px)}.menu .on::after{content:'✓';float:right;color:var(--soft)}
+#scrim{position:fixed;inset:0;z-index:19}#scrim[hidden]{display:none}@keyframes inF{from{opacity:0;transform:translateX(16px)}to{opacity:1;transform:none}}@keyframes inB{from{opacity:0;transform:translateX(-16px)}to{opacity:1;transform:none}}
+#view.in-f{animation:inF .2s cubic-bezier(.2,.7,.3,1)}#view.in-b{animation:inB .2s cubic-bezier(.2,.7,.3,1)}@media (prefers-reduced-motion:reduce){#view.in-f,#view.in-b{animation:none}}
+.menu[hidden]{display:none}.menu input[type=text]:focus-visible{outline:none;border-color:var(--faint)}.menu input[type=text]{display:block;box-sizing:border-box;margin:6px 12px 8px;width:calc(100% - 24px)}.menu .on::after{content:'✓';float:right;color:var(--soft)}
 .tg{background:var(--tint);border-radius:4px;box-shadow:0 0 0 2px var(--tint);color:var(--soft)}
 .flt[hidden]{display:none}.flt{display:flex;align-items:center;gap:6px;padding:12px 0 0;font-size:15px;color:var(--soft)}.flt .ren{margin-left:auto;font-size:14px;padding:0 2px}.flt button{min-width:32px;min-height:32px;font-size:18px;color:var(--faint)}
 .rows button.held{background:var(--tint)}.rows button{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
@@ -154,7 +156,7 @@ let tag=null,cfg=LS.get('cfg',{}),notes=LS.get('notes',[]),cur=null,q='',showFin
 const CLIENT_ID='944670607121-bg0sthlffrqt0flgh9re5qp8e8nqqifo.apps.googleusercontent.com',SCOPE='https://www.googleapis.com/auth/drive.file',API='https://www.googleapis.com/drive/v3/files',UP='https://www.googleapis.com/upload/drive/v3/files',FIELDS='id,name,modifiedTime,version,trashed,webViewLink,appProperties';
 let auth=LS.get('auth',null),tc=null,afterAuth=null;
 notes.forEach(n=>{n.saving=false;n.again=false;n.busy=false});
-const VER='2026-11-29k';
+const VER='2026-11-29l';
 let logBuf=LS.get('log',[]),lT=null;
 let logDirty=false,logPushed=0,logBusy=false;
 function log(k,m,key){logDirty=true;const L=logBuf[logBuf.length-1];m=String(m).slice(0,300);if(key&&L&&L[3]===key&&Date.now()-L[0]<6e5){L[0]=Date.now();L[2]=m;L[4]=(L[4]||1)+1}else logBuf.push(key?[Date.now(),k,m,key]:[Date.now(),k,m]);if(logBuf.length>300)logBuf.splice(0,logBuf.length-300);if(!lT)lT=setTimeout(saveLog,800)}
@@ -336,13 +338,15 @@ function flush(){clearTimeout(timer);if(cur&&cur.dirty)save(cur)}
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'){flush();persistNow();pushLog(true)}else if(!cur&&Date.now()-lastSync>30000)refresh()});
 
 function bar(html){$('#bar').innerHTML=html;$('#menu').hidden=true;$('#sug').hidden=true}
+let navDir=0;
+function slide(d){const v=$('#view');navDir=0;if(!d)return;v.classList.remove('in-f','in-b');void v.offsetWidth;v.classList.add(d>0?'in-f':'in-b')}
 function renderList(){
  cur=null;ed=null;navStack=[];$('main').scrollTop=0;
  bar(`<h1 class="brand" id="brand">Zibaldone<i aria-hidden="true"></i></h1><button class="btn${showFind?' on':''}" id="b-find" aria-label="Zoeken" aria-pressed="${showFind}">${ic('search')}</button><button class="btn" id="b-new" aria-label="Nieuwe notitie">${ic('plus')}</button><button class="btn" id="b-more" aria-label="Meer">${ic('more')}</button>`);
  $('#b-find').onclick=()=>{showFind=!showFind;if(!showFind)q='';renderList();if(showFind)$('#q').focus()};
  $('#b-more').onclick=moreList;$('#b-new').onclick=newNote;$('#brand').onclick=()=>$('main').scrollTo({top:0,behavior:'smooth'});
  $('#view').innerHTML=`<div class="find"${showFind?'':' hidden'}><input type="search" id="q" placeholder="Zoeken" value="${esc(q)}" aria-label="Zoeken" autocomplete="off"></div><div class="flt" id="flt" hidden></div><div id="rows"></div>`;
- const qi=$('#q');qi.oninput=()=>{q=qi.value;rows()};
+ slide(navDir);const qi=$('#q');qi.oninput=()=>{q=qi.value;rows()};
  qi.onkeydown=e=>{if(e.key==='Escape'){q='';showFind=false;renderList()}};
  const R=$('#rows'),nOf=b=>notes.find(n=>n.k===b.dataset.k),below=b=>b.getBoundingClientRect().bottom+4;let lt=null,lx=0,ly=0,lp=false;
  R.onclick=e=>{const b=e.target.closest('button[data-k]');if(lp){lp=false;e.preventDefault();return}if(b)openNote(nOf(b))};
@@ -369,7 +373,7 @@ function rowP(n){const p=previewOf(n).replace(TAG,'$1').replace(/\s+/g,' ').repl
  return `<span class="pp">${esc(p)}</span>`+(g.length?'<span class="tgs">'+(more?g.slice(0,2):g).map(x=>`<span class="pt">${esc(x)}</span>`).join('')+(more?`<span class="pt">+${more}</span>`:'')+'</span>':'')}
 function moreList(){menu([...(allTags().length?[['Tags',tagFilter]]:[]),[LS.get('compact',false)?'Ruime weergave':'Compacte weergave',()=>{LS.set('compact',!LS.get('compact',false));rows()}],['Drive nakijken',refresh],['Instellingen',renderSettings]])}
 function newNote(){const n={k:uid(),fid:null,name:null,text:'# '+(tag?'\n\n#'+tag:''),base:'',mtime:null,t:Date.now(),dirty:false};notes.push(n);openNote(n,2)}
-function back(){flush();if(cur&&!cur.fid&&blank(cur.text))notes=notes.filter(n=>n!==cur);persist();status('');
+function back(){flush();navDir=-1;if(cur&&!cur.fid&&blank(cur.text))notes=notes.filter(n=>n!==cur);persist();status('');
  while(navStack.length){const p=navStack.pop();if(notes.includes(p)&&p!==cur){openNote(p);return}}renderList();if(Date.now()-lastSync>30000)refresh()}
 
 async function openNote(n,caret){
@@ -379,7 +383,7 @@ async function openNote(n,caret){
 <button class="btn" id="b-more" aria-label="Meer">${ic('more')}</button>`);
  $('#b-back').onclick=back;
  $('#b-more').onclick=()=>menu([...(cur.conflictOf?[['Vergelijken met het origineel',()=>compare(cur)]]:[]),[cur.pin?'Losmaken':'Vastpinnen',togglePin],['Tags',()=>tagMenu(cur)],['Delen',share],...(cur.fid?[['Eerdere versies',()=>versions(cur)]]:[]),[hideMk?'Tekens tonen':'Tekens verbergen',toggleHide],[focus?'Focusmodus uit':'Focusmodus aan',toggleFocus],['Verwijderen',askDelete]]);
- $('#view').innerHTML='<div class="ed" id="ed" contenteditable="false" spellcheck="true" autocapitalize="sentences"></div>';
+ $('#view').innerHTML='<div class="ed" id="ed" contenteditable="false" spellcheck="true" autocapitalize="sentences"></div>';slide(navDir||1);
  ed=$('#ed');ed.classList.toggle('focus',focus);ed.classList.toggle('hidemk',hideMk);
  if(n.text==null){ed.textContent='Laden…';
   try{const t=await drive.read(n.fid);if(cur!==n)return;n.text=t;n.base=t;persist()}catch(e){if(cur!==n)return;ed.textContent='';fail(e,()=>openNote(n));return}}
@@ -401,25 +405,25 @@ async function syncPin(n){if(!n.fid||!valid())return;n.pinBusy=true;const want=n
  try{const f=await drive.pin(n.fid,want);if(f&&f.version&&n.ver===String(+f.version-1))n.ver=f.version;if(n.pin===want)n.pinDirty=false}catch(e){}n.pinBusy=false;persist()}
 async function compare(n){flush();let o=notes.find(x=>x.fid===n.conflictOf);cur=null;ed=null;
  if(!o&&n.conflictOf){try{const m=await drive.meta(n.conflictOf);if(m&&!m.trashed){o={k:uid(),fid:m.id,name:m.name,text:null,base:null,ver:m.version,mtime:m.modifiedTime,t:0,dirty:false,pin:false};notes.push(o)}}catch(e){if(e.code!=='notfound'){fail(e,()=>compare(n));return}}}
- bar(`<button class="btn" id="b-back" aria-label="Terug naar de notitie">${ic('back')}</button><span style="flex:1"></span>`);$('#b-back').onclick=()=>openNote(n);
+ bar(`<button class="btn" id="b-back" aria-label="Terug naar de notitie">${ic('back')}</button><span style="flex:1"></span>`);$('#b-back').onclick=()=>{navDir=-1;openNote(n)};
  const v=$('#view');
- if(!o){v.innerHTML=`<div class="panel"><h1>Conflict</h1><p>Het origineel staat niet meer in de map. Deze notitie is nu gewoon een notitie.</p><div class="stack"><button class="btn out" id="c-clear">Conflictmarkering weghalen</button></div></div>`;
-  $('#c-clear').onclick=async()=>{try{await drive.props(n.fid,{zibConflictOf:null})}catch(e){fail(e);return}n.conflictOf=null;persist();openNote(n)};return}
+ if(!o){v.innerHTML=`<div class="panel"><h1>Conflict</h1><p>Het origineel staat niet meer in de map. Deze notitie is nu gewoon een notitie.</p><div class="stack"><button class="btn out" id="c-clear">Conflictmarkering weghalen</button></div></div>`;slide(1);
+  $('#c-clear').onclick=async()=>{try{await drive.props(n.fid,{zibConflictOf:null})}catch(e){fail(e);return}n.conflictOf=null;persist();(navDir=-1,openNote(n))};return}
  v.innerHTML=`<div class="panel"><h1>Conflict</h1><p>Het origineel werd elders gewijzigd terwijl jij schreef. Deze notitie is jouw versie.</p><p class="legend"><b>+</b> alleen in jouw versie &nbsp; <b>−</b> alleen in het origineel</p>
- <div class="stack"><button class="btn out" id="c-mine">Mijn versie houden</button><button class="btn out" id="c-theirs">Het origineel houden</button><button class="btn out" id="c-both">Allebei houden</button></div><div class="df" id="df">Laden…</div><div class="err" id="c-err"></div></div>`;
- $('#c-both').onclick=()=>openNote(n);
+ <div class="stack"><button class="btn out" id="c-mine">Mijn versie houden</button><button class="btn out" id="c-theirs">Het origineel houden</button><button class="btn out" id="c-both">Allebei houden</button></div><div class="df" id="df">Laden…</div><div class="err" id="c-err"></div></div>`;slide(1);
+ $('#c-both').onclick=()=>(navDir=-1,openNote(n));
  let ot,ov;try{const m=await drive.meta(o.fid);ov=m.version;ot=await drive.read(o.fid);if(!o.dirty){o.text=ot;o.base=ot;o.ver=ov}}catch(e){fail(e,()=>compare(n));return}
  const A=ot.split('\n'),B=n.text.split('\n'),pr=lcsPairs(A,B),df=$('#df');if(!df)return;
  if(!pr){df.textContent='Te groot om te vergelijken.'}else{const rows=[];let i=0,j=0;
   for(const[x,y]of[...pr,[A.length,B.length]]){while(i<x)rows.push(['d','−',A[i++]]);while(j<y)rows.push(['a','+',B[j++]]);if(x<A.length){rows.push(['k','',A[x]]);i=x+1;j=y+1}}
   df.innerHTML=rows.map(([c,m,t])=>`<div class="${c}"><i>${m}</i>${esc(t)||'<br>'}</div>`).join('')}
- $('#c-theirs').onclick=async()=>{try{await drive.trash(n.fid)}catch(e){fail(e);return}notes=notes.filter(x=>x!==n);persist();openNote(o);flash('Origineel gehouden, jouw versie in de prullenbak')};
+ $('#c-theirs').onclick=async()=>{try{await drive.trash(n.fid)}catch(e){fail(e);return}notes=notes.filter(x=>x!==n);persist();(navDir=-1,openNote(o));flash('Origineel gehouden, jouw versie in de prullenbak')};
  $('#c-mine').onclick=async()=>{o.text=n.text;o.base=ot;o.ver=ov;o.dirty=true;o.failed=false;o.t=Date.now();await save(o);if(o.failed||o.dirty){$('#c-err').textContent='Bewaren lukte niet. Probeer opnieuw.';return}
-  try{await drive.trash(n.fid)}catch(e){}notes=notes.filter(x=>x!==n);persist();openNote(o);flash('Jouw versie bewaard in het origineel')}}
+  try{await drive.trash(n.fid)}catch(e){}notes=notes.filter(x=>x!==n);persist();(navDir=-1,openNote(o));flash('Jouw versie bewaard in het origineel')}}
 async function versions(n){flush();cur=null;ed=null;
  bar(`<button class="btn" id="b-back" aria-label="Terug naar de notitie">${ic('back')}</button><span style="flex:1"></span>`);
- $('#b-back').onclick=()=>openNote(n);
- const v=$('#view');v.innerHTML=`<div class="panel"><h1>Eerdere versies</h1><p></p><ul class="vers" id="vers"><li class="empty">Laden…</li></ul></div>`;
+ $('#b-back').onclick=()=>(navDir=-1,openNote(n));
+ const v=$('#view');v.innerHTML=`<div class="panel"><h1>Eerdere versies</h1><p></p><ul class="vers" id="vers"><li class="empty">Laden…</li></ul></div>`;slide(1);
  v.querySelector('p').textContent=titleOf(n)+'. Google Drive bewaart oudere versies een beperkte tijd.';
  let revs;try{revs=(await drive.revisions(n.fid)).reverse()}catch(e){fail(e,()=>versions(n));return}
  const fmtD=t=>new Date(t).toLocaleString('nl-BE',{weekday:'short',day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});
@@ -427,10 +431,10 @@ async function versions(n){flush();cur=null;ed=null;
  list.innerHTML=revs.length?revs.slice(0,60).map((r,i)=>`<li><button data-r="${esc(r.id)}"><span>${esc(fmtD(r.modifiedTime))}</span><span>${i===0?'huidige':((+r.size||0)<1000?'< 1 kB':Math.round((+r.size)/100)/10+' kB')}</span></button></li>`).join(''):'<li class="empty">Geen eerdere versies gevonden.</li>';
  list.onclick=async e=>{const b=e.target.closest('button[data-r]');if(!b)return;const rid=b.dataset.r;
   let t;try{t=await drive.revText(n.fid,rid)}catch(err){fail(err);return}
-  v.innerHTML=`<div class="panel"><h1>Versie</h1><p></p><div class="stack"><button class="btn out" id="v-restore">Deze versie terugzetten</button><button class="btn out" id="v-cancel">Annuleren</button></div><div class="pv" id="pv"></div></div>`;
+  v.innerHTML=`<div class="panel"><h1>Versie</h1><p></p><div class="stack"><button class="btn out" id="v-restore">Deze versie terugzetten</button><button class="btn out" id="v-cancel">Annuleren</button></div><div class="pv" id="pv"></div></div>`;slide(1);
   v.querySelector('p').textContent=fmtD(revs.find(r=>r.id===rid).modifiedTime);$('#pv').textContent=t;
   $('#v-cancel').onclick=()=>versions(n);
-  $('#v-restore').onclick=async()=>{await openNote(n);if(cur!==n||!ed)return;setText(t,0,null,1);log('versie',nid(n)+' teruggezet');flash('Versie teruggezet')}}}
+  $('#v-restore').onclick=async()=>{await (navDir=-1,openNote(n));if(cur!==n||!ed)return;setText(t,0,null,1);log('versie',nid(n)+' teruggezet');flash('Versie teruggezet')}}}
 async function tagMenu(n=cur){const y=mY;if(n.text==null){if(!n.fid)return;try{n.text=await drive.read(n.fid);n.base=n.text}catch(e){fail(e);return}}
  const has=tagsOf(n.text),set=(g,on)=>{const t=withTag(n.text,g,on);if(t===n.text)return;if(n===cur&&ed){cur.text=t;render(t);touched(false,1)}else{n.text=t;n.dirty=true;n.failed=false;n.t=Date.now();persist();save(n);rows()}};
  const inp=tagInput('Nieuwe tag','',g=>{set(g,true);flash('#'+g+' toegevoegd')});
@@ -670,7 +674,7 @@ async function runImport(){if(!impItems||!impItems.length)return;if(!valid()){ne
 function renderSettings(){
  cur=null;ed=null;
  bar(`<button class="btn" id="b-back" aria-label="Terug naar notities">${ic('back')}</button><span style="flex:1"></span>`);
- $('#b-back').onclick=renderList;
+ $('#b-back').onclick=()=>{navDir=-1;renderList()};
  $('#view').innerHTML=`<div class="panel"><h1>Instellingen</h1>
  <h2>Map</h2><p id="s-folder"></p>
  <h2>Importeren</h2><p>Een Simplenote-export (het zip-bestand of notes.json) of losse .md- en .txt-bestanden. Notities die er al zijn, worden overgeslagen.</p>
@@ -685,7 +689,7 @@ function renderSettings(){
  <h2>Logboek</h2><p>Wat de app de laatste tijd deed, zonder de inhoud van je notities. Het wordt ook bewaard in Drive, in Zibaldone › _log › ${DEV}.txt, zodat Claude het kan lezen als je dat vraagt.</p><pre id="s-log"></pre>
  <div class="stack"><button class="btn out" id="s-copy">Kopiëren</button><button class="btn out" id="s-clear">Wissen</button></div>
  <h2>Laatste antwoord van Drive</h2><pre id="s-raw"></pre><p>Versie ${VER}</p></div>`;
- const f=$('#s-folder');f.textContent=cfg.folder?(cfg.name||'Zibaldone')+' in Mijn Drive.':'Nog geen map. Die wordt aangemaakt bij de eerste aanmelding.';
+ slide(1);const f=$('#s-folder');f.textContent=cfg.folder?(cfg.name||'Zibaldone')+' in Mijn Drive.':'Nog geen map. Die wordt aangemaakt bij de eerste aanmelding.';
  if(cfg.url&&/^https:\/\//.test(cfg.url)){f.append(' ');const a=document.createElement('a');a.href=cfg.url;a.target='_blank';a.rel='noopener';a.textContent='Openen in Drive';a.style.color='var(--blue)';f.appendChild(a)}
  $('#s-auth').textContent=valid()?'Aangemeld tot '+new Date(auth.exp).toLocaleTimeString('nl-BE',{hour:'2-digit',minute:'2-digit'})+'. Daarna vraagt Zibaldone je opnieuw aan te melden.':'Niet aangemeld.';
  $('#s-raw').textContent=lastRaw||'Nog geen oproep in deze sessie.';
