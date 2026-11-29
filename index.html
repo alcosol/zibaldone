@@ -294,7 +294,7 @@ function rows(){
  const pin='<svg class="pin" viewBox="0 0 24 24" aria-label="Vastgepind"><path d="M9 4h6M10 4l-.6 6L7 13.5h10L14.6 10 14 4M12 13.5V20"/></svg>';
  el.innerHTML='<ul class="rows">'+l.map(n=>`<li><button data-k="${esc(n.k)}"><div class="t"><span>${esc(titleOf(n))}${n.dirty?'<span class="dot" title="Nog niet in Drive"></span>':''}</span><span>${n.pin?pin:''}${tsOf(n)?esc(stampFor(tsOf(n))):''}</span></div><div class="p">${rowP(n)}</div></button></li>`).join('')+'</ul>';
 }
-function rowP(n){const p=previewOf(n).replace(TAG,'$1').replace(/\s+/g,' ').trim(),g=tagsOf(n.text).filter(x=>x!==tag),more=g.length>3?g.length-2:0;
+function rowP(n){const p=previewOf(n).replace(TAG,'$1').replace(/\s+/g,' ').replace(/ ([,.;:!?])/g,'$1').trim(),g=tagsOf(n.text).filter(x=>x!==tag),more=g.length>3?g.length-2:0;
  return `<span class="pp">${esc(p)}</span>`+(g.length?'<span class="tgs">'+(more?g.slice(0,2):g).map(x=>`<span class="pt">${esc(x)}</span>`).join('')+(more?`<span class="pt">+${more}</span>`:'')+'</span>':'')}
 function moreList(){menu([...(allTags().length?[['Tags',tagFilter]]:[]),['Drive nakijken',refresh],['Instellingen',renderSettings]])}
 function newNote(){const n={k:uid(),fid:null,name:null,text:'# '+(tag?'\n\n#'+tag:''),base:'',mtime:null,t:Date.now(),dirty:false};notes.push(n);openNote(n,2)}
@@ -505,6 +505,7 @@ function enter(){const s=getSel();if(!s)return;const t=readText(),c=s[0],ls=t.la
  else setText(t.slice(0,c)+'\n'+t.slice(s[1]),c+1,null,1)}
 function unlist(){if(!hideMk)return false;const s=getSel();if(!s||s[0]!==s[1])return false;const t=readText(),ls=t.lastIndexOf('\n',s[0]-1)+1;
  const m=t.slice(ls).match(/^[-*] (\[[ xX]\] )?/);if(!m||s[0]!==ls+m[0].length)return false;setText(t.slice(0,ls)+t.slice(ls+m[0].length),ls,null,1);return true}
+let lastCap=null,noCap=null;
 function bind(){
  ed.addEventListener('input',e=>{if(!e.isComposing)sync()});
  ed.addEventListener('compositionend',sync);
@@ -520,6 +521,10 @@ function bind(){
   if(mod&&e.key==='y'){e.preventDefault();undo(1);return}
   if(e.key!=='Enter'||e.isComposing||e.shiftKey)return;e.preventDefault();enter()});
  ed.addEventListener('beforeinput',e=>{const t=e.inputType;
+  if(t==='deleteContentBackward'){const s=getSel();noCap=lastCap&&s&&s[0]===s[1]&&s[0]===lastCap.p+1&&readText()[lastCap.p]===lastCap.c?lastCap:null;lastCap=null}
+  if(t==='insertText'&&!e.isComposing&&e.data&&/^\p{Ll}/u.test(e.data)){const s=getSel();if(s&&s[0]===s[1]){const T=readText(),a=T.lastIndexOf('\n',s[0]-1)+1,u=e.data[0].toUpperCase()+e.data.slice(1);
+   if(/^\s*(#{1,6} |[-*+] (\[[ xX]\] )?|\d+[.)] |> ?)?$/.test(T.slice(a,s[0]))){if(noCap&&noCap.p===s[0]&&noCap.c===u[0]){noCap=null;return}
+    e.preventDefault();setText(T.slice(0,s[0])+u+T.slice(s[0]),s[0]+u.length);lastCap={p:s[0],c:u[0]};return}}}
   if(t==='deleteContentBackward'&&unlist()){e.preventDefault();return}
   if(t==='insertParagraph'||t==='insertLineBreak'){e.preventDefault();enter()}
   else if(t==='historyUndo'||t==='historyRedo'){e.preventDefault();undo(t==='historyUndo'?-1:1)}});
