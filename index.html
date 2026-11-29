@@ -45,7 +45,7 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--blue);outline-o
 .sug{flex:none;background:var(--bg);border-top:1px solid var(--rule)}.sug[hidden]{display:none}.sug .wrap{display:flex;gap:8px;overflow-x:auto;padding-top:8px;padding-bottom:8px;scrollbar-width:none}.sug .wrap::-webkit-scrollbar{display:none}
 .sug button{flex:none;min-height:34px;padding:0 12px;border-radius:8px;background:var(--tint);color:var(--ink);font-size:15px}
 .pt{color:var(--faint)}.p .pt:not(:first-child){margin-left:.6em}
-.menu[hidden]{display:none}.menu input[type=text]:focus-visible{outline:none;border-color:var(--faint)}.menu input[type=text]{display:block;box-sizing:border-box;margin:6px 12px 8px;width:calc(100% - 24px)}.menu .on::after{content:'✓';float:right;color:var(--soft)}
+#scrim{position:fixed;inset:0;z-index:19}#scrim[hidden]{display:none}.menu[hidden]{display:none}.menu input[type=text]:focus-visible{outline:none;border-color:var(--faint)}.menu input[type=text]{display:block;box-sizing:border-box;margin:6px 12px 8px;width:calc(100% - 24px)}.menu .on::after{content:'✓';float:right;color:var(--soft)}
 .tg{background:var(--tint);border-radius:4px;box-shadow:0 0 0 2px var(--tint);color:var(--soft)}
 .flt[hidden]{display:none}.flt{display:flex;align-items:center;gap:6px;padding:12px 0 0;font-size:15px;color:var(--soft)}.flt .ren{margin-left:auto;font-size:14px;padding:0 2px}.flt button{min-width:32px;min-height:32px;font-size:18px;color:var(--faint)}
 .rows button.held{background:var(--tint)}.rows button{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
@@ -101,6 +101,7 @@ pre{font:12px/1.5 "JetBrains Mono",monospace;background:var(--tint);padding:12px
 <body>
 <header class="bar"><div class="wrap" id="bar"><span class="brand">Zibaldone</span></div></header>
 <div class="auth" id="auth" hidden><div class="wrap"><span>Meld je aan om je notities te laden en te bewaren.</span><button id="auth-btn">Aanmelden</button></div></div>
+<div id="scrim" hidden></div>
 <div class="menu" id="menu" hidden><div class="wrap" id="menu-in"></div></div>
 <main class="wrap"><div id="view"><p class="empty">Laden…</p></div></main>
 <div class="sug" id="sug" hidden><div class="wrap" id="sug-in"></div></div>
@@ -159,7 +160,10 @@ let mY=null,mT=0;
 function menu(items,y){const m=$('#menu'),i=$('#menu-in');if(!m.hidden&&y==null){m.hidden=true;return}i.innerHTML='';items.forEach(it=>{if(it instanceof Node){i.appendChild(it);return}const[l,fn,cls]=it;if(!fn){const p=document.createElement('div');p.className='mnote';p.textContent=l;i.appendChild(p);return}const b=document.createElement('button');b.textContent=l;if(cls)b.className=cls;b.onclick=()=>{if(Date.now()-mT<400)return;m.hidden=true;fn()};i.appendChild(b)});
  mY=y==null?null:y;const r=$('#bar').getBoundingClientRect();m.style.top=Math.round(r.bottom+4)+'px';m.hidden=false;
  if(y!=null){const h=m.offsetHeight,H=$('main').getBoundingClientRect().bottom;m.style.top=Math.round(Math.max(r.bottom+4,Math.min(y,H-h-8)))+'px'}}
-let downT=0,downEl=null;document.addEventListener('pointerdown',e=>{downT=Date.now();downEl=e.target;const m=$('#menu');if(!m.hidden&&!m.contains(e.target)&&!e.target.closest('#b-more'))m.hidden=true},true);
+let downT=0,downEl=null;document.addEventListener('pointerdown',e=>{downT=Date.now();downEl=e.target},true);
+new MutationObserver(()=>{$('#scrim').hidden=$('#menu').hidden}).observe($('#menu'),{attributes:true,attributeFilter:['hidden']});
+$('#scrim').addEventListener('click',e=>{e.preventDefault();e.stopPropagation();$('#menu').hidden=true});
+$('#scrim').addEventListener('touchmove',e=>e.preventDefault(),{passive:false});
 
 const valid=()=>!!(auth&&auth.exp>Date.now()+60000);
 function start(){refresh();if(cur&&cur.dirty)save(cur)}
@@ -337,7 +341,7 @@ function tagInput(ph,val,done){const inp=document.createElement('input');inp.typ
  const go=()=>{const g=inp.value.trim().replace(/^#+/,'').replace(/\s+/g,'-').toLowerCase();if(!g||g===val){$('#menu').hidden=true;return}
   if(!/^[\p{L}_][\p{L}\p{N}_\/-]*$/u.test(g)){inp.value='';inp.placeholder='Begin met een letter';return}$('#menu').hidden=true;done(g)};
  inp.onkeydown=e=>{if(e.key==='Escape')$('#menu').hidden=true;else if(e.key==='Enter'){e.preventDefault();go()}};
- inp.onblur=()=>{if(!$('#menu').hidden&&inp.value.trim()&&!(Date.now()-downT<600&&downEl&&downEl.closest('#menu button')))go()};inp.onfocus=()=>setTimeout(fitMenu,50);return inp}
+ inp.onblur=()=>{if(!$('#menu').hidden&&inp.value.trim()&&!(Date.now()-downT<600&&downEl&&(downEl.id==='scrim'||downEl.closest('#menu button'))))go()};inp.onfocus=()=>setTimeout(fitMenu,50);return inp}
 function fitMenu(){const m=$('#menu');if(m.hidden)return;const vv=window.visualViewport,H=vv?vv.height:innerHeight,b=Math.round($('#bar').getBoundingClientRect().bottom+4);
  m.style.maxHeight='';let top=m.contains(document.activeElement)&&document.activeElement.tagName==='INPUT'?b:(parseFloat(m.style.top)||b);
  top=Math.max(b,Math.min(top,H-m.offsetHeight-8));m.style.top=top+'px';m.style.maxHeight=Math.max(120,H-top-8)+'px'}
