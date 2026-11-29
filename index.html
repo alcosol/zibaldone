@@ -132,6 +132,9 @@ const LS={get(k,d){try{const v=localStorage.getItem('zib:'+k);return v?JSON.pars
 const FONTS={inter:'Inter',raleway:'Raleway',figtree:'Figtree',dmsans:'DM Sans',source:'Source Sans 3'},WB={inter:350,raleway:480,figtree:380,dmsans:350,source:400};
 const ACC={blauw:['#2563eb','#6b9fff'],groen:['#2f7d4f','#62bf88'],oker:['#a8740f','#deac4a'],terracotta:['#b5532f','#e5845e'],rood:['#c22a3a','#f06a77'],paars:['#6d43c6','#a58cf0'],grafiet:['#55524d','#b3b0a9']};
 const setAccent=a=>{const c=ACC[a]||(/^#[0-9a-f]{6}$/i.test(a)?[`oklch(from ${a} min(l,0.6) c h)`,`oklch(from ${a} max(l,0.74) c h)`].map((x,i)=>CSS.supports('color',x)?x:i?`color-mix(in oklab,${a} 70%,white)`:a):ACC.blauw);document.documentElement.style.setProperty('--blue',`light-dark(${c[0]},${c[1]})`);LS.set('accent',ACC[a]||/^#[0-9a-f]{6}$/i.test(a)?a:'blauw')};setAccent(LS.get('accent','blauw'));
+const PAPER={wit:['#fbfbf9','#f2f1ed','#e8e7e3','#dedcd7'],a:['#f4f2ed','#ebe8e1','#e3e0d8','#d8d4cb'],b:['#efece5','#e6e2d9','#ddd9cf','#d2cdc2']};
+const setPaper=p=>{const c=PAPER[p]||PAPER.wit,r=document.documentElement.style;r.setProperty('--bg',`light-dark(${c[0]},#1a1a19)`);r.setProperty('--tint',`light-dark(${c[1]},#242423)`);r.setProperty('--line',`light-dark(${c[2]},#2d2c2b)`);r.setProperty('--rule',`light-dark(${c[3]},#363534)`);
+ const m=document.querySelector('meta[name="theme-color"][media="(prefers-color-scheme: light)"]');if(m)m.content=c[0];LS.set('paper',PAPER[p]?p:'wit')};setPaper(LS.get('paper','wit'));
 const setFont=f=>{if(!FONTS[f])f='inter';document.documentElement.style.setProperty('--ff',`'${FONTS[f]}',system-ui,sans-serif`);document.documentElement.style.setProperty('--wb',WB[f]);LS.set('font',f)};setFont(LS.get('font','inter'));
 const ICON={
  plus:'<path d="M12 5v14M5 12h14"/>',
@@ -150,7 +153,7 @@ let tag=null,cfg=LS.get('cfg',{}),notes=LS.get('notes',[]),cur=null,q='',showFin
 const CLIENT_ID='944670607121-bg0sthlffrqt0flgh9re5qp8e8nqqifo.apps.googleusercontent.com',SCOPE='https://www.googleapis.com/auth/drive.file',API='https://www.googleapis.com/drive/v3/files',UP='https://www.googleapis.com/upload/drive/v3/files',FIELDS='id,name,modifiedTime,version,trashed,webViewLink,appProperties';
 let auth=LS.get('auth',null),tc=null,afterAuth=null;
 notes.forEach(n=>{n.saving=false;n.again=false;n.busy=false});
-const VER='2026-11-29e';
+const VER='2026-11-29f';
 let logBuf=LS.get('log',[]),lT=null;
 let logDirty=false,logPushed=0,logBusy=false;
 function log(k,m,key){logDirty=true;const L=logBuf[logBuf.length-1];m=String(m).slice(0,300);if(key&&L&&L[3]===key&&Date.now()-L[0]<6e5){L[0]=Date.now();L[2]=m;L[4]=(L[4]||1)+1}else logBuf.push(key?[Date.now(),k,m,key]:[Date.now(),k,m]);if(logBuf.length>300)logBuf.splice(0,logBuf.length-300);if(!lT)lT=setTimeout(saveLog,800)}
@@ -673,6 +676,7 @@ function renderSettings(){
  <p id="s-imp-st" hidden></p><div class="stack" id="s-imp-go" hidden><button class="btn out" id="s-imp-run">Importeren</button></div>
  <h2>Aanmelding</h2><p id="s-auth"></p><div class="stack"><button class="btn out" id="s-out">Afmelden</button></div>
  <h2>Lettertype</h2><div class="fontpick" id="fontpick">${Object.entries(FONTS).map(([k,n])=>`<button data-font="${k}" style="font-family:'${n}',sans-serif">${n}</button>`).join('')}</div>
+ <h2>Achtergrond (proef)</h2><p>Alleen voor het lichte thema.</p><div class="fontpick" id="paperpick">${[['wit','Wit'],['a','A'],['b','B']].map(([k,n])=>`<button data-paper="${k}">${n}</button>`).join('')}</div>
  <h2>Accentkleur</h2><p>Voor de cursor, links, tags, lijsttekens en de plusknop.</p><div class="accpick" id="accpick">${Object.entries(ACC).map(([k,c])=>`<button data-acc="${k}" aria-label="${k}" style="--c:light-dark(${c[0]},${c[1]})"></button>`).join('')}<label class="own" aria-label="Eigen kleur"><input type="color" id="acc-own"></label></div>
  <h2>Dit toestel</h2><p>Zibaldone houdt een kopie van je notities bij op dit toestel, zodat je zonder netwerk verder kan schrijven. Wissen verwijdert niets in Drive.</p>
  <div class="stack"><button class="btn out" id="s-wipe">Lokale kopie wissen</button></div><div class="err" id="s-err"></div>
@@ -685,6 +689,8 @@ function renderSettings(){
  $('#s-raw').textContent=lastRaw||'Nog geen oproep in deze sessie.';
  const sl=$('#s-log');sl.textContent=fmtLog()||'Nog leeg.';sl.scrollTop=sl.scrollHeight;
  $('#s-clear').onclick=()=>{logBuf=[];saveLog();sl.textContent='Nog leeg.'};
+ const pp=()=>{const p=LS.get('paper','wit');document.querySelectorAll('#paperpick button').forEach(b=>b.classList.toggle('on',b.dataset.paper===p))};pp();
+ $('#paperpick').onclick=e=>{const b=e.target.closest('button[data-paper]');if(b){setPaper(b.dataset.paper);pp()}};
  const fp=()=>{const f=LS.get('font','inter');document.querySelectorAll('#fontpick button').forEach(b=>b.classList.toggle('on',b.dataset.font===f))};fp();
  const ap=()=>{const a=LS.get('accent','blauw');document.querySelectorAll('#accpick [data-acc]').forEach(b=>b.classList.toggle('on',b.dataset.acc===a));const o=$('#accpick .own');o.classList.toggle('on',!ACC[a]);if(!ACC[a]){o.style.setProperty('--c',a);$('#acc-own').value=a}};ap();
  $('#accpick').onclick=e=>{const b=e.target.closest('button[data-acc]');if(b){setAccent(b.dataset.acc);ap()}};$('#acc-own').oninput=e=>{setAccent(e.target.value);ap()};
