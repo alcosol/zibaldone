@@ -23,7 +23,9 @@
    LAYOUT: one centred column of about 680px, a thin bar on top, nothing beside it. */
 :root{color-scheme:light dark;--bg:light-dark(#fbfbf9,#1a1a19);--ink:light-dark(#1f1e1d,#e6e5e3);--soft:light-dark(#6b6965,#9d9c98);--faint:light-dark(#a5a39e,#676663);--line:light-dark(#e8e7e3,#2d2c2b);--rule:light-dark(#dedcd7,#363534);--mute:light-dark(#8a8883,#83827e);--tint:light-dark(#f2f1ed,#242423);--blue:light-dark(#2563eb,#6b9fff);--danger:light-dark(#c0392b,#ff7466);--warn:light-dark(#9a4a06,#e9a25f)}
 :root{--ff:Inter,system-ui,sans-serif}body{font-variant-numeric:lining-nums}
-.fontpick{display:flex;gap:8px;flex-wrap:wrap}.fontpick button{min-height:44px;padding:0 16px;border-radius:8px;border:.5px solid var(--line);font-size:16px;color:var(--soft)}.fontpick button.on{border-color:var(--ink);color:var(--ink)}
+.fontpick{display:flex;gap:8px;flex-wrap:wrap}
+.accpick{display:flex;gap:10px;flex-wrap:wrap;align-items:center}.accpick button,.accpick .own{width:31px;height:31px;flex:none;border-radius:50%;background:var(--c);box-shadow:0 0 0 2px var(--bg),0 0 0 3px transparent;position:relative;cursor:pointer}
+.accpick .on{box-shadow:0 0 0 2px var(--bg),0 0 0 3.5px var(--ink)}.accpick .own{--c:conic-gradient(#c22a3a,#deac4a,#2f7d4f,#2563eb,#6d43c6,#c22a3a);overflow:hidden}.accpick .own input{position:absolute;inset:0;opacity:0;width:100%;height:100%;cursor:pointer;border:0;padding:0}.fontpick button{min-height:44px;padding:0 16px;border-radius:8px;border:.5px solid var(--line);font-size:16px;color:var(--soft)}.fontpick button.on{border-color:var(--ink);color:var(--ink)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{position:relative;margin:0;background:var(--bg);color:var(--ink);font:var(--wb,350) 16px/1.6 var(--ff);overflow:hidden;-webkit-text-size-adjust:100%;height:100vh;height:100dvh;display:flex;flex-direction:column;overscroll-behavior:none}
@@ -115,6 +117,8 @@ const $=s=>document.querySelector(s);
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const LS={get(k,d){try{const v=localStorage.getItem('zib:'+k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem('zib:'+k,JSON.stringify(v))}catch(e){}},del(k){try{localStorage.removeItem('zib:'+k)}catch(e){}}};
 const FONTS={inter:'Inter',raleway:'Raleway',figtree:'Figtree',dmsans:'DM Sans',source:'Source Sans 3'},WB={inter:350,raleway:420,figtree:380,dmsans:350,source:400};
+const ACC={blauw:['#2563eb','#6b9fff'],groen:['#2f7d4f','#62bf88'],oker:['#a8740f','#deac4a'],terracotta:['#b5532f','#e5845e'],rood:['#c22a3a','#f06a77'],paars:['#6d43c6','#a58cf0'],grafiet:['#55524d','#b3b0a9']};
+const setAccent=a=>{const c=ACC[a]||(/^#[0-9a-f]{6}$/i.test(a)?[`oklch(from ${a} min(l,0.6) c h)`,`oklch(from ${a} max(l,0.74) c h)`].map((x,i)=>CSS.supports('color',x)?x:i?`color-mix(in oklab,${a} 70%,white)`:a):ACC.blauw);document.documentElement.style.setProperty('--blue',`light-dark(${c[0]},${c[1]})`);LS.set('accent',ACC[a]||/^#[0-9a-f]{6}$/i.test(a)?a:'blauw')};setAccent(LS.get('accent','blauw'));
 const setFont=f=>{if(!FONTS[f])f='inter';document.documentElement.style.setProperty('--ff',`'${FONTS[f]}',system-ui,sans-serif`);document.documentElement.style.setProperty('--wb',WB[f]);LS.set('font',f)};setFont(LS.get('font','inter'));
 const ICON={
  plus:'<path d="M12 5v14M5 12h14"/>',
@@ -586,6 +590,7 @@ function renderSettings(){
  <p id="s-imp-st" hidden></p><div class="stack" id="s-imp-go" hidden><button class="btn out" id="s-imp-run">Importeren</button></div>
  <h2>Aanmelding</h2><p id="s-auth"></p><div class="stack"><button class="btn out" id="s-out">Afmelden</button></div>
  <h2>Lettertype</h2><div class="fontpick" id="fontpick">${Object.entries(FONTS).map(([k,n])=>`<button data-font="${k}" style="font-family:'${n}',sans-serif">${n}</button>`).join('')}</div>
+ <h2>Accentkleur</h2><p>Voor de cursor, links en het streepje in het woordmerk.</p><div class="accpick" id="accpick">${Object.entries(ACC).map(([k,c])=>`<button data-acc="${k}" aria-label="${k}" style="--c:light-dark(${c[0]},${c[1]})"></button>`).join('')}<label class="own" aria-label="Eigen kleur"><input type="color" id="acc-own"></label></div>
  <h2>Dit toestel</h2><p>Zibaldone houdt een kopie van je notities bij op dit toestel, zodat je zonder netwerk verder kan schrijven. Wissen verwijdert niets in Drive.</p>
  <div class="stack"><button class="btn out" id="s-wipe">Lokale kopie wissen</button></div><div class="err" id="s-err"></div>
  <h2>Diagnose</h2><p>Het laatste antwoord van Google Drive, om problemen op te sporen.</p><pre id="s-raw"></pre><div class="stack"><button class="btn out" id="s-copy">Kopiëren</button></div></div>`;
@@ -594,6 +599,8 @@ function renderSettings(){
  $('#s-auth').textContent=valid()?'Aangemeld tot '+new Date(auth.exp).toLocaleTimeString('nl-BE',{hour:'2-digit',minute:'2-digit'})+'. Daarna vraagt Zibaldone je opnieuw aan te melden.':'Niet aangemeld.';
  $('#s-raw').textContent=lastRaw||'Nog geen oproep in deze sessie.';
  const fp=()=>{const f=LS.get('font','inter');document.querySelectorAll('#fontpick button').forEach(b=>b.classList.toggle('on',b.dataset.font===f))};fp();
+ const ap=()=>{const a=LS.get('accent','blauw');document.querySelectorAll('#accpick [data-acc]').forEach(b=>b.classList.toggle('on',b.dataset.acc===a));const o=$('#accpick .own');o.classList.toggle('on',!ACC[a]);if(!ACC[a]){o.style.setProperty('--c',a);$('#acc-own').value=a}};ap();
+ $('#accpick').onclick=e=>{const b=e.target.closest('button[data-acc]');if(b){setAccent(b.dataset.acc);ap()}};$('#acc-own').oninput=e=>{setAccent(e.target.value);ap()};
  $('#fontpick').onclick=e=>{const b=e.target.closest('button[data-font]');if(b){setFont(b.dataset.font);fp()}};
  $('#s-out').onclick=()=>{try{if(auth&&window.google&&google.accounts)google.accounts.oauth2.revoke(auth.t,()=>{})}catch(e){}auth=null;LS.del('auth');renderSettings();needAuth();status('Afgemeld')};
  $('#s-imp').onclick=()=>$('#s-file').click();$('#s-file').onchange=e=>{const fl=[...e.target.files];e.target.value='';if(fl.length)prepImport(fl)};
