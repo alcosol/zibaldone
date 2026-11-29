@@ -46,6 +46,7 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--blue);outline-o
 .sug button{flex:none;min-height:34px;padding:0 12px;border-radius:8px;background:var(--tint);color:var(--ink);font-size:15px}
 .rows .p .pp{flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis}.rows .p .pp:empty{display:none}.rows .p .pp:not(:empty){margin-right:4px}
 .pt{flex:none;font-size:12.5px;line-height:1;padding:4px 7px;border-radius:5px;background:var(--tint);color:var(--soft);letter-spacing:.01em}
+html,body,#scrim,.bar,#rows,#rows *,.flt,.menu,.menu button,.sug,.st{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}.ed,.ed *,input,.pv,.panel p{-webkit-user-select:text;user-select:text;-webkit-touch-callout:default}
 #scrim{position:fixed;inset:0;z-index:19}#scrim[hidden]{display:none}.menu[hidden]{display:none}.menu input[type=text]:focus-visible{outline:none;border-color:var(--faint)}.menu input[type=text]{display:block;box-sizing:border-box;margin:6px 12px 8px;width:calc(100% - 24px)}.menu .on::after{content:'✓';float:right;color:var(--soft)}
 .tg{background:var(--tint);border-radius:4px;box-shadow:0 0 0 2px var(--tint);color:var(--soft)}
 .flt[hidden]{display:none}.flt{display:flex;align-items:center;gap:6px;padding:12px 0 0;font-size:15px;color:var(--soft)}.flt .ren{margin-left:auto;font-size:14px;padding:0 2px}.flt button{min-width:32px;min-height:32px;font-size:18px;color:var(--faint)}
@@ -267,7 +268,8 @@ function renderList(){
  qi.onkeydown=e=>{if(e.key==='Escape'){q='';showFind=false;renderList()}};
  const R=$('#rows'),nOf=b=>notes.find(n=>n.k===b.dataset.k),below=b=>b.getBoundingClientRect().bottom+4;let lt=null,lx=0,ly=0,lp=false;
  R.onclick=e=>{const b=e.target.closest('button[data-k]');if(lp){lp=false;e.preventDefault();return}if(b)openNote(nOf(b))};
- R.onpointerdown=e=>{const b=e.target.closest('button[data-k]');if(!b)return;lp=false;lx=e.clientX;ly=e.clientY;clearTimeout(lt);lt=setTimeout(()=>{lp=true;b.classList.add('held');rowMenu(nOf(b),below(b));setTimeout(()=>b.classList.remove('held'),300)},480)};
+ R.onpointerdown=e=>{const b=e.target.closest('button[data-k]');if(!b)return;lp=false;lx=e.clientX;ly=e.clientY;clearTimeout(lt);lt=setTimeout(()=>{lp=true;try{getSelection().removeAllRanges()}catch(_){}b.classList.add('held');rowMenu(nOf(b),below(b));setTimeout(()=>b.classList.remove('held'),300)},480)};
+ R.addEventListener('selectstart',e=>e.preventDefault());
  R.onpointermove=e=>{if(Math.abs(e.clientX-lx)>8||Math.abs(e.clientY-ly)>8)clearTimeout(lt)};
  R.onpointerup=R.onpointercancel=()=>clearTimeout(lt);
  R.oncontextmenu=e=>{const b=e.target.closest('button[data-k]');e.preventDefault();if(b&&!lp){clearTimeout(lt);lp=false;rowMenu(nOf(b),below(b))}};
