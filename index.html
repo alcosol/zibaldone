@@ -8,7 +8,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Zibaldone">
 <meta name="theme-color" media="(prefers-color-scheme: light)" content="#fbfbf9">
-<meta name="theme-color" media="(prefers-color-scheme: dark)" content="#1e1d1c">
+<meta name="theme-color" media="(prefers-color-scheme: dark)" content="#1a1a19">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" href="icon-192.png">
@@ -21,7 +21,7 @@
    PICTURE: the page itself; the text is the only image.
    COLOUR and TYPE: paper white or night grey, ink, one blue caret; Inter throughout.
    LAYOUT: one centred column of about 680px, a thin bar on top, nothing beside it. */
-:root{color-scheme:light dark;--bg:light-dark(#fbfbf9,#1e1d1c);--ink:light-dark(#1f1e1d,#e7e6e3);--soft:light-dark(#6b6965,#9f9d98);--faint:light-dark(#a5a39e,#6a6864);--line:light-dark(#e8e7e3,#31302e);--rule:light-dark(#dedcd7,#3a3936);--mute:light-dark(#8a8883,#85837e);--tint:light-dark(#f2f1ed,#282725);--blue:light-dark(#2563eb,#6b9fff);--danger:light-dark(#c0392b,#ff7466);--warn:light-dark(#9a4a06,#e9a25f)}
+:root{color-scheme:light dark;--bg:light-dark(#fbfbf9,#1a1a19);--ink:light-dark(#1f1e1d,#e6e5e3);--soft:light-dark(#6b6965,#9d9c98);--faint:light-dark(#a5a39e,#676663);--line:light-dark(#e8e7e3,#2d2c2b);--rule:light-dark(#dedcd7,#363534);--mute:light-dark(#8a8883,#83827e);--tint:light-dark(#f2f1ed,#242423);--blue:light-dark(#2563eb,#6b9fff);--danger:light-dark(#c0392b,#ff7466);--warn:light-dark(#9a4a06,#e9a25f)}
 :root{--ff:Inter,system-ui,sans-serif}body{font-variant-numeric:lining-nums}
 .fontpick{display:flex;gap:8px;flex-wrap:wrap}.fontpick button{min-height:44px;padding:0 16px;border-radius:8px;border:.5px solid var(--line);font-size:16px;color:var(--soft)}.fontpick button.on{border-color:var(--ink);color:var(--ink)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
@@ -34,7 +34,7 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--blue);outline-o
 .bar{flex:none;z-index:5;background:var(--bg)}.bar .wrap{position:relative}.bar .wrap::after{content:'';position:absolute;left:18px;right:18px;bottom:0;height:1px;background:var(--soft)}
 .sa .bar{padding-top:14px}
 .bar .wrap{display:flex;align-items:center;gap:0;min-height:48px;padding-left:8px;padding-right:8px}
-.brand{margin:0;font-weight:600;font-size:23px;letter-spacing:-.02em;flex:1;cursor:default;padding-left:10px;display:flex;align-items:center;gap:3px}.brand i{display:inline-block;width:2px;height:22px;background:var(--blue);border-radius:1px}
+.brand{margin:0;font-weight:600;font-size:23px;letter-spacing:-.02em;flex:1;cursor:default;padding-left:10px;display:flex;align-items:center;gap:3px}.brand i{display:inline-block;width:12px;height:2.5px;align-self:flex-end;margin:0 0 7.5px -1px;background:var(--blue);border-radius:1px}
 .btn{min-height:40px;min-width:40px;padding:0 10px;border-radius:8px;color:var(--soft);display:inline-flex;align-items:center;justify-content:center;gap:4px;font-size:15px}
 .btn:hover{background:var(--tint)}.btn.f{min-width:40px}.btn.f:active{background:var(--tint);color:var(--ink)}.btn.on{color:var(--ink);background:var(--tint)}
 .btn svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;display:block}
