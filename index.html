@@ -150,7 +150,7 @@ let tag=null,cfg=LS.get('cfg',{}),notes=LS.get('notes',[]),cur=null,q='',showFin
 const CLIENT_ID='944670607121-bg0sthlffrqt0flgh9re5qp8e8nqqifo.apps.googleusercontent.com',SCOPE='https://www.googleapis.com/auth/drive.file',API='https://www.googleapis.com/drive/v3/files',UP='https://www.googleapis.com/upload/drive/v3/files',FIELDS='id,name,modifiedTime,version,trashed,webViewLink,appProperties';
 let auth=LS.get('auth',null),tc=null,afterAuth=null;
 notes.forEach(n=>{n.saving=false;n.again=false;n.busy=false});
-const VER='2026-11-29c';
+const VER='2026-11-29d';
 let logBuf=LS.get('log',[]),lT=null;
 let logDirty=false,logPushed=0,logBusy=false;
 function log(k,m,key){logDirty=true;const L=logBuf[logBuf.length-1];m=String(m).slice(0,300);if(key&&L&&L[3]===key&&Date.now()-L[0]<6e5){L[0]=Date.now();L[2]=m;L[4]=(L[4]||1)+1}else logBuf.push(key?[Date.now(),k,m,key]:[Date.now(),k,m]);if(logBuf.length>300)logBuf.splice(0,logBuf.length-300);if(!lT)lT=setTimeout(saveLog,800)}
@@ -605,6 +605,9 @@ function bind(){
   if(mod&&e.key==='y'){e.preventDefault();undo(1);return}
   if(e.key!=='Enter'||e.isComposing||e.shiftKey)return;e.preventDefault();enter()});
  ed.addEventListener('beforeinput',e=>{const t=e.inputType;
+  if(/^delete/.test(t)&&t!=='deleteByCut'||t==='insertText'&&e.data!=null&&!e.isComposing){const s=getSel();if(s&&s[0]!==s[1]){let[a,b]=s;const T=readText(),ls=T.lastIndexOf('\n',a-1)+1;
+   if(hideMk&&T.slice(a,b).includes('\n')){const m=T.slice(ls).match(/^\s*(?:[-*] (?:\[[ xX]\] )?|\d+\. )/);if(m&&a===ls+m[0].length)a=ls}
+   const ins=t==='insertText'?e.data:'';e.preventDefault();setText(T.slice(0,a)+ins+T.slice(b),a+ins.length,null,1);return}}
   if(t==='deleteContentBackward'){const s=getSel();noCap=lastCap&&s&&s[0]===s[1]&&s[0]===lastCap.p+1&&readText()[lastCap.p]===lastCap.c?lastCap:null;lastCap=null}
   if(t==='insertText'&&!e.isComposing&&e.data&&/^\p{Ll}/u.test(e.data)){const s=getSel();if(s&&s[0]===s[1]){const T=readText(),a=T.lastIndexOf('\n',s[0]-1)+1,u=e.data[0].toUpperCase()+e.data.slice(1);
    if(/^\s*(#{1,6} |[-*+] (\[[ xX]\] )?|\d+[.)] |> ?)?$/.test(T.slice(a,s[0]))){if(noCap&&noCap.p===s[0]&&noCap.c===u[0]){noCap=null;return}
