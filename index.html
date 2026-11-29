@@ -253,8 +253,10 @@ const drive={
  async folder(){const p=await req(API+'?'+qs({q:"name = 'Zibaldone' and mimeType = 'application/vnd.google-apps.folder' and 'root' in parents and trashed = false",fields:'files('+FIELDS+')'}));if(p.files&&p.files.length)return p.files[0];return req(API+'?fields='+FIELDS,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name:'Zibaldone',mimeType:'application/vnd.google-apps.folder',parents:['root']})})}
 };
 
-async function refresh(){
- if(!valid()){log('sync','overgeslagen: niet aangemeld');needAuth(refresh);return}
+let refreshP=null;
+function refresh(){if(!refreshP)refreshP=doRefresh().finally(()=>{refreshP=null});return refreshP}
+async function doRefresh(){
+ if(!valid()){log('sync','overgeslagen: niet aangemeld','skip');needAuth(refresh);return}
  if(!cfg.folder){try{status('Map zoeken…');const f=await drive.folder();cfg={folder:f.id,name:f.name||'Zibaldone',url:f.webViewLink||''};LS.set('cfg',cfg)}catch(e){fail(e,refresh);return}}
  status('Drive nakijken…');
  try{
