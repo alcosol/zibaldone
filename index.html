@@ -150,7 +150,7 @@ let tag=null,cfg=LS.get('cfg',{}),notes=LS.get('notes',[]),cur=null,q='',showFin
 const CLIENT_ID='944670607121-bg0sthlffrqt0flgh9re5qp8e8nqqifo.apps.googleusercontent.com',SCOPE='https://www.googleapis.com/auth/drive.file',API='https://www.googleapis.com/drive/v3/files',UP='https://www.googleapis.com/upload/drive/v3/files',FIELDS='id,name,modifiedTime,version,trashed,webViewLink,appProperties';
 let auth=LS.get('auth',null),tc=null,afterAuth=null;
 notes.forEach(n=>{n.saving=false;n.again=false;n.busy=false});
-const VER='2026-11-29b';
+const VER='2026-11-29c';
 let logBuf=LS.get('log',[]),lT=null;
 let logDirty=false,logPushed=0,logBusy=false;
 function log(k,m,key){logDirty=true;const L=logBuf[logBuf.length-1];m=String(m).slice(0,300);if(key&&L&&L[3]===key&&Date.now()-L[0]<6e5){L[0]=Date.now();L[2]=m;L[4]=(L[4]||1)+1}else logBuf.push(key?[Date.now(),k,m,key]:[Date.now(),k,m]);if(logBuf.length>300)logBuf.splice(0,logBuf.length-300);if(!lT)lT=setTimeout(saveLog,800)}
@@ -214,10 +214,14 @@ function login(){
  if(!window.google||!google.accounts||!google.accounts.oauth2){status(errMsg({code:'gis'}),true);return}
  if(!tc)tc=google.accounts.oauth2.initTokenClient({client_id:CLIENT_ID,scope:SCOPE,
   callback:r=>{if(r.error){log('aanmelding','mislukt: '+r.error);$('#auth').hidden=false;status('Aanmelden mislukt ('+r.error+').',true);return}
-   auth={t:r.access_token,exp:Date.now()+r.expires_in*1000};LS.set('auth',auth);log('aanmelding','ok');authOk();const f=afterAuth;afterAuth=null;(f||start)()},
+   auth={t:r.access_token,exp:Date.now()+r.expires_in*1000};LS.set('auth',auth);LS.set('seen',1);log('aanmelding','ok');if(!LS.get('who',''))req('https://www.googleapis.com/drive/v3/about?fields=user(emailAddress)').then(a=>{if(a&&a.user&&a.user.emailAddress)LS.set('who',a.user.emailAddress)}).catch(()=>{});authOk();const f=afterAuth;afterAuth=null;(f||start)()},
   error_callback:e=>{log('aanmelding','onderbroken'+(e&&e.type?' ('+e.type+')':''));$('#auth').hidden=false;status('Aanmelden onderbroken.',true)}});
- tc.requestAccessToken({prompt:''});
+ const who=LS.get('who','');tc.requestAccessToken(who?{prompt:'',hint:who}:{prompt:''});
 }
+let autoT=0;
+document.addEventListener('click',e=>{if(!(LS.get('seen',0)||cfg.folder)||!navigator.onLine||Date.now()-autoT<6e4)return;if(auth&&auth.exp-Date.now()>3e5)return;
+ if(e.target.closest&&e.target.closest('#auth'))return;if(!window.google||!google.accounts||!google.accounts.oauth2)return;autoT=Date.now();log('aanmelding','automatisch bij tik');
+ if(!afterAuth)afterAuth=()=>{refresh();if(cur&&cur.dirty)save(cur)};login()},true);
 function needAuth(then){if(then)afterAuth=then;$('#auth').hidden=false;status('Niet aangemeld')}
 function authOk(){$('#auth').hidden=true}
 $('#auth-btn').onclick=login;
