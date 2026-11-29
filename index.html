@@ -45,9 +45,9 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--blue);outline-o
 .sug{flex:none;background:var(--bg);border-top:1px solid var(--rule)}.sug[hidden]{display:none}.sug .wrap{display:flex;gap:8px;overflow-x:auto;padding-top:8px;padding-bottom:8px;scrollbar-width:none}.sug .wrap::-webkit-scrollbar{display:none}
 .sug button{flex:none;min-height:34px;padding:0 12px;border-radius:8px;background:var(--tint);color:var(--ink);font-size:15px}
 .pt{color:var(--faint)}.p .pt:not(:first-child){margin-left:.6em}
-.menu[hidden]{display:none}.menu input[type=text]{display:block;box-sizing:border-box;margin:6px 12px 8px;width:calc(100% - 24px)}.menu .on::after{content:'✓';float:right;color:var(--soft)}
+.menu[hidden]{display:none}.menu input[type=text]:focus-visible{outline:none;border-color:var(--faint)}.menu input[type=text]{display:block;box-sizing:border-box;margin:6px 12px 8px;width:calc(100% - 24px)}.menu .on::after{content:'✓';float:right;color:var(--soft)}
 .tg{background:var(--tint);border-radius:4px;box-shadow:0 0 0 2px var(--tint);color:var(--soft)}
-.flt[hidden]{display:none}.flt{display:flex;align-items:center;gap:6px;padding:12px 0 0;font-size:15px;color:var(--soft)}.flt button{min-width:32px;min-height:32px;font-size:18px;color:var(--faint)}
+.flt[hidden]{display:none}.flt{display:flex;align-items:center;gap:6px;padding:12px 0 0;font-size:15px;color:var(--soft)}.flt .ren{margin-left:auto;font-size:14px;padding:0 2px}.flt button{min-width:32px;min-height:32px;font-size:18px;color:var(--faint)}
 .rows button.held{background:var(--tint)}.rows button{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
 .menu button{text-align:left;padding:11px 16px;font-size:15px;color:var(--ink)}.menu button+button,.menu .mnote+button{border-top:.5px solid var(--line)}.menu .mnote{padding:11px 16px 9px;font-size:13px;color:var(--soft)}.menu .danger{color:var(--danger)}.menu button:active,.menu button:hover{background:var(--tint)}
 main{flex:1;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
@@ -144,15 +144,16 @@ const plain=s=>s.replace(/^\s*#+\s*|^\s*[-*] (\[[ xX]\] )?|^\s*\d+\. |^> ?/,'').
 const TAG=/(^|[\s(])#([\p{L}_][\p{L}\p{N}_\/-]*)/gu;
 const tagsOf=t=>{const s=new Set();for(const m of String(t||'').matchAll(TAG))s.add(m[2].toLowerCase());return [...s]};
 function allTags(){const c={};for(const n of notes)for(const g of tagsOf(n.text))c[g]=(c[g]||0)+1;return Object.entries(c).sort((a,b)=>a[0].localeCompare(b[0],'nl'))}
-function withTag(t,g,on){const re=new RegExp('(^|[ \\t(])#'+g.replace(/[.*+?^${}()|[\]\\\/]/g,'\\$&')+'(?![\\p{L}\\p{N}_\\/-])','gimu');
- if(!on)return t.replace(re,'$1').replace(/[ \t]+$/gm,'').replace(/\n{3,}$/,'\n\n').replace(/\n+$/,'');
+const tagRe=g=>new RegExp('(^|[ \\t(])#'+g.replace(/[.*+?^${}()|[\]\\\/]/g,'\\$&')+'(?![\\p{L}\\p{N}_\\/-])','gimu');
+function withTag(t,g,on){const re=tagRe(g);
+ if(!on)return t.replace(re,'$1\u0000').replace(/(^|[ \t])\u0000[ \t]?/gm,'$1').replace(/\u0000/g,'').replace(/[ \t]+$/gm,'').replace(/\n{3,}$/,'\n\n').replace(/\n+$/,'');
  if(tagsOf(t).includes(g))return t;const ls=t.replace(/\s+$/,'').split('\n'),last=ls[ls.length-1];
  if(ls.length>1&&last.trim()&&!last.replace(TAG,'').trim())ls[ls.length-1]=last+' #'+g;else ls.push('','#'+g);return ls.join('\n')}
 const previewOf=n=>{if(n.text==null)return '';const l=n.text.split('\n').filter(x=>x.trim()&&x.replace(TAG,'').trim());return plain(l[1]||'')};
 
 function errMsg(e){const c=e&&e.code;return({auth:'Aanmelden bij Google nodig.',offline:'Geen verbinding.',notfound:'Bestand niet gevonden in Drive.',forbidden:'Google Drive weigert de toegang.',server:'Google Drive antwoordt niet. Probeer het zo opnieuw.',gis:'De aanmeldmodule van Google laadde niet. Herlaad de pagina.'}[c])||('Er liep iets mis ('+(c||e&&e.message||'onbekend')+').')}
 let sT=null;
-function status(msg,bad,retry,label){const s=$('#st1');clearTimeout(sT);s.className=bad?'bad':'';s.textContent=msg||'';if(!bad&&!retry&&/^(Bewaard|Naar de prullenbak verplaatst|Gekopieerd|Afgemeld|Lokale kopie gewist|Bijgewerkt|Vastgepind|Losgemaakt|Versie teruggezet)$/.test(msg||''))sT=setTimeout(()=>{if(s.textContent===msg)s.textContent=''},2500);if(retry){const b=document.createElement('button');b.textContent=label||'Opnieuw';b.onclick=retry;s.appendChild(b)}}
+function status(msg,bad,retry,label){const s=$('#st1');clearTimeout(sT);s.className=bad?'bad':'';s.textContent=msg||'';if(!bad&&!retry&&(/ → #/.test(msg||'')||/^#\S+ toegevoegd$/.test(msg||''))||!bad&&!retry&&/^(Bewaard|Naar de prullenbak verplaatst|Gekopieerd|Afgemeld|Lokale kopie gewist|Bijgewerkt|Vastgepind|Losgemaakt|Versie teruggezet)$/.test(msg||''))sT=setTimeout(()=>{if(s.textContent===msg)s.textContent=''},2500);if(retry){const b=document.createElement('button');b.textContent=label||'Opnieuw';b.onclick=retry;s.appendChild(b)}}
 const count=t=>$('#st2').textContent=t||'';
 let mY=null,mT=0;
 function menu(items,y){const m=$('#menu'),i=$('#menu-in');if(!m.hidden&&y==null){m.hidden=true;return}i.innerHTML='';items.forEach(it=>{if(it instanceof Node){i.appendChild(it);return}const[l,fn,cls]=it;if(!fn){const p=document.createElement('div');p.className='mnote';p.textContent=l;i.appendChild(p);return}const b=document.createElement('button');b.textContent=l;if(cls)b.className=cls;b.onclick=()=>{if(Date.now()-mT<400)return;m.hidden=true;fn()};i.appendChild(b)});
@@ -274,7 +275,7 @@ function stampFor(ts){const d=new Date(ts),g=grp(ts);if(g==='Vandaag')return d.t
  if(g==='Gisteren')return 'gisteren';if(g==='Deze week')return d.toLocaleDateString('nl-BE',{weekday:'long'});return when(ts)}
 function rows(){
  const el=$('#rows');if(cur||!el)return;
- const ql=q.toLowerCase(),f=$('#flt');f.hidden=!tag;if(tag){f.innerHTML=`<span>#${esc(tag)}</span><button aria-label="Filter wissen">×</button>`;f.querySelector('button').onclick=()=>{tag=null;rows()}}
+ const ql=q.toLowerCase(),f=$('#flt');f.hidden=!tag;if(tag){f.innerHTML=`<span>#${esc(tag)}</span><button class="x" aria-label="Filter wissen">×</button><button class="ren">Hernoemen</button>`;f.querySelector('.x').onclick=()=>{tag=null;rows()};f.querySelector('.ren').onclick=()=>renameTag(tag)}
  const l=notes.filter(n=>(!tag||tagsOf(n.text).includes(tag))&&(!ql||(titleOf(n)+'\n'+(n.text||'')).toLowerCase().includes(ql))).sort((a,b)=>(b.pin?1:0)-(a.pin?1:0)||tsOf(b)-tsOf(a));
  count('');
  if(!l.length){el.innerHTML=`<p class="empty">${tag?'Geen notities met #'+esc(tag)+'.':q?'Niets gevonden.':!valid()&&!cfg.folder?'Meld je aan bij Google om je notities te laden.':'Nog geen notities. Tik op + om te beginnen.'}</p>`;return}
@@ -328,7 +329,7 @@ async function versions(n){flush();cur=null;ed=null;
   $('#v-cancel').onclick=()=>versions(n);
   $('#v-restore').onclick=async()=>{await openNote(n);if(cur!==n||!ed)return;setText(t,0,null,1);status('Versie teruggezet')}}}
 async function tagMenu(n=cur){const y=mY;if(n.text==null){if(!n.fid)return;try{n.text=await drive.read(n.fid);n.base=n.text}catch(e){fail(e);return}}
- const has=tagsOf(n.text),inp=document.createElement('input');inp.type='text';inp.placeholder='Nieuwe tag';inp.setAttribute('aria-label','Nieuwe tag');inp.autocapitalize='off';
+ const has=tagsOf(n.text),inp=document.createElement('input');inp.type='text';inp.placeholder='Nieuwe tag';inp.setAttribute('aria-label','Nieuwe tag');inp.autocapitalize='off';inp.enterKeyHint='done';
  const set=(g,on)=>{const t=withTag(n.text,g,on);if(t===n.text)return;if(n===cur&&ed){cur.text=t;render(t);touched(false,1)}else{n.text=t;n.dirty=true;n.failed=false;n.t=Date.now();persist();save(n);rows()}};
  inp.onkeydown=e=>{if(e.key!=='Enter')return;e.preventDefault();const g=inp.value.trim().replace(/^#+/,'').replace(/\s+/g,'-').toLowerCase();
   if(!/^[\p{L}_][\p{L}\p{N}_\/-]*$/u.test(g)){inp.value='';inp.placeholder='Begin met een letter';return}$('#menu').hidden=true;set(g,true);status('#'+g+' toegevoegd')};
@@ -336,6 +337,17 @@ async function tagMenu(n=cur){const y=mY;if(n.text==null){if(!n.fid)return;try{n
  setTimeout(()=>{menu([['Tags'],...tags.map(g=>['#'+g,()=>set(g,!has.includes(g)),has.includes(g)?'on':'']),inp],y);if(!tags.length||n===cur)inp.focus()},0)}
 function rowMenu(n,y){mT=Date.now();menu([[n.pin?'Losmaken':'Vastpinnen',()=>togglePin(n)],['Tags',()=>tagMenu(n)],['Verwijderen',()=>askDelete(n),'danger']],y)}
 function tagFilter(){const t=allTags();menu([...(tag?[['Alle notities',()=>{tag=null;rows()}]]:[]),...t.map(([g,c])=>['#'+g+'  ·  '+c,()=>{tag=g;q='';showFind=false;renderList()},g===tag?'on':''])])}
+function renameTag(old){const inp=document.createElement('input');inp.type='text';inp.value=old;inp.autocapitalize='off';inp.enterKeyHint='done';inp.setAttribute('aria-label','Nieuwe naam');
+ const k=notes.filter(n=>tagsOf(n.text).includes(old)).length,u=notes.some(n=>n.text==null&&n.fid);
+ inp.onkeydown=e=>{if(e.key==='Escape'){$('#menu').hidden=true;return}if(e.key!=='Enter')return;e.preventDefault();const g=inp.value.trim().replace(/^#+/,'').replace(/\s+/g,'-').toLowerCase();
+  if(!/^[\p{L}_][\p{L}\p{N}_\/-]*$/u.test(g)){inp.value='';inp.placeholder='Begin met een letter';return}$('#menu').hidden=true;if(g!==old)doRename(old,g)};
+ setTimeout(()=>{menu([['#'+old+' hernoemen'+(u?'':' in '+k+(k===1?' notitie':' notities'))],inp,['Annuleren',()=>{}]],0);inp.focus();inp.select()},0)}
+async function doRename(old,g){const todo=notes.filter(n=>n.text==null&&n.fid);
+ if(todo.length){status('Notities laden…');for(const n of todo){try{const t=await drive.read(n.fid);if(n.text==null){n.text=t;n.base=t}}catch(e){fail(e);return}}}
+ const hit=notes.filter(n=>tagsOf(n.text).includes(old));
+ for(const n of hit){n.text=tagsOf(n.text).includes(g)?withTag(n.text,old,false):n.text.replace(tagRe(old),'$1#'+g);n.dirty=true;n.failed=false;n.t=Date.now()}
+ if(tag===old)tag=g;persist();rows();status('#'+old+' → #'+g+' in '+hit.length+(hit.length===1?' notitie':' notities'));
+ for(const n of hit)await save(n)}
 function askDelete(n=cur){const y=mY;setTimeout(()=>menu([['Naar de prullenbak van Drive?'],['Verwijderen',()=>doDelete(n),'danger'],['Annuleren',()=>{}]],y),0)}
 async function doDelete(n=cur){if(n===cur)clearTimeout(timer);
  if(n.fid){try{await drive.trash(n.fid)}catch(e){fail(e);return}}
