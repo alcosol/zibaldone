@@ -47,6 +47,7 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--blue);outline-o
 .sug{flex:none;background:var(--bg);border-top:1px solid var(--rule)}.sug[hidden]{display:none}.sug .wrap{display:flex;gap:8px;overflow-x:auto;padding-top:8px;padding-bottom:8px;scrollbar-width:none}.sug .wrap::-webkit-scrollbar{display:none}
 .sug button{flex:none;min-height:34px;padding:0 12px;border-radius:8px;background:var(--tint);color:var(--ink);font-size:15px}
 .rows .p .pp{flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis}.rows .p .pp:empty{display:none}
+.rows.compact button{padding:14px 0}.rows.compact .t>span:first-child{flex:1;min-width:0;display:flex;align-items:baseline}.rows.compact .tt{flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.rows.compact .ex{flex:1 1 0;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.rows.compact .t>span:last-child{flex:none}.rows .ex{font-weight:var(--wb,350);color:var(--faint);font-size:15px;margin-left:.5em}
 .tgs{margin-left:auto;display:flex;gap:5px;flex:none;padding-left:8px}.pt{flex:none;font-size:14px;line-height:1;padding:4px 0 4px 6px;color:var(--soft);letter-spacing:.01em}.pt::before{content:'#';opacity:.6}
 html,body,#scrim,.bar,#rows,#rows *,.flt,.menu,.menu button,.sug,.st{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}.ed,.ed *,input,.pv,.panel p{-webkit-user-select:text;user-select:text;-webkit-touch-callout:default}
 [hidden]{display:none!important}
@@ -71,7 +72,7 @@ input[type=search],input[type=text]{width:100%;height:40px;font:var(--wb,350) 16
 .rows button{display:block;width:100%;text-align:left;padding:14px 0;border-bottom:1px solid var(--rule)}
 .rows .pin{width:14px;height:14px;margin-right:5px;vertical-align:-2px}
 .rows .t{display:flex;justify-content:space-between;align-items:baseline;gap:12px;font-weight:calc(var(--wb,350) + 100);font-size:17px;line-height:1.35}
-.rows .t span:last-child{font-weight:var(--wb,350);font-size:14px;color:var(--faint);white-space:nowrap}
+.rows .t>span:last-child{font-weight:var(--wb,350);font-size:14px;color:var(--faint);white-space:nowrap}
 .rows .p{display:flex;align-items:center;gap:5px;font-size:15px;color:var(--mute);white-space:nowrap;overflow:hidden;margin-top:2px;min-height:1.4em}
 .dot{display:inline-block;width:5px;height:5px;border-radius:3px;background:var(--faint);margin-left:6px;vertical-align:middle}
 .empty{padding:40px 0;color:var(--faint);font-size:15px}
@@ -153,7 +154,7 @@ let tag=null,cfg=LS.get('cfg',{}),notes=LS.get('notes',[]),cur=null,q='',showFin
 const CLIENT_ID='944670607121-bg0sthlffrqt0flgh9re5qp8e8nqqifo.apps.googleusercontent.com',SCOPE='https://www.googleapis.com/auth/drive.file',API='https://www.googleapis.com/drive/v3/files',UP='https://www.googleapis.com/upload/drive/v3/files',FIELDS='id,name,modifiedTime,version,trashed,webViewLink,appProperties';
 let auth=LS.get('auth',null),tc=null,afterAuth=null;
 notes.forEach(n=>{n.saving=false;n.again=false;n.busy=false});
-const VER='2026-11-29j';
+const VER='2026-11-29k';
 let logBuf=LS.get('log',[]),lT=null;
 let logDirty=false,logPushed=0,logBusy=false;
 function log(k,m,key){logDirty=true;const L=logBuf[logBuf.length-1];m=String(m).slice(0,300);if(key&&L&&L[3]===key&&Date.now()-L[0]<6e5){L[0]=Date.now();L[2]=m;L[4]=(L[4]||1)+1}else logBuf.push(key?[Date.now(),k,m,key]:[Date.now(),k,m]);if(logBuf.length>300)logBuf.splice(0,logBuf.length-300);if(!lT)lT=setTimeout(saveLog,800)}
@@ -361,11 +362,12 @@ function rows(){
  const N=notes.length;count(l.length===N?(N===1?'1 notitie':N+' notities'):l.length+' van '+N+' notities');
  if(!l.length){el.innerHTML=`<p class="empty">${tag?'Geen notities met #'+esc(tag)+'.':q?'Niets gevonden.':!valid()&&!cfg.folder?'Meld je aan bij Google om je notities te laden.':'Nog geen notities. Tik op + om te beginnen.'}</p>`;return}
  const pin='<svg class="pin" viewBox="0 0 24 24" aria-label="Vastgepind"><path d="M8.5 3h7l-.8 6.2L18 13.5H6l3.3-4.3z" fill="currentColor" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round"/><path d="M12 13.5V21" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>';
- el.innerHTML='<ul class="rows">'+l.map(n=>`<li><button data-k="${esc(n.k)}"><div class="t"><span>${esc(titleOf(n))}${n.dirty?'<span class="dot" title="Nog niet in Drive"></span>':''}</span><span>${n.conflictOf?'<span class="cf">conflict</span>':''}${n.pin?pin:''}${tsOf(n)?esc(stampFor(tsOf(n))):''}</span></div><div class="p">${rowP(n)}</div></button></li>`).join('')+'</ul>';
+ const cp=LS.get('compact',false),pv=n=>{const p=previewOf(n).replace(TAG,'$1').replace(/\s+/g,' ').trim();return p?'<span class="ex">'+esc(p)+'</span>':''};
+ el.innerHTML='<ul class="rows'+(cp?' compact':'')+'">'+l.map(n=>`<li><button data-k="${esc(n.k)}"><div class="t"><span>${cp?'<span class="tt">'+esc(titleOf(n))+'</span>':esc(titleOf(n))}${n.dirty?'<span class="dot" title="Nog niet in Drive"></span>':''}${cp?pv(n):''}</span><span>${n.conflictOf?'<span class="cf">conflict</span>':''}${n.pin?pin:''}${tsOf(n)?esc(stampFor(tsOf(n))):''}</span></div>${cp?'':'<div class="p">'+rowP(n)+'</div>'}</button></li>`).join('')+'</ul>';
 }
 function rowP(n){const p=previewOf(n).replace(TAG,'$1').replace(/\s+/g,' ').replace(/ ([,.;:!?])/g,'$1').trim(),g=tagsOf(n.text).filter(x=>x!==tag),more=g.length>3?g.length-2:0;
  return `<span class="pp">${esc(p)}</span>`+(g.length?'<span class="tgs">'+(more?g.slice(0,2):g).map(x=>`<span class="pt">${esc(x)}</span>`).join('')+(more?`<span class="pt">+${more}</span>`:'')+'</span>':'')}
-function moreList(){menu([...(allTags().length?[['Tags',tagFilter]]:[]),['Drive nakijken',refresh],['Instellingen',renderSettings]])}
+function moreList(){menu([...(allTags().length?[['Tags',tagFilter]]:[]),[LS.get('compact',false)?'Ruime weergave':'Compacte weergave',()=>{LS.set('compact',!LS.get('compact',false));rows()}],['Drive nakijken',refresh],['Instellingen',renderSettings]])}
 function newNote(){const n={k:uid(),fid:null,name:null,text:'# '+(tag?'\n\n#'+tag:''),base:'',mtime:null,t:Date.now(),dirty:false};notes.push(n);openNote(n,2)}
 function back(){flush();if(cur&&!cur.fid&&blank(cur.text))notes=notes.filter(n=>n!==cur);persist();status('');
  while(navStack.length){const p=navStack.pop();if(notes.includes(p)&&p!==cur){openNote(p);return}}renderList();if(Date.now()-lastSync>30000)refresh()}
