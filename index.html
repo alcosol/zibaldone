@@ -44,7 +44,8 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--blue);outline-o
 @keyframes zb{50%{opacity:0}}@media (prefers-reduced-motion:reduce){.brand i{animation:none}}
 .sug{flex:none;background:var(--bg);border-top:1px solid var(--rule)}.sug[hidden]{display:none}.sug .wrap{display:flex;gap:8px;overflow-x:auto;padding-top:8px;padding-bottom:8px;scrollbar-width:none}.sug .wrap::-webkit-scrollbar{display:none}
 .sug button{flex:none;min-height:34px;padding:0 12px;border-radius:8px;background:var(--tint);color:var(--ink);font-size:15px}
-.pt{color:var(--faint)}.p .pt:not(:first-child){margin-left:.6em}
+.rows .p .pp{flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis}.rows .p .pp:empty{display:none}.rows .p .pp:not(:empty){margin-right:4px}
+.pt{flex:none;font-size:12.5px;line-height:1;padding:4px 7px;border-radius:5px;background:var(--tint);color:var(--soft);letter-spacing:.01em}
 #scrim{position:fixed;inset:0;z-index:19}#scrim[hidden]{display:none}.menu[hidden]{display:none}.menu input[type=text]:focus-visible{outline:none;border-color:var(--faint)}.menu input[type=text]{display:block;box-sizing:border-box;margin:6px 12px 8px;width:calc(100% - 24px)}.menu .on::after{content:'✓';float:right;color:var(--soft)}
 .tg{background:var(--tint);border-radius:4px;box-shadow:0 0 0 2px var(--tint);color:var(--soft)}
 .flt[hidden]{display:none}.flt{display:flex;align-items:center;gap:6px;padding:12px 0 0;font-size:15px;color:var(--soft)}.flt .ren{margin-left:auto;font-size:14px;padding:0 2px}.flt button{min-width:32px;min-height:32px;font-size:18px;color:var(--faint)}
@@ -67,7 +68,7 @@ input[type=search],input[type=text]{width:100%;height:40px;font:var(--wb,350) 16
 .rows .pin{width:13px;height:13px;margin-right:5px;vertical-align:-1px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .rows .t{display:flex;justify-content:space-between;align-items:baseline;gap:12px;font-weight:var(--wb,350);font-size:17px;line-height:1.35}
 .rows .t span:last-child{font-weight:var(--wb,350);font-size:13px;color:var(--faint);white-space:nowrap}
-.rows .p{font-size:15px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:2px;min-height:1.4em}
+.rows .p{display:flex;align-items:center;gap:5px;font-size:15px;color:var(--mute);white-space:nowrap;overflow:hidden;margin-top:2px;min-height:1.4em}
 .dot{display:inline-block;width:5px;height:5px;border-radius:3px;background:var(--faint);margin-left:6px;vertical-align:middle}
 .empty{padding:40px 0;color:var(--faint);font-size:15px}
 .ed{font-size:17px;line-height:1.6;outline:none;padding:20px 0 30vh 30px;min-height:60vh;white-space:pre-wrap;overflow-wrap:anywhere;caret-color:var(--blue)}
@@ -286,7 +287,8 @@ function rows(){
  const pin='<svg class="pin" viewBox="0 0 24 24" aria-label="Vastgepind"><path d="M9 4h6M10 4l-.6 6L7 13.5h10L14.6 10 14 4M12 13.5V20"/></svg>';
  el.innerHTML='<ul class="rows">'+l.map(n=>`<li><button data-k="${esc(n.k)}"><div class="t"><span>${esc(titleOf(n))}${n.dirty?'<span class="dot" title="Nog niet in Drive"></span>':''}</span><span>${n.pin?pin:''}${tsOf(n)?esc(stampFor(tsOf(n))):''}</span></div><div class="p">${rowP(n)}</div></button></li>`).join('')+'</ul>';
 }
-function rowP(n){const p=previewOf(n),inP=tagsOf(p),g=tagsOf(n.text).filter(x=>x!==tag&&!inP.includes(x));return esc(p)+(g.length?'<span class="pt">'+g.map(x=>'#'+esc(x)).join(' ')+'</span>':'')}
+function rowP(n){const p=previewOf(n).replace(TAG,'$1').replace(/\s+/g,' ').trim(),g=tagsOf(n.text).filter(x=>x!==tag),more=g.length>3?g.length-2:0;
+ return `<span class="pp">${esc(p)}</span>`+(more?g.slice(0,2):g).map(x=>`<span class="pt">${esc(x)}</span>`).join('')+(more?`<span class="pt">+${more}</span>`:'')}
 function moreList(){menu([...(allTags().length?[['Tags',tagFilter]]:[]),['Drive nakijken',refresh],['Instellingen',renderSettings]])}
 function newNote(){const n={k:uid(),fid:null,name:null,text:'# '+(tag?'\n\n#'+tag:''),base:'',mtime:null,t:Date.now(),dirty:false};notes.push(n);openNote(n,2)}
 function back(){flush();if(cur&&!cur.fid&&!cur.text.replace(/[#\s]/g,''))notes=notes.filter(n=>n!==cur);persist();status('');renderList();if(Date.now()-lastSync>30000)refresh()}
