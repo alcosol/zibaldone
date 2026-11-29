@@ -51,8 +51,8 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--blue);outline-o
 .tgs{margin-left:auto;display:flex;gap:5px;flex:none;padding-left:8px}.pt{flex:none;font-size:14px;line-height:1;padding:4px 0 4px 6px;color:var(--soft);letter-spacing:.01em}.pt::before{content:'#';opacity:.6}
 html,body,#scrim,.bar,#rows,#rows *,.flt,.menu,.menu button,.sug,.st{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}.ed,.ed *,input,.pv,.panel p{-webkit-user-select:text;user-select:text;-webkit-touch-callout:default}
 [hidden]{display:none!important}
-#scrim{position:fixed;inset:0;z-index:19}#scrim[hidden]{display:none}@keyframes inF{from{opacity:0;transform:translateX(16px)}to{opacity:1;transform:none}}@keyframes inB{from{opacity:0;transform:translateX(-16px)}to{opacity:1;transform:none}}
-#view.in-f{animation:inF .2s cubic-bezier(.2,.7,.3,1)}#view.in-b{animation:inB .2s cubic-bezier(.2,.7,.3,1)}@media (prefers-reduced-motion:reduce){#view.in-f,#view.in-b{animation:none}}
+#scrim{position:fixed;inset:0;z-index:19}#scrim[hidden]{display:none}@keyframes inF{from{opacity:0;transform:translateX(24px)}to{opacity:1;transform:none}}@keyframes inB{from{opacity:0;transform:translateX(-24px)}to{opacity:1;transform:none}}
+#view.in-f{animation:inF .3s cubic-bezier(.2,.7,.3,1)}#view.in-b{animation:inB .3s cubic-bezier(.2,.7,.3,1)}@media (prefers-reduced-motion:reduce){#view.in-f,#view.in-b{animation:none}}
 .menu[hidden]{display:none}.menu input[type=text]:focus-visible{outline:none;border-color:var(--faint)}.menu input[type=text]{display:block;box-sizing:border-box;margin:6px 12px 8px;width:calc(100% - 24px)}.menu .on::after{content:'✓';float:right;color:var(--soft)}
 .tg{background:var(--tint);border-radius:4px;box-shadow:0 0 0 2px var(--tint);color:var(--soft)}
 .flt[hidden]{display:none}.flt{display:flex;align-items:center;gap:6px;padding:12px 0 0;font-size:15px;color:var(--soft)}.flt .ren{margin-left:auto;font-size:14px;padding:0 2px}.flt button{min-width:32px;min-height:32px;font-size:18px;color:var(--faint)}
@@ -61,6 +61,13 @@ html,body,#scrim,.bar,#rows,#rows *,.flt,.menu,.menu button,.sug,.st{-webkit-use
 .rows li.open .acts{opacity:1;transform:none;pointer-events:auto}.rows .t>span:last-child,.rows .tgs{transition:opacity .15s}.rows li.open .t>span:last-child,.rows li.open .tgs{opacity:0}
 .rows .acts button{min-width:42px;width:auto;height:42px;padding:0;border:0;display:grid;place-items:center;color:var(--soft);border-radius:10px;background:none}.acts svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
 .rows .acts button.on{color:var(--blue)}.acts button.on svg path:first-child{fill:currentColor}.rows .acts .sure{padding:0 12px;color:var(--danger);font-size:15px}
+.tagbar{position:absolute;left:0;right:0;top:1px;bottom:2px;display:flex;align-items:center;gap:2px;background:var(--bg);animation:inF .18s cubic-bezier(.2,.7,.3,1)}
+.tb-in{flex:1;min-width:0;display:flex;align-items:center;gap:2px;overflow-x:auto;scrollbar-width:none;-webkit-mask-image:linear-gradient(to right,#000 calc(100% - 22px),transparent);mask-image:linear-gradient(to right,#000 calc(100% - 22px),transparent)}.tb-in::-webkit-scrollbar{display:none}
+.rows .tagbar button{display:flex;align-items:center;flex:none;width:auto;min-height:42px;padding:0 9px;border:0;border-radius:10px;background:none;font-size:15px;color:var(--soft);white-space:nowrap}
+.rows .tagbar [data-g]::before{content:'#';opacity:.55}.rows .tagbar [data-g].on{color:var(--blue);font-weight:600}.rows .tagbar .tb-ok{color:var(--blue)}
+.tagbar svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.tagbar input[type=text]{flex:1;min-width:0;width:auto;border:0;border-bottom:1.5px solid var(--blue);border-radius:0;background:none;font-size:16px;padding:6px 2px;margin:0 8px 0 0;outline:none;color:var(--ink);box-shadow:none}
+.tb-none{color:var(--faint);font-size:15px;padding-left:2px}
 .rows button.held{background:var(--tint)}.rows button{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
 .menu button{text-align:left;padding:11px 16px;font-size:15px;color:var(--ink)}.menu button+button,.menu .mnote+button{border-top:.5px solid var(--line)}.menu .mnote{padding:11px 16px 9px;font-size:13px;color:var(--soft)}.menu .danger{color:var(--danger)}.menu button:active,.menu button:hover{background:var(--tint)}
 main{flex:1;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
@@ -161,7 +168,7 @@ let tag=null,cfg=LS.get('cfg',{}),notes=LS.get('notes',[]),cur=null,q='',showFin
 const CLIENT_ID='944670607121-bg0sthlffrqt0flgh9re5qp8e8nqqifo.apps.googleusercontent.com',SCOPE='https://www.googleapis.com/auth/drive.file',API='https://www.googleapis.com/drive/v3/files',UP='https://www.googleapis.com/upload/drive/v3/files',FIELDS='id,name,modifiedTime,version,trashed,webViewLink,appProperties';
 let auth=LS.get('auth',null),tc=null,afterAuth=null;
 notes.forEach(n=>{n.saving=false;n.again=false;n.busy=false});
-const VER='2026-11-29m';
+const VER='2026-11-29o';
 let logBuf=LS.get('log',[]),lT=null;
 let logDirty=false,logPushed=0,logBusy=false;
 function log(k,m,key){logDirty=true;const L=logBuf[logBuf.length-1];m=String(m).slice(0,300);if(key&&L&&L[3]===key&&Date.now()-L[0]<6e5){L[0]=Date.now();L[2]=m;L[4]=(L[4]||1)+1}else logBuf.push(key?[Date.now(),k,m,key]:[Date.now(),k,m]);if(logBuf.length>300)logBuf.splice(0,logBuf.length-300);if(!lT)lT=setTimeout(saveLog,800)}
@@ -214,7 +221,8 @@ let mY=null,mT=0;
 function menu(items,y){const m=$('#menu'),i=$('#menu-in');if(!m.hidden&&y==null){m.hidden=true;return}i.innerHTML='';items.forEach(it=>{if(it instanceof Node){i.appendChild(it);return}const[l,fn,cls]=it;if(!fn){const p=document.createElement('div');p.className='mnote';p.textContent=l;i.appendChild(p);return}const b=document.createElement('button');b.textContent=l;if(cls)b.className=cls;b.onclick=()=>{if(Date.now()-mT<400)return;m.hidden=true;fn()};i.appendChild(b)});
  mY=y==null?null:y;const r=$('#bar').getBoundingClientRect();m.style.top=Math.round(r.bottom+4)+'px';m.hidden=false;
  if(y!=null){const h=m.offsetHeight,H=$('main').getBoundingClientRect().bottom;m.style.top=Math.round(Math.max(r.bottom+4,Math.min(y,H-h-8)))+'px'}}
-let downT=0,downEl=null;document.addEventListener('pointerdown',e=>{downT=Date.now();downEl=e.target;if((!e.target.closest||!e.target.closest('#rows li.open'))&&document.querySelector('#rows li.open')){closeActs();actsT=Date.now()}},true);let actsT=0;
+let downT=0,downEl=null;document.addEventListener('pointerdown',e=>{downT=Date.now();downEl=e.target;if((!e.target.closest||!e.target.closest('#rows li.open'))&&document.querySelector('#rows li.open')){closeActs();actsT=Date.now()}
+ if((!e.target.closest||!e.target.closest('#rows li.tagging'))&&document.querySelector('#rows li.tagging')){closeTagbar();actsT=Date.now()}},true);let actsT=0;
 new MutationObserver(()=>{$('#scrim').hidden=$('#menu').hidden}).observe($('#menu'),{attributes:true,attributeFilter:['hidden']});
 $('#scrim').addEventListener('click',e=>{e.preventDefault();e.stopPropagation();$('#menu').hidden=true});
 $('#scrim').addEventListener('touchmove',e=>e.preventDefault(),{passive:false});
@@ -370,8 +378,9 @@ function renderList(){
 }
 function stampFor(ts){const d=new Date(ts),n=new Date(),day=x=>new Date(x.getFullYear(),x.getMonth(),x.getDate()).getTime(),diff=Math.round((day(n)-day(d))/864e5);
  return diff<=0?d.toLocaleTimeString('nl-BE',{hour:'2-digit',minute:'2-digit'}):diff===1?'gisteren':diff<7?d.toLocaleDateString('nl-BE',{weekday:'long'}):when(ts)}
+let pendRows=false;
 function rows(){
- const el=$('#rows');if(cur||!el)return;
+ const el=$('#rows');if(cur||!el)return;if(el.querySelector('li.tagging,li.open')){pendRows=true;return}pendRows=false;
  const ql=q.toLowerCase(),f=$('#flt');f.hidden=!tag;if(tag){f.innerHTML=`<span>#${esc(tag)}</span><button class="x" aria-label="Filter wissen">×</button><button class="ren">Hernoemen</button>`;f.querySelector('.x').onclick=()=>{tag=null;rows()};f.querySelector('.ren').onclick=()=>renameTag(tag)}
  const l=notes.filter(n=>(!tag||tagsOf(n.text).includes(tag))&&(!ql||(titleOf(n)+'\n'+(n.text||'')).toLowerCase().includes(ql))).sort((a,b)=>(b.pin?1:0)-(a.pin?1:0)||tsOf(b)-tsOf(a));
  const N=notes.length;count(l.length===N?(N===1?'1 notitie':N+' notities'):l.length+' van '+N+' notities');
@@ -447,7 +456,7 @@ async function versions(n){flush();cur=null;ed=null;
   $('#v-cancel').onclick=()=>versions(n);
   $('#v-restore').onclick=async()=>{await (navDir=-1,openNote(n));if(cur!==n||!ed)return;setText(t,0,null,1);log('versie',nid(n)+' teruggezet');flash('Versie teruggezet')}}}
 async function tagMenu(n=cur){const y=mY;if(n.text==null){if(!n.fid)return;try{n.text=await drive.read(n.fid);n.base=n.text}catch(e){fail(e);return}}
- const has=tagsOf(n.text),set=(g,on)=>{const t=withTag(n.text,g,on);if(t===n.text)return;if(n===cur&&ed){cur.text=t;render(t);touched(false,1)}else{n.text=t;n.dirty=true;n.failed=false;n.t=Date.now();persist();save(n);rows()}};
+ const has=tagsOf(n.text),set=(g,on)=>{if(n===cur&&ed){const t=withTag(n.text,g,on);if(t===n.text)return;cur.text=t;render(t);touched(false,1)}else if(setTag(n,g,on))rows()};
  const inp=tagInput('Nieuwe tag','',g=>{set(g,true);flash('#'+g+' toegevoegd')});
  const tags=allTags().map(([g])=>g);for(const g of has)if(!tags.includes(g))tags.push(g);
  menu([['Tags'],inp,...tags.map(g=>['#'+g,()=>set(g,!has.includes(g)),has.includes(g)?'on':''])],y??0);fitMenu();if(!tags.length)inp.focus()}
@@ -459,16 +468,31 @@ function tagInput(ph,val,done){const inp=document.createElement('input');inp.typ
 function fitMenu(){const m=$('#menu');if(m.hidden)return;const vv=window.visualViewport,H=vv?vv.height:innerHeight,b=Math.round($('#bar').getBoundingClientRect().bottom+4);
  m.style.maxHeight='';let top=m.contains(document.activeElement)&&document.activeElement.tagName==='INPUT'?b:(parseFloat(m.style.top)||b);
  top=Math.max(b,Math.min(top,H-m.offsetHeight-8));m.style.top=top+'px';m.style.maxHeight=Math.max(120,H-top-8)+'px'}
-function openActs(li){if(!li||li.classList.contains('open'))return;closeActs();li.classList.add('open')}
-function closeActs(){document.querySelectorAll('#rows li.open').forEach(li=>{li.classList.remove('open');const d=li.querySelector('.sure');if(d){d.classList.remove('sure');d.innerHTML=AIC.del}})}
+function setTag(n,g,on){const t=withTag(n.text,g,on);if(t===n.text)return false;n.text=t;n.dirty=true;n.failed=false;n.t=Date.now();persist();save(n);return true}
+async function rowTags(li,n){if(n.text==null){if(!n.fid)return;try{n.text=await drive.read(n.fid);n.base=n.text}catch(e){fail(e);return}}
+ closeActs(true);closeTagbar(true);if(!li.isConnected)return;li.classList.add('tagging');const bar=document.createElement('div');bar.className='tagbar';
+ bar.innerHTML=`<div class="tb-in"></div><button class="tb-add" aria-label="Nieuwe tag">${AIC.plus}</button><button class="tb-ok" aria-label="Klaar">${AIC.ok}</button>`;li.appendChild(bar);
+ const box=bar.querySelector('.tb-in'),fill=()=>{const has=tagsOf(n.text),tags=allTags().map(([g])=>g);for(const g of has)if(!tags.includes(g))tags.push(g);
+  box.innerHTML=tags.length?tags.map(g=>`<button data-g="${esc(g)}" class="${has.includes(g)?'on':''}" aria-pressed="${has.includes(g)}">${esc(g)}</button>`).join(''):'<span class="tb-none">Nog geen tags</span>'};fill();
+ bar.onclick=e=>{e.stopPropagation();const c=e.target.closest('[data-g]');
+  if(c){const on=!c.classList.contains('on');setTag(n,c.dataset.g,on);c.classList.toggle('on',on);c.setAttribute('aria-pressed',on);return}
+  if(e.target.closest('.tb-ok')){closeTagbar();return}
+  if(e.target.closest('.tb-add')&&!box.querySelector('input')){box.innerHTML='<input type="text" placeholder="Nieuwe tag" aria-label="Nieuwe tag" autocapitalize="off" autocomplete="off" enterkeyhint="done">';const inp=box.querySelector('input');inp.focus();
+   const go=()=>{if(!li.classList.contains('tagging'))return;const g=inp.value.trim().replace(/^#+/,'').replace(/\s+/g,'-').toLowerCase();
+    if(g&&!/^[\p{L}_][\p{L}\p{N}_\/-]*$/u.test(g)){inp.value='';inp.placeholder='Begin met een letter';return false}if(g)setTag(n,g,true);fill()};
+   const ob=()=>{inp.onblur=null;if(go()===false)fill()};inp.onkeydown=k=>{if(k.key==='Enter'){k.preventDefault();inp.onblur=null;if(go()===false)inp.onblur=ob}else if(k.key==='Escape'){inp.onblur=null;fill()}};inp.onblur=ob}}}
+function closeTagbar(keep){const li=document.querySelector('#rows li.tagging');if(!li)return;li.classList.remove('tagging');const b=li.querySelector('.tagbar'),inp=b&&b.querySelector('input');if(inp){inp.onblur=null;inp.onkeydown=null;inp.blur()}if(b)b.remove();if(!keep)rows()}
+function openActs(li){if(!li||li.classList.contains('open'))return;closeActs(true);li.classList.add('open')}
+function closeActs(keep){document.querySelectorAll('#rows li.open').forEach(li=>{li.classList.remove('open');const d=li.querySelector('.sure');if(d){d.classList.remove('sure');d.innerHTML=AIC.del}});if(pendRows&&!keep)rows()}
 let sureT=null;
 function rowAct(a){const li=a.closest('li'),n=notes.find(x=>x.k===li.querySelector('button[data-k]').dataset.k);if(!n)return;
  if(a.dataset.a==='pin'){closeActs();togglePin(n)}
- else if(a.dataset.a==='tag'){mY=Math.round(li.getBoundingClientRect().bottom+4);closeActs();tagMenu(n)}
+ else if(a.dataset.a==='tag')rowTags(li,n)
  else if(a.classList.contains('sure')){clearTimeout(sureT);closeActs();doDelete(n)}
  else{a.classList.add('sure');a.textContent='Verwijderen';clearTimeout(sureT);sureT=setTimeout(()=>{if(a.isConnected){a.classList.remove('sure');a.innerHTML=AIC.del}},3000)}}
 const AIC={pin:'<svg viewBox="0 0 24 24"><path d="M8.5 3h7l-.8 6.2L18 13.5H6l3.3-4.3z"/><path d="M12 13.5V21"/></svg>',
  tag:'<svg viewBox="0 0 24 24"><path d="M9.5 4 8 20M16 4l-1.5 16M4.5 9h15.5M4 15h15.5"/></svg>',
+ plus:'<svg viewBox="0 0 24 24"><path d="M12 5.5v13M5.5 12h13"/></svg>',ok:'<svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>',
  del:'<svg viewBox="0 0 24 24"><path d="M4 7h16M9.5 7V4.5h5V7M6.5 7l1 13h9l1-13M10.2 11v5.5M13.8 11v5.5"/></svg>'};
 const actsFor=n=>`<div class="acts"><button data-a="pin" class="${n.pin?'on':''}" aria-label="${n.pin?'Losmaken':'Vastpinnen'}">${AIC.pin}</button><button data-a="tag" aria-label="Tags">${AIC.tag}</button><button data-a="del" aria-label="Verwijderen">${AIC.del}</button></div>`;
 function tagFilter(){const t=allTags();menu([...(tag?[['Alle notities',()=>{tag=null;rows()}]]:[]),...t.map(([g,c])=>['#'+g+'  ·  '+c,()=>{tag=g;q='';showFind=false;renderList()},g===tag?'on':''])])}
