@@ -162,7 +162,7 @@ let tag=null,cfg=LS.get('cfg',{}),notes=LS.get('notes',[]),cur=null,q='',focus=L
 const CLIENT_ID='944670607121-bg0sthlffrqt0flgh9re5qp8e8nqqifo.apps.googleusercontent.com',SCOPE='https://www.googleapis.com/auth/drive.file',API='https://www.googleapis.com/drive/v3/files',UP='https://www.googleapis.com/upload/drive/v3/files',FIELDS='id,name,modifiedTime,version,trashed,webViewLink,appProperties';
 let auth=LS.get('auth',null),tc=null,afterAuth=null;
 notes.forEach(n=>{n.saving=false;n.again=false;n.busy=false});
-const VER='2026-11-29x';
+const VER='2026-11-29y';
 let logBuf=LS.get('log',[]),lT=null;
 let logDirty=false,logPushed=0,logBusy=false;
 function log(k,m,key){logDirty=true;const L=logBuf[logBuf.length-1];m=String(m).slice(0,300);if(key&&L&&L[3]===key&&Date.now()-L[0]<6e5){L[0]=Date.now();L[2]=m;L[4]=(L[4]||1)+1}else logBuf.push(key?[Date.now(),k,m,key]:[Date.now(),k,m]);if(logBuf.length>300)logBuf.splice(0,logBuf.length-300);if(!lT)lT=setTimeout(saveLog,800)}
@@ -570,21 +570,24 @@ function suggest(){const box=$('#sug'),S=ed&&document.activeElement===ed?getSel(
    for(const n of notes)for(const g of tagsOf(n===cur?null:n.text))c[g]=(c[g]||0)+1;for(const g of own)delete c[g];
    sugAt=[c0-p.length,c0];items=Object.keys(c).filter(g=>g.startsWith(p)&&g!==p).sort((x,y)=>c[y]-c[x]||x.localeCompare(y,'nl')).slice(0,8).map(g=>`<button data-g="${esc(g)}">#${esc(g)}</button>`)}
   if(!items.length){const L=linksIn(t.slice(a,e)).find(x=>c0-a>x.a&&c0-a<x.z);
-   if(L)items=[`<button data-o="${esc(L.w?'w:'+L.w:'u:'+L.u)}">${L.w?'→ '+esc(L.w):'↗ '+esc((L.l||L.u.replace(/^https?:\/\/(www\.)?/,'')).slice(0,40))}</button>`]}}
+   if(L)items=[`<button data-o="${esc(L.w?'w:'+L.w:'u:'+L.u)}">${L.w?(noteTitled(L.w)?'→ ':'+ ')+esc(L.w):'↗ '+esc((L.l||L.u.replace(/^https?:\/\/(www\.)?/,'')).slice(0,40))}</button>`]}}
  if(!items.length){box.hidden=true;return}
  $('#sug-in').innerHTML=items.join('');const was=box.hidden;box.hidden=false;if(was&&typeof caretIntoView==='function')caretIntoView()}
 {let sx=0;$('#sug').addEventListener('pointerdown',e=>{e.preventDefault();sx=e.clientX});
 $('#sug').addEventListener('pointerup',e=>{if(Math.abs(e.clientX-sx)<8)pick(e)});$('#sug').addEventListener('click',e=>{if(e.detail===0)pick(e)})}
 function pick(e){const b=e.target.closest('#sug button');if(!b||!ed)return;$('#sug').hidden=true;
- if(b.dataset.o){const v=b.dataset.o;sugAt=null;follow(v[0]==='w'?{w:v.slice(2)}:{u:v.slice(2)});return}
+ if(b.dataset.o){const v=b.dataset.o;sugAt=null;follow(v[0]==='w'?{w:v.slice(2),make:1}:{u:v.slice(2)});return}
  if(!sugAt)return;const[a,z]=sugAt,t=readText();sugAt=null;
  if(b.dataset.w!=null){const ins=b.dataset.w+']]';setText(t.slice(0,a)+ins+t.slice(z),a+ins.length,null,1);return}
  const ins=b.dataset.g+(t[z]===' '?'':' ');setText(t.slice(0,a)+ins+t.slice(z),a+ins.length+(t[z]===' '?1:0),null,1)}
 let navStack=[];
 function follow(L){if(L.u){const u=/^[a-z][\w+.-]*:/i.test(L.u)?L.u:hrefOf(L.u);if(!/^(https?:\/\/|mailto:|tel:)/i.test(u))return;if(/^(mailto|tel):/.test(u))location.href=u;else window.open(u,'_blank','noopener');return}
- const t=L.w.trim(),k=t.toLowerCase(),n=notes.find(x=>titleOf(x).toLowerCase()===k);
+ const t=L.w.trim(),n=noteTitled(t);
  if(n){if(n===cur)return;flush();if(cur)navStack.push(cur);openNote(n);return}
- openStrip(h=>{h.innerHTML='<div class="sbar"><span class="sl"></span><button class="btn tx" id="mk-go">Maken</button></div>';h.querySelector('.sl').textContent='“'+t+'” bestaat nog niet';$('#mk-go').onclick=()=>{closeStrip();flush();if(cur)navStack.push(cur);const m={k:uid(),fid:null,name:null,text:'# '+t+'\n',base:'',mtime:null,t:Date.now(),dirty:true};notes.push(m);openNote(m,m.text.length)}},'make')}
+ if(L.make){makeNote(t);return}
+ openStrip(h=>{h.innerHTML='<div class="sbar"><span class="sl"></span><button class="btn tx" id="mk-go">Maken</button></div>';h.querySelector('.sl').textContent='“'+t+'” bestaat nog niet';$('#mk-go').onclick=()=>{closeStrip();makeNote(t)}},'make')}
+const noteTitled=w=>{const k=w.trim().toLowerCase();return notes.find(x=>titleOf(x).toLowerCase()===k)};
+function makeNote(t){flush();if(cur)navStack.push(cur);const m={k:uid(),fid:null,name:null,text:'# '+t+'\n',base:'',mtime:null,t:Date.now(),dirty:true};notes.push(m);openNote(m,m.text.length)}
 {let lt=null;const linkEl=n=>n&&n.closest&&n.closest('.wl,.lk,.url');
  const go=el=>{if(el.classList.contains('wl'))return follow({w:el.textContent});const u=el.classList.contains('lk')?(el.nextElementSibling?el.nextElementSibling.textContent.replace(/^\]\(|\)$/g,''):''):hrefOf(el.textContent);if(u)follow({u})};
  const mn=$('main');
