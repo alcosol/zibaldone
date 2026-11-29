@@ -34,13 +34,17 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--blue);outline-o
 .bar{flex:none;z-index:5;background:var(--bg)}.bar .wrap{position:relative}.bar .wrap::after{content:'';position:absolute;left:18px;right:18px;bottom:0;height:1px;background:var(--soft)}
 .sa .bar{padding-top:14px}
 .bar .wrap{display:flex;align-items:center;gap:0;min-height:48px;padding-left:8px;padding-right:8px}
-.brand{margin:0;font-weight:600;font-size:23px;letter-spacing:-.02em;flex:1;cursor:default;padding-left:10px;display:flex;align-items:center;gap:3px}.brand i{display:inline-block;width:12px;height:2.5px;align-self:flex-end;margin:0 0 7.5px -1px;background:var(--blue);border-radius:1px}
+.brand{margin:0;font-weight:600;font-size:23px;letter-spacing:-.02em;flex:1;cursor:default;padding-left:10px;display:flex;align-items:center;gap:3px}.brand i{animation:zb 1.06s steps(1) infinite;display:inline-block;width:12px;height:2.5px;align-self:flex-end;margin:0 0 7.5px -1px;background:var(--blue);border-radius:1px}
 .btn{min-height:40px;min-width:40px;padding:0 10px;border-radius:8px;color:var(--soft);display:inline-flex;align-items:center;justify-content:center;gap:4px;font-size:15px}
 .btn:hover{background:var(--tint)}.btn.f{min-width:40px}.btn.f:active{background:var(--tint);color:var(--ink)}.btn.on{color:var(--ink);background:var(--tint)}
 .btn svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;display:block}
 .btn svg .dot{fill:currentColor;stroke:none}
 .bar .btn{width:40px;padding:0}#b-back{width:auto;padding:0 10px}
 .menu{position:absolute;right:8px;z-index:20;min-width:200px;background:var(--bg);border:.5px solid var(--line);border-radius:12px;box-shadow:0 8px 24px rgba(0,0,0,.12);padding:4px 0}.menu .wrap{display:flex;flex-direction:column;padding:0}
+@keyframes zb{50%{opacity:0}}@media (prefers-reduced-motion:reduce){.brand i{animation:none}}
+.sug{flex:none;background:var(--bg);border-top:1px solid var(--rule)}.sug[hidden]{display:none}.sug .wrap{display:flex;gap:8px;overflow-x:auto;padding-top:8px;padding-bottom:8px;scrollbar-width:none}.sug .wrap::-webkit-scrollbar{display:none}
+.sug button{flex:none;min-height:34px;padding:0 12px;border-radius:8px;background:var(--tint);color:var(--ink);font-size:15px}
+.pt{color:var(--faint)}.p .pt:not(:first-child){margin-left:.6em}
 .menu[hidden]{display:none}.menu input[type=text]{display:block;box-sizing:border-box;margin:6px 12px 8px;width:calc(100% - 24px)}.menu .on::after{content:'✓';float:right;color:var(--soft)}
 .tg{background:var(--tint);border-radius:4px;box-shadow:0 0 0 2px var(--tint);color:var(--soft)}
 .flt[hidden]{display:none}.flt{display:flex;align-items:center;gap:6px;padding:12px 0 0;font-size:15px;color:var(--soft)}.flt button{min-width:32px;min-height:32px;font-size:18px;color:var(--faint)}
@@ -99,6 +103,7 @@ pre{font:12px/1.5 "JetBrains Mono",monospace;background:var(--tint);padding:12px
 <div class="auth" id="auth" hidden><div class="wrap"><span>Meld je aan om je notities te laden en te bewaren.</span><button id="auth-btn">Aanmelden</button></div></div>
 <div class="menu" id="menu" hidden><div class="wrap" id="menu-in"></div></div>
 <main class="wrap"><div id="view"><p class="empty">Laden…</p></div></main>
+<div class="sug" id="sug" hidden><div class="wrap" id="sug-in"></div></div>
 <footer class="st"><div class="wrap"><span id="st1"></span><span id="st2"></span></div></footer>
 <script>
 {
@@ -143,7 +148,7 @@ function withTag(t,g,on){const re=new RegExp('(^|[ \\t(])#'+g.replace(/[.*+?^${}
  if(!on)return t.replace(re,'$1').replace(/[ \t]+$/gm,'').replace(/\n{3,}$/,'\n\n').replace(/\n+$/,'');
  if(tagsOf(t).includes(g))return t;const ls=t.replace(/\s+$/,'').split('\n'),last=ls[ls.length-1];
  if(ls.length>1&&last.trim()&&!last.replace(TAG,'').trim())ls[ls.length-1]=last+' #'+g;else ls.push('','#'+g);return ls.join('\n')}
-const previewOf=n=>{if(n.text==null)return '';const l=n.text.split('\n').filter(x=>x.trim());return plain(l[1]||'')};
+const previewOf=n=>{if(n.text==null)return '';const l=n.text.split('\n').filter(x=>x.trim()&&x.replace(TAG,'').trim());return plain(l[1]||'')};
 
 function errMsg(e){const c=e&&e.code;return({auth:'Aanmelden bij Google nodig.',offline:'Geen verbinding.',notfound:'Bestand niet gevonden in Drive.',forbidden:'Google Drive weigert de toegang.',server:'Google Drive antwoordt niet. Probeer het zo opnieuw.',gis:'De aanmeldmodule van Google laadde niet. Herlaad de pagina.'}[c])||('Er liep iets mis ('+(c||e&&e.message||'onbekend')+').')}
 let sT=null;
@@ -245,7 +250,7 @@ async function save(n){
 function flush(){clearTimeout(timer);if(cur&&cur.dirty)save(cur)}
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'){flush();persistNow()}else if(!cur&&Date.now()-lastSync>30000)refresh()});
 
-function bar(html){$('#bar').innerHTML=html;$('#menu').hidden=true}
+function bar(html){$('#bar').innerHTML=html;$('#menu').hidden=true;$('#sug').hidden=true}
 function renderList(){
  cur=null;ed=null;$('main').scrollTop=0;
  bar(`<h1 class="brand" id="brand">Zibaldone<i aria-hidden="true"></i></h1><button class="btn${showFind?' on':''}" id="b-find" aria-label="Zoeken" aria-pressed="${showFind}">${ic('search')}</button><button class="btn" id="b-new" aria-label="Nieuwe notitie">${ic('plus')}</button><button class="btn" id="b-more" aria-label="Meer">${ic('more')}</button>`);
@@ -274,10 +279,11 @@ function rows(){
  count('');
  if(!l.length){el.innerHTML=`<p class="empty">${tag?'Geen notities met #'+esc(tag)+'.':q?'Niets gevonden.':!valid()&&!cfg.folder?'Meld je aan bij Google om je notities te laden.':'Nog geen notities. Tik op + om te beginnen.'}</p>`;return}
  const pin='<svg class="pin" viewBox="0 0 24 24" aria-label="Vastgepind"><path d="M9 4h6M10 4l-.6 6L7 13.5h10L14.6 10 14 4M12 13.5V20"/></svg>';
- el.innerHTML='<ul class="rows">'+l.map(n=>`<li><button data-k="${esc(n.k)}"><div class="t"><span>${esc(titleOf(n))}${n.dirty?'<span class="dot" title="Nog niet in Drive"></span>':''}</span><span>${n.pin?pin:''}${tsOf(n)?esc(stampFor(tsOf(n))):''}</span></div><div class="p">${esc(previewOf(n))}</div></button></li>`).join('')+'</ul>';
+ el.innerHTML='<ul class="rows">'+l.map(n=>`<li><button data-k="${esc(n.k)}"><div class="t"><span>${esc(titleOf(n))}${n.dirty?'<span class="dot" title="Nog niet in Drive"></span>':''}</span><span>${n.pin?pin:''}${tsOf(n)?esc(stampFor(tsOf(n))):''}</span></div><div class="p">${rowP(n)}</div></button></li>`).join('')+'</ul>';
 }
+function rowP(n){const p=previewOf(n),inP=tagsOf(p),g=tagsOf(n.text).filter(x=>x!==tag&&!inP.includes(x));return esc(p)+(g.length?'<span class="pt">'+g.map(x=>'#'+esc(x)).join(' ')+'</span>':'')}
 function moreList(){menu([...(allTags().length?[['Tags',tagFilter]]:[]),['Drive nakijken',refresh],['Instellingen',renderSettings]])}
-function newNote(){const n={k:uid(),fid:null,name:null,text:'# ',base:'',mtime:null,t:Date.now(),dirty:false};notes.push(n);openNote(n,2)}
+function newNote(){const n={k:uid(),fid:null,name:null,text:'# '+(tag?'\n\n#'+tag:''),base:'',mtime:null,t:Date.now(),dirty:false};notes.push(n);openNote(n,2)}
 function back(){flush();if(cur&&!cur.fid&&!cur.text.replace(/[#\s]/g,''))notes=notes.filter(n=>n!==cur);persist();status('');renderList();if(Date.now()-lastSync>30000)refresh()}
 
 async function openNote(n,caret){
@@ -372,7 +378,21 @@ function pos(o){const kids=ed.childNodes;let i=0;for(;i<kids.length;i++){const L
   o-=n.length}
  return last?[last,last.length]:[el,0]}
 function setSel(a,b){if(!ed.childNodes.length)return;const r=document.createRange(),p=pos(a);r.setStart(p[0],p[1]);if(b!=null&&b!==a){const q2=pos(b);r.setEnd(q2[0],q2[1])}else r.collapse(true);const s=getSelection();s.removeAllRanges();s.addRange(r);mark();caretIntoView()}
-function mark(){if(!ed)return;const s=getSelection(),L=s.rangeCount&&document.activeElement===ed?lineOf(s.anchorNode):null;ed.querySelectorAll('.cur').forEach(x=>x.classList.remove('cur'));if(L&&L.classList)L.classList.add('cur')}
+let sugAt=null;
+function suggest(){const box=$('#sug');const s=ed&&document.activeElement===ed?getSel():null;let m=null;
+ if(s&&s[0]===s[1]){const t=readText(),a=t.lastIndexOf('\n',s[0]-1)+1;m=t.slice(a,s[0]).match(/(^|[\s(])#([\p{L}_][\p{L}\p{N}_\/-]*)$/u);
+  if(m&&/^[\p{L}\p{N}_\/-]/u.test(t.slice(s[0])))m=null}
+ const p=m?m[2].toLowerCase():'',T=m?readText():'',own=m?tagsOf(T.slice(0,s[0]-p.length-1)+T.slice(s[0])):[],c={};
+ if(m)for(const n of notes)for(const g of tagsOf(n===cur?null:n.text))c[g]=(c[g]||0)+1;for(const g of own)delete c[g];
+ const l=m?Object.keys(c).filter(g=>g.startsWith(p)&&g!==p).sort((x,y)=>c[y]-c[x]||x.localeCompare(y,'nl')).slice(0,8):[];
+ if(!l.length){box.hidden=true;sugAt=null;return}
+ sugAt=[s[0]-p.length,s[0]];$('#sug-in').innerHTML=l.map(g=>`<button data-g="${esc(g)}">#${esc(g)}</button>`).join('');
+ const was=box.hidden;box.hidden=false;if(was&&typeof caretIntoView==='function')caretIntoView()}
+{let sx=0;$('#sug').addEventListener('pointerdown',e=>{e.preventDefault();sx=e.clientX});
+$('#sug').addEventListener('pointerup',e=>{if(Math.abs(e.clientX-sx)<8)pick(e)});$('#sug').addEventListener('click',e=>{if(e.detail===0)pick(e)})}
+function pick(e){const b=e.target.closest('button[data-g]');if(!b||!sugAt||!ed)return;const[a,z]=sugAt,t=readText(),ins=b.dataset.g+(t[z]===' '?'':' ');
+ setText(t.slice(0,a)+ins+t.slice(z),a+ins.length+(t[z]===' '?1:0),null,1);$('#sug').hidden=true;sugAt=null}
+function mark(){suggest();if(!ed)return;const s=getSelection(),L=s.rangeCount&&document.activeElement===ed?lineOf(s.anchorNode):null;ed.querySelectorAll('.cur').forEach(x=>x.classList.remove('cur'));if(L&&L.classList)L.classList.add('cur')}
 function push(force){const s=getSel()||[0,0],now=Date.now();
  if(!force&&hi>=0&&now-lastPush<900)hist[hi]={t:cur.text,s};else{hist=hist.slice(0,hi+1);hist.push({t:cur.text,s});if(hist.length>300)hist.shift();hi=hist.length-1}lastPush=now}
 function undo(dir){const j=hi+dir;if(j<0||j>=hist.length)return;if(dir<0&&hi===hist.length-1)hist[hi]={t:readText(),s:getSel()||[0,0]};hi=j;const h=hist[hi];cur.text=h.t;render(h.t);setSel(h.s[0],h.s[1]);lastPush=0;touched(true)}
