@@ -63,7 +63,7 @@ html,body,#scrim,.bar,#rows,#rows *,.flt,.menu,.menu button,.sug,.st{-webkit-use
 .rows .acts button.on{color:var(--blue)}.acts button.on svg path:first-child{fill:currentColor}.rows .acts .sure{padding:0 12px;color:var(--danger);font-size:15px}
 .tbhost{position:absolute;left:0;right:0;top:1px;bottom:2px;background:var(--bg);animation:inF .22s cubic-bezier(.2,.7,.3,1)}.tagbar{height:100%;display:flex;align-items:center;gap:2px}
 .bar{position:relative}#b-more{position:relative;z-index:7}.strip{position:absolute;left:0;right:0;z-index:6}.strip .wrap{position:relative;height:100%;display:flex;align-items:center;padding:0 52px 0 8px;background:var(--bg)}.strip .wrap::after{content:'';position:absolute;left:18px;right:18px;bottom:0;height:1px;background:var(--soft)}
-.strip.in .wrap>*{animation:stripIn .34s cubic-bezier(.2,.7,.3,1)}@keyframes stripIn{from{opacity:0;transform:translateX(22px)}to{opacity:1;transform:none}}
+.strip.in .wrap>*{animation:stripIn .34s cubic-bezier(.2,.7,.3,1)}#pz{height:0;display:grid;place-items:center;overflow:hidden}#pz svg{width:20px;height:20px;fill:none;stroke:var(--soft);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;opacity:0}#pz.go svg,#pz.busy svg{stroke:var(--blue);opacity:1}#pz.busy svg{animation:pzs .9s linear infinite}@keyframes pzs{from{transform:rotate(0)}to{transform:rotate(360deg)}}#pl{position:absolute;bottom:0;left:50%;height:1px;width:0;transform:translateX(-50%);background:var(--blue);z-index:1}.pset #pz,.pset .find,.pset #pl{transition:height .28s cubic-bezier(.2,.7,.3,1),opacity .28s,width .28s}@keyframes stripIn{from{opacity:0;transform:translateX(22px)}to{opacity:1;transform:none}}
 .strip .tagbar{flex:1;min-width:0}.acts-s{flex:1;display:flex;align-items:center;justify-content:flex-end}
 
 .acts-s .btn.on{color:var(--blue);background:none}.acts-s .btn.sure{width:auto;padding:0 10px;color:var(--danger);font-size:15px}
@@ -173,7 +173,7 @@ let tag=null,cfg=LS.get('cfg',{}),notes=LS.get('notes',[]),cur=null,q='',showFin
 const CLIENT_ID='944670607121-bg0sthlffrqt0flgh9re5qp8e8nqqifo.apps.googleusercontent.com',SCOPE='https://www.googleapis.com/auth/drive.file',API='https://www.googleapis.com/drive/v3/files',UP='https://www.googleapis.com/upload/drive/v3/files',FIELDS='id,name,modifiedTime,version,trashed,webViewLink,appProperties';
 let auth=LS.get('auth',null),tc=null,afterAuth=null;
 notes.forEach(n=>{n.saving=false;n.again=false;n.busy=false});
-const VER='2026-11-29r';
+const VER='2026-11-29s';
 let logBuf=LS.get('log',[]),lT=null;
 let logDirty=false,logPushed=0,logBusy=false;
 function log(k,m,key){logDirty=true;const L=logBuf[logBuf.length-1];m=String(m).slice(0,300);if(key&&L&&L[3]===key&&Date.now()-L[0]<6e5){L[0]=Date.now();L[2]=m;L[4]=(L[4]||1)+1}else logBuf.push(key?[Date.now(),k,m,key]:[Date.now(),k,m]);if(logBuf.length>300)logBuf.splice(0,logBuf.length-300);if(!lT)lT=setTimeout(saveLog,800)}
@@ -401,7 +401,7 @@ function newNote(){const n={k:uid(),fid:null,name:null,text:'# '+(tag?'\n\n#'+ta
 function back(){flush();navDir=-1;if(cur&&!cur.fid&&blank(cur.text))notes=notes.filter(n=>n!==cur);persist();status('');
  while(navStack.length){const p=navStack.pop();if(notes.includes(p)&&p!==cur){openNote(p);return}}renderList();if(Date.now()-lastSync>30000)refresh()}
 
-async function openNote(n,caret){
+async function openNote(n,caret){if(!q)showFind=false;
  cur=n;
  bar(`<button class="btn" id="b-back" aria-label="Terug naar notities">${ic('back')}</button><span style="flex:1"></span>
 <button class="btn f" data-f="task" aria-label="Taak">${ic('task')}</button><button class="btn f" data-f="bold" aria-label="Vet">${ic('bold')}</button><button class="btn f" data-f="italic" aria-label="Cursief">${ic('italic')}</button><button class="btn f" data-f="head" aria-label="Kop">${ic('head')}</button><button class="btn f" data-f="list" aria-label="Lijst">${ic('list')}</button>
@@ -639,12 +639,34 @@ function caretIntoView(){if(!ed||document.activeElement!==ed)return;const s=getS
  let r=s.getRangeAt(0).getBoundingClientRect();if(!r.height){const L=lineOf(s.anchorNode);if(!L||!L.getBoundingClientRect)return;r=L.getBoundingClientRect()}
  const m=$('main'),b=m.getBoundingClientRect();if(r.bottom>b.bottom-16)m.scrollTop+=r.bottom-b.bottom+48;else if(r.top<b.top+8)m.scrollTop-=b.top-r.top+24}
 const barEl=$('#bar');
-{let sx=null,sy=null,pull=false;const m=$('main');
- m.addEventListener('touchstart',e=>{const t=e.touches[0];sx=t.clientX;sy=t.clientY;pull=!cur&&$('#rows')&&m.scrollTop<=0},{passive:true});
+{let sx=null,sy=null,P=null;const m=$('main'),SG=64;
+ const busy=()=>!cur&&$('#rows')&&$('#strip').hidden&&!$('#rows li.open,#rows li.tagging');
+ const fb=()=>{const b=$('#b-find');if(b){b.classList.toggle('on',showFind);b.setAttribute('aria-pressed',showFind)}};
+ const line=()=>{let l=$('#pl');if(!l){l=document.createElement('div');l.id='pl';$('#bar').appendChild(l)}return l};
+ const zone=()=>{let z=$('#pz');if(!z){z=document.createElement('div');z.id='pz';z.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.34-5.66"/><path d="M20 4v4.5h-4.5"/></svg>';$('#view').prepend(z)}return z};
+ const draw=d=>{const f=$('.find'),z=zone();let sp=d;
+  if(!P.had){f.hidden=false;const h=Math.min(d,P.fh);f.style.height=h+'px';f.style.opacity=Math.min(1,d/P.fh);sp=Math.max(0,d-P.fh)}
+  z.style.height=sp+'px';const s=Math.max(0,Math.min(1,(sp-12)/SG));P.s=s;
+  const g=z.firstChild;g.style.opacity=s;g.style.transform=`rotate(${s*270}deg)`;z.classList.toggle('go',s>=1);
+  const l=line();l.style.width=`calc((100% - 36px)*${s})`;l.classList.toggle('go',s>=1)};
+ const settle=(keepFind,sync)=>{const f=$('.find'),z=$('#pz'),l=$('#pl');document.body.classList.add('pset');
+  if(!P.had){if(keepFind){f.style.height=P.fh+'px';f.style.opacity=1}else{f.style.height='0px';f.style.opacity=0}}
+  if(keepFind&&!showFind){showFind=true;fb()}
+  const end=()=>{if(z){z.classList.remove('busy','go');z.style.height='0px'}if(l){l.style.width='0';l.classList.remove('go')}
+   setTimeout(()=>{document.body.classList.remove('pset');if(z)z.remove();if(l)l.remove();const ff=$('.find');if(ff){ff.style.height=ff.style.opacity='';ff.hidden=!showFind}},300)};
+  if(sync&&z){z.style.height='44px';z.classList.add('busy');z.firstChild.style.opacity='';l.style.width='calc(100% - 36px)';Promise.all([refresh().catch(()=>{}),new Promise(r=>setTimeout(r,700))]).then(end)}else end()};
+ m.addEventListener('touchstart',e=>{const t=e.touches[0];sx=t.clientX;sy=t.clientY;
+  P=e.touches.length===1&&m.scrollTop<=0&&busy()&&!document.body.classList.contains('pset')?{dir:null,d:0,s:0,had:showFind,fh:0}:null},{passive:true});
+ m.addEventListener('touchmove',e=>{if(!P)return;const t=e.touches[0],dx=t.clientX-sx,dy=t.clientY-sy;
+  if(P.dir==null){if(Math.abs(dx)<10&&Math.abs(dy)<10)return;if(dy>0&&dy>Math.abs(dx)*1.2&&m.scrollTop<=0){P.dir='v';
+    if(!P.had){const f=$('.find');f.hidden=false;P.fh=f.offsetHeight;f.style.height='0px';f.style.overflow='hidden'}}else{P=null;return}}
+  e.preventDefault();P.d=Math.max(0,Math.min(dy*.5,P.fh+SG+60));draw(P.d)},{passive:false});
  m.addEventListener('touchend',e=>{if(sx==null)return;const t=e.changedTouches[0],dx=t.clientX-sx,dy=t.clientY-sy;
-  if(sx<24&&dx>80&&Math.abs(dy)<60&&$('#b-back')){$('#b-back').click()}
-  else if(pull&&dy>90&&Math.abs(dx)<60&&m.scrollTop<=0){status('Drive nakijken…');refresh()}
-  sx=sy=null;pull=false},{passive:true});}
+  if(P&&P.dir==='v'){const sync=P.s>=1,find=sync||P.had||P.d>=P.fh*.75;settle(find,sync)}
+  else if(sx<24&&dx>80&&Math.abs(dy)<60&&$('#b-back')){$('#b-back').click()}
+  sx=sy=null;P=null},{passive:true});
+ m.addEventListener('scroll',()=>{if(cur||!showFind||q||P||document.body.classList.contains('pset'))return;const f=$('.find'),qi=$('#q');
+  if(!f||f.hidden||document.activeElement===qi)return;const h=f.offsetHeight;if(m.scrollTop>h+8){showFind=false;f.hidden=true;m.scrollTop-=h;fb()}},{passive:true});}
 {const marginTask=e=>{if(!hideMk)return null;const p=e.touches?e.touches[0]:e,eb=ed.getBoundingClientRect();if(p.clientX>eb.left+34)return null;
   const el=document.elementFromPoint(eb.left+60,p.clientY),L=el&&el.closest&&el.closest('.ln');
   if(!L||L.parentNode!==ed||!L.classList.contains('task')||!L.querySelector('.lp'))return null;return L};
