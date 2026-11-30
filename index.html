@@ -164,7 +164,7 @@ let tag=null,cfg=LS.get('cfg',{}),notes=LS.get('notes',[]),cur=null,q='',focus=L
 const CLIENT_ID='944670607121-bg0sthlffrqt0flgh9re5qp8e8nqqifo.apps.googleusercontent.com',SCOPE='https://www.googleapis.com/auth/drive.file',API='https://www.googleapis.com/drive/v3/files',UP='https://www.googleapis.com/upload/drive/v3/files',FIELDS='id,name,modifiedTime,version,trashed,webViewLink,appProperties';
 let auth=LS.get('auth',null),tc=null,afterAuth=null;
 notes.forEach(n=>{n.saving=false;n.again=false;n.busy=false});
-const VER='2026-11-30f';
+const VER='2026-11-30h';
 let logBuf=LS.get('log',[]),lT=null;
 let logDirty=false,logPushed=0,logBusy=false;
 function log(k,m,key){logDirty=true;const L=logBuf[logBuf.length-1];m=String(m).slice(0,300);if(key&&L&&L[3]===key&&Date.now()-L[0]<6e5){L[0]=Date.now();L[2]=m;L[4]=(L[4]||1)+1}else logBuf.push(key?[Date.now(),k,m,key]:[Date.now(),k,m]);if(logBuf.length>300)logBuf.splice(0,logBuf.length-300);if(!lT)lT=setTimeout(saveLog,800)}
@@ -215,8 +215,9 @@ function status(msg,bad,retry,label){const s=$('#st1');clearTimeout(sT);s.classN
 const count=t=>$('#st2').textContent=t||'';
 document.addEventListener('pointerdown',e=>{if((!e.target.closest||!e.target.closest('#rows li.open'))&&document.querySelector('#rows li.open')){closeActs();actsT=Date.now()}
  if((!e.target.closest||!e.target.closest('#rows li.tagging'))&&document.querySelector('#rows li.tagging')){closeTagbar();actsT=Date.now()}
- if(!$('#drw').hidden&&e.target.closest&&!e.target.closest('#drw')&&!e.target.closest('.st'))closeDrawer();
- if(!$('#strip').hidden&&$('#strip').dataset.k!=='search'&&e.target.closest&&!e.target.closest('#strip')&&!e.target.closest('#b-more')){closeStrip();actsT=Date.now()}},true);let actsT=0;
+ if(!$('#drw').hidden&&e.target.closest&&!e.target.closest('#drw')&&!e.target.closest('.st')){closeDrawer();if(e.target.closest('main'))edT=Date.now()}
+ if(!$('#strip').hidden&&$('#strip').dataset.k!=='search'&&e.target.closest&&!e.target.closest('#strip')&&!e.target.closest('#b-more')){closeStrip();actsT=Date.now()}},true);let actsT=0,edT=0;
+for(const k of ['touchend','mousedown','click'])document.addEventListener(k,e=>{if(Date.now()-edT<700&&e.target.closest&&e.target.closest('main')){e.preventDefault();e.stopPropagation();if(k==='click')edT=0}},{capture:true,passive:false});
 document.addEventListener('keydown',e=>{if(e.key!=='Escape')return;if(!$('#strip').hidden){e.preventDefault();if($('#strip').dataset.k==='search')endSearch();else closeStrip()}else if(!$('#drw').hidden)closeDrawer();else if(document.querySelector('#rows li.tagging'))closeTagbar();else if(document.querySelector('#rows li.open'))closeActs()});
 
 const valid=()=>!!(auth&&auth.exp>Date.now()+60000);
@@ -351,7 +352,7 @@ function openDrawer(){const d=$('#drw');if(!cur||!ed)return;d.hidden=false;const
  h.innerHTML='<div class="dr-tags"></div>'+(l.length?'<p class="dr-bl">Gelinkt vanuit: '+l.map((x,i)=>`<button data-i="${i}">${esc(titleOf(x))}</button>`).join(', ')+'</p>':'<p class="dr-bl">Nog geen links naar deze notitie.</p>');
  tagBar(h.firstChild,{add:true,has:()=>tagsOf(n.text),tags:()=>allTags().map(([g])=>g),toggle:(g,on)=>{if(n===cur&&ed){const t=withTag(cur.text,g,on);if(t!==cur.text){cur.text=t;render(t);touched(false,1)}}},done:closeDrawer});
  h.querySelector('.dr-bl').onclick=e=>{const t=e.target.closest('button');if(!t)return;const x=l[+t.dataset.i];closeDrawer();flush();navStack.push(cur);openNote(x)}}
-function closeDrawer(){const d=$('#drw');if(d.hidden)return;const inp=d.querySelector('input');if(inp){inp.onblur=null;inp.blur()}d.hidden=true;$('#drw-in').innerHTML=''}
+function closeDrawer(){const d=$('#drw');if(d.hidden)return;const inp=d.querySelector('input');if(inp){inp.onblur=null;inp.blur()}d.hidden=true;d.classList.remove('pull');$('#drw-in').innerHTML=''}
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'){flush();persistNow();pushLog(true)}else if(!cur&&Date.now()-lastSync>30000)refresh()});
 
 {const H=e=>e.target.closest&&e.target.closest('.tb-in,.sug .wrap');let dg=null,dgT=0;
@@ -668,7 +669,7 @@ $('.st').addEventListener('click',e=>{if(!cur||!ed||e.target.closest('button'))r
   e.preventDefault();P.d=Math.max(0,Math.min(dy*.5,SG+60));draw(P.d)},{passive:false});
  m.addEventListener('touchend',e=>{if(sx==null)return;const t=e.changedTouches[0],dx=t.clientX-sx,dy=t.clientY-sy;
   if(U&&U.dir==='u'){const d=$('#drw'),keep=U.h>=Math.min(40,U.full*.35);d.classList.add('snap');d.style.height=(keep?U.full:0)+'px';
-   setTimeout(()=>{d.classList.remove('pull','snap');d.style.height='';if(!keep)closeDrawer()},260)}
+   setTimeout(()=>{d.classList.remove('snap');d.style.height='';if(!keep)closeDrawer()},260)}
   else if(P&&P.dir==='v')settle(P.s>=1);
   else if(sx<24&&dx>80&&Math.abs(dy)<60&&$('#b-back')){$('#b-back').click()}
   sx=sy=null;P=null;U=null},{passive:true});}
