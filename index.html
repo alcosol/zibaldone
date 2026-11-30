@@ -164,7 +164,7 @@ let tag=null,cfg=LS.get('cfg',{}),notes=LS.get('notes',[]),cur=null,q='',focus=L
 const CLIENT_ID='944670607121-bg0sthlffrqt0flgh9re5qp8e8nqqifo.apps.googleusercontent.com',SCOPE='https://www.googleapis.com/auth/drive.file',API='https://www.googleapis.com/drive/v3/files',UP='https://www.googleapis.com/upload/drive/v3/files',FIELDS='id,name,modifiedTime,version,trashed,webViewLink,appProperties';
 let auth=LS.get('auth',null),tc=null,afterAuth=null;
 notes.forEach(n=>{n.saving=false;n.again=false;n.busy=false});
-const VER='2026-11-30r';
+const VER='2026-11-30s';
 let logBuf=LS.get('log',[]),lT=null;
 let logDirty=false,logPushed=0,logBusy=false;
 function log(k,m,key){logDirty=true;const L=logBuf[logBuf.length-1];m=String(m).slice(0,300);if(key&&L&&L[3]===key&&Date.now()-L[0]<6e5){L[0]=Date.now();L[2]=m;L[4]=(L[4]||1)+1}else logBuf.push(key?[Date.now(),k,m,key]:[Date.now(),k,m]);if(logBuf.length>300)logBuf.splice(0,logBuf.length-300);if(!lT)lT=setTimeout(saveLog,800)}
@@ -423,8 +423,8 @@ async function openNote(n,caret){
  n.lt=titleOf(n);ed.contentEditable='true';render(n.text,true);bind();hist=[{t:n.text,s:[n.text.length,n.text.length]}];hi=0;lastPush=0;renderNote();
  if(caret!=null){ed.focus();setSel(caret)}
 }
-function renderNote(){if(!ed||!cur||cur.text==null)return;const w=(cur.text.replace(/[#*`>\-\[\]]/g,' ').match(/\S+/g)||[]).length,k=backlinks(cur).length,g=tagsOf(cur.text).length,open=!$('#drw').hidden,c=cur.text.replace(/\n/g,'').length;count((w===1?'1 woord':w+' woorden')+(open?' · '+(c===1?'1 teken':c+' tekens'):''));
- $('#st3').innerHTML=open?'':`<span aria-label="${g} tags"><b>#</b>${g||''}</span><span aria-label="${k} backlinks"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 14a4 4 0 0 0 5.66 0l3-3a4 4 0 0 0-5.66-5.66l-1 1"/><path d="M14 10a4 4 0 0 0-5.66 0l-3 3a4 4 0 0 0 5.66 5.66l1-1"/></svg>${k||''}</span>`;
+function renderNote(){if(!ed||!cur||cur.text==null)return;const w=(cur.text.replace(/[#*`>\-\[\]]/g,' ').match(/\S+/g)||[]).length,k=backlinks(cur).length,g=tagsOf(cur.text).length;count(w===1?'1 woord':w+' woorden');
+ $('#st3').innerHTML=`<span aria-label="${g} tags"><b>#</b>${g||''}</span><span aria-label="${k} backlinks"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 14a4 4 0 0 0 5.66 0l3-3a4 4 0 0 0-5.66-5.66l-1 1"/><path d="M14 10a4 4 0 0 0-5.66 0l-3 3a4 4 0 0 0 5.66 5.66l1-1"/></svg>${k||''}</span>`;
  if(cur.dirty&&!valid()){needAuth();status('Nog niet bewaard')}
  else if(cur.failed)status(cur.err||'Bewaren mislukt.',true,()=>save(cur));
  else if(cur.saving)status('Bewaren…');
