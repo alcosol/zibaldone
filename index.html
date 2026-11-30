@@ -164,7 +164,7 @@ let tag=null,cfg=LS.get('cfg',{}),notes=LS.get('notes',[]),cur=null,q='',focus=L
 const CLIENT_ID='944670607121-bg0sthlffrqt0flgh9re5qp8e8nqqifo.apps.googleusercontent.com',SCOPE='https://www.googleapis.com/auth/drive.file',API='https://www.googleapis.com/drive/v3/files',UP='https://www.googleapis.com/upload/drive/v3/files',FIELDS='id,name,modifiedTime,version,trashed,webViewLink,appProperties';
 let auth=LS.get('auth',null),tc=null,afterAuth=null;
 notes.forEach(n=>{n.saving=false;n.again=false;n.busy=false});
-const VER='2026-11-30t';
+const VER='2026-11-30u';
 let logBuf=LS.get('log',[]),lT=null;
 let logDirty=false,logPushed=0,logBusy=false;
 function log(k,m,key){logDirty=true;const L=logBuf[logBuf.length-1];m=String(m).slice(0,300);if(key&&L&&L[3]===key&&Date.now()-L[0]<6e5){L[0]=Date.now();L[2]=m;L[4]=(L[4]||1)+1}else logBuf.push(key?[Date.now(),k,m,key]:[Date.now(),k,m]);if(logBuf.length>300)logBuf.splice(0,logBuf.length-300);if(!lT)lT=setTimeout(saveLog,800)}
@@ -650,7 +650,9 @@ function caretIntoView(){if(!ed||document.activeElement!==ed)return;const s=getS
  const m=$('main'),b=m.getBoundingClientRect();if(r.bottom>b.bottom-16)m.scrollTop+=r.bottom-b.bottom+48;else if(r.top<b.top+8)m.scrollTop-=b.top-r.top+24}
 const barEl=$('#bar');
 $('.st').addEventListener('click',e=>{if(!cur||!ed||e.target.closest('button'))return;if($('#drw').hidden)openDrawer();else closeDrawer()});
-{let sx=null,sy=null,P=null,U=null;const m=$('main'),SG=70,st=$('.st');
+{let sx=null,sy=null,P=null,U=null;const m=$('main'),SG=70;
+ const settleU=u=>{U=null;const d=$('#drw');if(d.hidden||!d.classList.contains('pull'))return;const keep=u.h>=Math.min(40,u.full*.35);d.classList.add('snap');d.style.height=(keep?u.full:0)+'px';
+  setTimeout(()=>{d.classList.remove('snap');d.style.height='';if(!keep)closeDrawer()},260)};
  const ok=()=>!cur&&$('#rows')&&$('#strip').hidden&&!$('#rows li.open,#rows li.tagging')&&!document.body.classList.contains('pset');
  const line=()=>{let l=$('#pl');if(!l){l=document.createElement('div');l.id='pl';$('#bar').appendChild(l)}return l};
  const zone=()=>{let z=$('#pz');if(!z){z=document.createElement('div');z.id='pz';z.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.34-5.66"/><path d="M20 4v4.5h-4.5"/></svg>';$('#view').prepend(z)}return z};
@@ -660,6 +662,7 @@ $('.st').addEventListener('click',e=>{if(!cur||!ed||e.target.closest('button'))r
   const end=()=>{if(z){z.classList.remove('busy','go');z.style.height='0px'}if(l)l.style.width='0';
    setTimeout(()=>{document.body.classList.remove('pset');if(z)z.remove();if(l)l.remove()},300)};
   if(sync&&z){z.style.height='44px';z.classList.add('busy');z.firstChild.style.opacity='';if(l)l.style.width='calc(100% - 36px)';Promise.all([refresh().catch(()=>{}),new Promise(r=>setTimeout(r,700))]).then(end)}else end()};
+ document.addEventListener('touchstart',()=>{if(U&&U.dir==='u')settleU(U)},{capture:true,passive:true});
  m.addEventListener('touchstart',e=>{const t=e.touches[0];sx=t.clientX;sy=t.clientY;P=e.touches.length===1&&m.scrollTop<=0&&ok()?{dir:null,d:0,s:0}:null;
   U=cur&&ed&&e.touches.length===1&&$('#drw').hidden&&!document.body.classList.contains('kb')&&m.scrollTop+m.clientHeight>=m.scrollHeight-2?{dir:null,d:0}:null},{passive:true});
  m.addEventListener('touchmove',e=>{if(!U)return;const t=e.touches[0],dx=t.clientX-sx,dy=t.clientY-sy;
@@ -669,8 +672,7 @@ $('.st').addEventListener('click',e=>{if(!cur||!ed||e.target.closest('button'))r
   if(P.dir==null){if(Math.abs(dx)<10&&Math.abs(dy)<10)return;if(dy>0&&dy>Math.abs(dx)*1.2&&m.scrollTop<=0)P.dir='v';else{P=null;return}}
   e.preventDefault();P.d=Math.max(0,Math.min(dy*.5,SG+60));draw(P.d)},{passive:false});
  const end=(e,cancel)=>{if(sx==null)return;const t=e.changedTouches[0]||{clientX:sx,clientY:sy},dx=t.clientX-sx,dy=t.clientY-sy;
-  if(U&&U.dir==='u'){const d=$('#drw'),keep=U.h>=Math.min(40,U.full*.35);d.classList.add('snap');d.style.height=(keep?U.full:0)+'px';
-   setTimeout(()=>{d.classList.remove('snap');d.style.height='';if(!keep)closeDrawer()},260)}
+  if(U&&U.dir==='u')settleU(U);
   else if(P&&P.dir==='v')settle(P.s>=1);
   else if(!cancel&&dx>90&&dx>Math.abs(dy)*2&&$('#b-back')&&!(e.target.closest&&e.target.closest('.tb-in'))){$('#b-back').click()}
   sx=sy=null;P=null;U=null};
