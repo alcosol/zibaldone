@@ -77,7 +77,7 @@ main{flex:1;min-height:0;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scro
 .kb .st{display:none}
 .auth{flex:none;border-bottom:.5px solid var(--line);background:var(--tint)}.auth .wrap{display:flex;align-items:center;justify-content:space-between;gap:12px;padding-top:8px;padding-bottom:8px;font-size:14px;color:var(--soft)}.auth button{flex:none;white-space:nowrap;min-height:40px;padding:0 14px;border-radius:8px;border:.5px solid var(--faint);color:var(--ink);font-size:15px}
 .st .bad{color:var(--warn)}.st button{text-decoration:underline;font-size:12px;color:inherit;margin-left:8px}
-#st1{flex:0 1 auto;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#st2{white-space:nowrap}
+#st1{flex:0 1 auto;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#st2{white-space:nowrap}#st1:has(button){white-space:normal;overflow:visible}#st1:has(button)+#st2{display:none}
 .st:has(#st1:empty):has(#st2:empty){display:none}
 input[type=search],input[type=text]{width:100%;height:40px;font:var(--wb,350) 16px var(--ff);color:var(--ink);background:transparent;border:.5px solid var(--line);border-radius:8px;padding:0 12px}
 #rows{padding-top:4px}
@@ -89,6 +89,7 @@ input[type=search],input[type=text]{width:100%;height:40px;font:var(--wb,350) 16
 .rows .p{display:flex;align-items:center;gap:5px;font-size:15px;color:var(--mute);white-space:nowrap;overflow:hidden;margin-top:2px;min-height:1.4em}
 .dot{display:inline-block;width:5px;height:5px;border-radius:3px;background:var(--faint);margin-left:6px;vertical-align:middle}
 .empty{padding:40px 0;color:var(--faint);font-size:15px}
+.bl{padding:6px 0 30vh 30px;margin-top:8px;position:relative}.bl::before{content:'';position:absolute;left:30px;right:0;top:0;height:1px;background:var(--line)}.bl p{font-size:14px;color:var(--faint);margin:14px 0 4px}.bl button{display:block;text-align:left;color:var(--blue);font-size:15px;padding:7px 0}.ed:has(+.bl:not([hidden])){padding-bottom:24px;min-height:30vh}.ed.focus+.bl{display:none}
 .ed{font-size:17px;line-height:1.6;outline:none;padding:20px 0 30vh 30px;min-height:60vh;white-space:pre-wrap;overflow-wrap:anywhere;caret-color:var(--blue)}
 .ln{position:relative;min-height:1.6em}.h1{font-size:21px;line-height:1.4;font-weight:600}.h2{font-size:18px;line-height:1.5;font-weight:600;padding-top:6px}.h3{font-weight:600;padding-top:4px}
 .hang{display:inline-block;width:30px;margin-left:-30px;font-size:17px;font-weight:var(--wb,350);white-space:pre}
@@ -162,7 +163,7 @@ let tag=null,cfg=LS.get('cfg',{}),notes=LS.get('notes',[]),cur=null,q='',focus=L
 const CLIENT_ID='944670607121-bg0sthlffrqt0flgh9re5qp8e8nqqifo.apps.googleusercontent.com',SCOPE='https://www.googleapis.com/auth/drive.file',API='https://www.googleapis.com/drive/v3/files',UP='https://www.googleapis.com/upload/drive/v3/files',FIELDS='id,name,modifiedTime,version,trashed,webViewLink,appProperties';
 let auth=LS.get('auth',null),tc=null,afterAuth=null;
 notes.forEach(n=>{n.saving=false;n.again=false;n.busy=false});
-const VER='2026-11-29z';
+const VER='2026-11-30a';
 let logBuf=LS.get('log',[]),lT=null;
 let logDirty=false,logPushed=0,logBusy=false;
 function log(k,m,key){logDirty=true;const L=logBuf[logBuf.length-1];m=String(m).slice(0,300);if(key&&L&&L[3]===key&&Date.now()-L[0]<6e5){L[0]=Date.now();L[2]=m;L[4]=(L[4]||1)+1}else logBuf.push(key?[Date.now(),k,m,key]:[Date.now(),k,m]);if(logBuf.length>300)logBuf.splice(0,logBuf.length-300);if(!lT)lT=setTimeout(saveLog,800)}
@@ -258,6 +259,7 @@ const drive={
  revText:(fid,rid)=>req(API+'/'+fid+'/revisions/'+rid+'?alt=media',{},true),
  props:(fid,p)=>req(API+'/'+fid+'?fields='+FIELDS,{method:'PATCH',headers:{'Content-Type':'application/json'},body:JSON.stringify({appProperties:p})}),
  trash:fid=>req(API+'/'+fid+'?fields=id',{method:'PATCH',headers:{'Content-Type':'application/json'},body:JSON.stringify({trashed:true})}),
+ untrash:fid=>req(API+'/'+fid+'?fields='+FIELDS,{method:'PATCH',headers:{'Content-Type':'application/json'},body:JSON.stringify({trashed:false})}),
  async sub(parent,name){const p=await req(API+'?'+qs({q:`name = '${name}' and mimeType = 'application/vnd.google-apps.folder' and '${parent}' in parents and trashed = false`,fields:'files(id)'}));if(p.files&&p.files.length)return p.files[0].id;
   return (await req(API+'?fields=id',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name,mimeType:'application/vnd.google-apps.folder',parents:[parent]})})).id},
  putText(fid,parent,name,text){const m=mp(fid?{name}:{name,mimeType:'text/plain',parents:[parent]},text);return req(UP+(fid?'/'+fid:'')+'?uploadType=multipart&fields=id',{method:fid?'PATCH':'POST',...m})},
@@ -335,7 +337,17 @@ function merge3(base,mine,theirs){if(mine===theirs)return mine;if(base===theirs)
  out.push(...B.slice(pos));return out.join('\n')}
 function applyText(t,old){const s=document.activeElement===ed?getSel():null;let p=0;while(p<t.length&&p<old.length&&t[p]===old[p])p++;
  const d=t.length-old.length,mv=x=>x<=p?x:Math.max(p,x+d);cur.text=t;render(t);if(s)setSel(mv(s[0]),mv(s[1]))}
-function flush(){clearTimeout(timer);if(cur&&cur.dirty)save(cur)}
+function flush(){clearTimeout(timer);if(!cur)return;const ps=relink(cur),k=ps.length;if(cur.dirty)ps.push(save(cur));
+ if(k){log('links',k+' notities');Promise.all(ps).then(()=>flash('Links bijgewerkt in '+(k===1?'1 notitie':k+' notities')))}}
+const wlRe=t=>new RegExp('\\[\\[\\s*'+t.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'\\s*\\]\\]','gi');
+function relink(n){if(n.text==null)return[];const nt=titleOf(n),old=n.lt;n.lt=nt;if(old==null||old===nt||old==='Naamloos'||nt==='Naamloos')return[];
+ const lo=old.toLowerCase(),ln=nt.toLowerCase();if(lo===ln||notes.some(x=>x!==n&&[lo,ln].includes(titleOf(x).toLowerCase())))return[];
+ const re=wlRe(old),ps=[];for(const x of notes){if(x===n||x.text==null||!re.test(x.text))continue;re.lastIndex=0;x.text=x.text.replace(re,()=>'[['+nt+']]');x.dirty=true;ps.push(save(x))}
+ return ps}
+function backlinks(n){const t=titleOf(n);if(t==='Naamloos')return[];const re=wlRe(t);return notes.filter(x=>x!==n&&x.text!=null&&(re.lastIndex=0,re.test(x.text)))}
+function fillBl(){const b=$('#bl');if(!b||!cur)return;const l=backlinks(cur);b.hidden=!l.length;
+ b.innerHTML=l.length?'<p>Gelinkt vanuit</p>'+l.map((x,i)=>`<button data-i="${i}">${esc(titleOf(x))}</button>`).join(''):'';
+ b.onclick=e=>{const t=e.target.closest('button');if(!t)return;const x=l[+t.dataset.i];flush();navStack.push(cur);openNote(x)}}
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'){flush();persistNow();pushLog(true)}else if(!cur&&Date.now()-lastSync>30000)refresh()});
 
 {const H=e=>e.target.closest&&e.target.closest('.tb-in,.sug .wrap');let dg=null,dgT=0;
@@ -391,15 +403,15 @@ function back(){flush();navDir=-1;if(cur&&!cur.fid&&blank(cur.text))notes=notes.
 async function openNote(n,caret){
  cur=n;
  bar(`<button class="btn" id="b-back" aria-label="Terug naar notities">${ic('back')}</button><span style="flex:1"></span>
-<button class="btn f" data-f="task" aria-label="Taak">${ic('task')}</button><button class="btn f" data-f="bold" aria-label="Vet">${ic('bold')}</button><button class="btn f" data-f="italic" aria-label="Cursief">${ic('italic')}</button><button class="btn f" data-f="head" aria-label="Kop">${ic('head')}</button><button class="btn f" data-f="list" aria-label="Lijst">${ic('list')}</button>
+<button class="btn f" data-f="head" aria-label="Kop">${ic('head')}</button><button class="btn f" data-f="bold" aria-label="Vet">${ic('bold')}</button><button class="btn f" data-f="italic" aria-label="Cursief">${ic('italic')}</button><button class="btn f" data-f="list" aria-label="Lijst">${ic('list')}</button><button class="btn f" data-f="task" aria-label="Taak">${ic('task')}</button>
 <button class="btn" id="b-more" aria-label="Meer">${ic('more')}</button>`);
  $('#b-back').onclick=back;
  $('#b-more').onclick=noteStrip;
- $('#view').innerHTML='<div class="ed" id="ed" contenteditable="false" spellcheck="true" autocapitalize="sentences"></div>';slide(navDir||1);
+ $('#view').innerHTML='<div class="ed" id="ed" contenteditable="false" spellcheck="true" autocapitalize="sentences"></div><div class="bl" id="bl" hidden></div>';slide(navDir||1);
  ed=$('#ed');ed.classList.toggle('focus',focus);ed.classList.toggle('hidemk',hideMk);
  if(n.text==null){ed.textContent='Laden…';
   try{const t=await drive.read(n.fid);if(cur!==n)return;n.text=t;n.base=t;persist()}catch(e){if(cur!==n)return;ed.textContent='';fail(e,()=>openNote(n));return}}
- ed.contentEditable='true';render(n.text,true);bind();hist=[{t:n.text,s:[n.text.length,n.text.length]}];hi=0;lastPush=0;renderNote();
+ n.lt=titleOf(n);fillBl();ed.contentEditable='true';render(n.text,true);bind();hist=[{t:n.text,s:[n.text.length,n.text.length]}];hi=0;lastPush=0;renderNote();
  if(caret!=null){ed.focus();setSel(caret)}
 }
 function renderNote(){if(!ed||!cur||cur.text==null)return;const w=(cur.text.replace(/[#*`>\-\[\]]/g,' ').match(/\S+/g)||[]).length;count(w===1?'1 woord':w+' woorden');
@@ -516,7 +528,11 @@ async function doRename(old,g){const todo=notes.filter(n=>n.text==null&&n.fid);
  for(const n of hit)await save(n)}
 async function doDelete(n=cur){if(n===cur)clearTimeout(timer);
  if(n.fid){try{await drive.trash(n.fid)}catch(e){fail(e);return}}
- log('verwijderd',nid(n));notes=notes.filter(x=>x!==n);persist();flash('Naar de prullenbak verplaatst');if(n===cur||!cur)renderList()}
+ log('verwijderd',nid(n));notes=notes.filter(x=>x!==n);persist();if(n===cur||!cur)renderList();
+ const msg='Verwijderd';status(msg,false,async()=>{status('Terugzetten…');
+  if(n.fid){try{const f=await drive.untrash(n.fid);n.ver=f.version;n.mtime=f.modifiedTime;n.name=f.name}catch(e){fail(e);return}}
+  if(!notes.includes(n))notes.push(n);log('teruggezet',nid(n));persist();if(!cur)rows();flash('Teruggezet')},'Ongedaan maken');
+ sT=setTimeout(()=>{if($('#st1').textContent.startsWith(msg))status('')},8000)}
 
 function inline(s){let h=esc(s).replace(TAG,'$1\u0007#$2\u0008');
  h=h.replace(/`([^`]+)`/g,'\u0005$1\u0006').replace(/\*\*([^*]+)\*\*/g,'\u0001$1\u0002').replace(/(^|[^*\w])\*([^*\s][^*]*?)\*(?!\w)/g,'$1\u0003$2\u0004').replace(/\[\[([^\[\]]+)\]\]/g,'<span class="mk hx">[[</span><span class="wl">$1</span><span class="mk hx">]]</span>').replace(/\[([^\]]+)\]\(([^)\s]+)\)/g,'<span class="mk hx">[</span><span class="lk">$1</span><span class="mk hx">]($2)</span>').replace(/&(amp|lt|gt|quot|#39);/g,m=>ENT[m]).replace(LINKRE,(m,p,k)=>okLink(k)?p+'<span class="url">'+k+'</span>':m).replace(/[\u0011-\u0015]/g,c=>UNENT[c]);
