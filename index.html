@@ -164,7 +164,7 @@ let tag=null,cfg=LS.get('cfg',{}),notes=LS.get('notes',[]),cur=null,q='',focus=L
 const CLIENT_ID='944670607121-bg0sthlffrqt0flgh9re5qp8e8nqqifo.apps.googleusercontent.com',SCOPE='https://www.googleapis.com/auth/drive.file',API='https://www.googleapis.com/drive/v3/files',UP='https://www.googleapis.com/upload/drive/v3/files',FIELDS='id,name,modifiedTime,version,trashed,webViewLink,appProperties';
 let auth=LS.get('auth',null),tc=null,afterAuth=null;
 notes.forEach(n=>{n.saving=false;n.again=false;n.busy=false});
-const VER='2026-11-30q';
+const VER='2026-11-30r';
 let logBuf=LS.get('log',[]),lT=null;
 let logDirty=false,logPushed=0,logBusy=false;
 function log(k,m,key){logDirty=true;const L=logBuf[logBuf.length-1];m=String(m).slice(0,300);if(key&&L&&L[3]===key&&Date.now()-L[0]<6e5){L[0]=Date.now();L[2]=m;L[4]=(L[4]||1)+1}else logBuf.push(key?[Date.now(),k,m,key]:[Date.now(),k,m]);if(logBuf.length>300)logBuf.splice(0,logBuf.length-300);if(!lT)lT=setTimeout(saveLog,800)}
@@ -383,7 +383,7 @@ function renderList(){
  R.onpointermove=e=>{if(Math.abs(e.clientX-lx)>8||Math.abs(e.clientY-ly)>8)clearTimeout(lt)};
  R.onpointerup=R.onpointercancel=()=>clearTimeout(lt);
  R.oncontextmenu=e=>{const b=e.target.closest('button[data-k]');e.preventDefault();if(b&&!lp){clearTimeout(lt);openActs(b.parentNode)}};
- R.addEventListener('touchstart',e=>{const li=e.target.closest('li');sw=li&&e.touches.length===1?{li,x:e.touches[0].clientX,y:e.touches[0].clientY,h:null}:null},{passive:true});
+ R.addEventListener('touchstart',e=>{const li=!e.target.closest('.tbhost')&&e.target.closest('li');sw=li&&e.touches.length===1?{li,x:e.touches[0].clientX,y:e.touches[0].clientY,h:null}:null},{passive:true});
  R.addEventListener('touchmove',e=>{if(!sw)return;const dx=e.touches[0].clientX-sw.x,dy=e.touches[0].clientY-sw.y;
   if(sw.h==null&&(Math.abs(dx)>10||Math.abs(dy)>10))sw.h=Math.abs(dx)>Math.abs(dy)*1.4;if(!sw.h)return;e.preventDefault();clearTimeout(lt);
   if(dx<-36&&!sw.li.classList.contains('open')){openActs(sw.li);lp=true}else if(dx>36&&sw.li.classList.contains('open')){closeActs();lp=true}},{passive:false});
