@@ -165,7 +165,7 @@ let tag=null,cfg=LS.get('cfg',{}),notes=LS.get('notes',[]),cur=null,q='',focus=L
 const CLIENT_ID='944670607121-bg0sthlffrqt0flgh9re5qp8e8nqqifo.apps.googleusercontent.com',SCOPE='https://www.googleapis.com/auth/drive.file',API='https://www.googleapis.com/drive/v3/files',UP='https://www.googleapis.com/upload/drive/v3/files',FIELDS='id,name,modifiedTime,version,trashed,webViewLink,appProperties,size';
 let auth=LS.get('auth',null),tc=null,afterAuth=null;
 notes.forEach(n=>{n.saving=false;n.again=false;n.busy=false});
-const VER='2026-11-30zb';
+const VER='2026-11-30zc';
 let logBuf=LS.get('log',[]),lT=null;
 let logDirty=false,logPushed=0,logBusy=false;
 function log(k,m,key){logDirty=true;const L=logBuf[logBuf.length-1];m=String(m).slice(0,300);if(key&&L&&L[3]===key&&Date.now()-L[0]<6e5){L[0]=Date.now();L[2]=m;L[4]=(L[4]||1)+1}else logBuf.push(key?[Date.now(),k,m,key]:[Date.now(),k,m]);if(logBuf.length>300)logBuf.splice(0,logBuf.length-300);if(!lT)lT=setTimeout(saveLog,800)}
@@ -384,7 +384,7 @@ let navDir=0;
 function slide(d){const v=$('#view');navDir=0;if(!d)return;v.classList.remove('in-f','in-b');void v.offsetWidth;v.classList.add(d>0?'in-f':'in-b')}
 function renderList(){
  cur=null;ed=null;navStack=[];$('main').scrollTop=0;
- bar(`<h1 class="brand" id="brand">Zibaldone<i aria-hidden="true"></i></h1><button class="btn" id="b-find" aria-label="Zoeken">${ic('search')}</button><button class="btn" id="b-tag" aria-label="Filter op tag">${AIC.tag}</button><button class="btn" id="b-more" aria-label="Meer">${ic('more')}</button><button class="btn" id="b-new" aria-label="Nieuwe notitie">${ic('plus')}</button>`);
+ bar(`<h1 class="brand" id="brand">Zibaldone<i aria-hidden="true"></i></h1><button class="btn" id="b-find" aria-label="Zoeken">${ic('search')}</button><button class="btn" id="b-tag" aria-label="Filter op tag">${AIC.tag}</button><button class="btn" id="b-more" aria-label="Instellingen">${sic('gear')}</button><button class="btn" id="b-new" aria-label="Nieuwe notitie">${ic('plus')}</button>`);
  $('#b-find').onclick=()=>searchStrip(true);
  $('#b-more').onclick=listStrip;$('#b-tag').onclick=filterTags;$('#b-new').onclick=newNote;$('#brand').onclick=()=>$('main').scrollTo({top:0,behavior:'smooth'});
  $('#view').innerHTML=`<div class="unsync" id="unsync" hidden><span></span><button>Nu bewaren</button></div><div class="flt" id="flt" hidden></div><div id="rows"></div>`;$('#unsync button').onclick=()=>{if(!valid())needAuth(refresh);else{status('Bewaren…');refresh()}};
@@ -506,14 +506,13 @@ const SIC={share:'<path d="M12 3.5v11M8 7.5l4-4 4 4M6.5 11H5.5v9h13v-9h-1"/>',
  sync:'<path d="M19.5 12a7.5 7.5 0 0 1-13.4 4.6M4.5 12a7.5 7.5 0 0 1 13.4-4.6M18.2 3.8v3.8h-3.8M5.8 20.2v-3.8h3.8"/>',
  gear:'<path d="M4 7.5h9M17.5 7.5H20M4 16.5h2.5M11 16.5h9"/><circle cx="15.2" cy="7.5" r="2.2"/><circle cx="8.8" cy="16.5" r="2.2"/>'};
 const sic=k=>(AIC[k]||`<svg viewBox="0 0 24 24">${SIC[k]}</svg>`).replace('<svg ','<svg aria-hidden="true" ');
-function openStrip(fill,kind){const st=$('#strip'),b=$('#bar'),mo=$('#b-more');st.style.top=b.offsetTop+'px';st.style.height=b.offsetHeight+'px';$('#strip-in').style.paddingRight=mo?Math.max(8,Math.round(b.getBoundingClientRect().right-mo.getBoundingClientRect().left+4))+'px':'8px';st.dataset.k=kind||'';st.hidden=false;const m=$('#b-more');if(m){m.innerHTML=AIC.x;m.setAttribute('aria-label','Sluiten')}fill($('#strip-in'));st.classList.remove('in');void st.offsetWidth;st.classList.add('in')}
-function closeStrip(){const st=$('#strip');if(st.hidden)return;const m=$('#b-more');if(m){m.innerHTML=ic('more');m.setAttribute('aria-label','Meer')}const inp=st.querySelector('input');if(inp){inp.onblur=null;inp.blur()}st.hidden=true;st.dataset.k='';$('#strip-in').innerHTML=''}
+function openStrip(fill,kind){const st=$('#strip'),b=$('#bar'),mo=$('#b-more');st.style.top=b.offsetTop+'px';st.style.height=b.offsetHeight+'px';$('#strip-in').style.paddingRight=mo?Math.max(8,Math.round(b.getBoundingClientRect().right-mo.getBoundingClientRect().left+4))+'px':'8px';st.dataset.k=kind||'';st.hidden=false;const m=$('#b-more');if(m&&!m.dataset.ic){m.dataset.ic=m.innerHTML;m.dataset.lb=m.getAttribute('aria-label');m.innerHTML=AIC.x;m.setAttribute('aria-label','Sluiten')}fill($('#strip-in'));st.classList.remove('in');void st.offsetWidth;st.classList.add('in')}
+function closeStrip(){const st=$('#strip');if(st.hidden)return;const m=$('#b-more');if(m&&m.dataset.ic){m.innerHTML=m.dataset.ic;m.setAttribute('aria-label',m.dataset.lb);delete m.dataset.ic}const inp=st.querySelector('input');if(inp){inp.onblur=null;inp.blur()}st.hidden=true;st.dataset.k='';$('#strip-in').innerHTML=''}
 function iconStrip(items){openStrip(h=>{h.innerHTML='<div class="acts-s">'+items.map((it,i)=>`<button data-i="${i}" class="btn${it.on?' on':''}${it.cls?' '+it.cls:''}" aria-label="${esc(it.label)}"${it.on!=null?` aria-pressed="${!!it.on}"`:''}>${sic(it.ic)}</button>`).join('')+'</div>';
  h.firstChild.onclick=e=>{const b=e.target.closest('button[data-i]');if(!b)return;const it=items[+b.dataset.i];
   if(it.sure){if(b.classList.contains('sure')){closeStrip();it.act();return}b.classList.add('sure');b.textContent=it.sure;setTimeout(()=>{if(b.isConnected&&b.classList.contains('sure')){b.classList.remove('sure');b.innerHTML=sic(it.ic)}},3000);return}
   if(it.keep){it.act();b.classList.toggle('on');b.setAttribute('aria-pressed',b.classList.contains('on'));return}closeStrip();it.act()}})}
-function listStrip(){if(!$('#strip').hidden){if($('#strip').dataset.k==='search')endSearch();else closeStrip();return}const cp=LS.get('compact',false);iconStrip([
- {ic:'rows',label:'Compacte weergave',on:cp,keep:1,act:()=>{LS.set('compact',!LS.get('compact',false));rows()}},{ic:'sync',label:'Drive nakijken',act:()=>{status('Drive nakijken…');refresh()}},{ic:'gear',label:'Instellingen',act:renderSettings}])}
+function listStrip(){if(!$('#strip').hidden){if($('#strip').dataset.k==='search')endSearch();else closeStrip();return}renderSettings()}
 function searchStrip(foc){openStrip(h=>{h.innerHTML=`<div class="sbar"><input type="search" id="q" placeholder="Zoeken" aria-label="Zoeken" autocomplete="off" enterkeyhint="search"></div>`;
  const qi=$('#q');qi.value=q;qi.oninput=()=>{q=qi.value;rows()};qi.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();qi.blur()}else if(e.key==='Escape'){e.stopPropagation();endSearch()}};
  if(foc)qi.focus()},'search')}
@@ -794,7 +793,7 @@ function renderSettings(){
  $('#view').innerHTML=`<div class="panel"><h1>Instellingen</h1>
  <h2>Lettertype</h2><div class="fontpick" id="fontpick">${Object.entries(FONTS).map(([k,n])=>`<button data-font="${k}" style="font-family:'${n}',sans-serif">${n}</button>`).join('')}</div>
  <h2>Accentkleur</h2><p>Voor de cursor, links, tags, lijsttekens en de plusknop.</p><div class="accpick" id="accpick">${Object.entries(ACC).map(([k,c])=>`<button data-acc="${k}" aria-label="${k}" style="--c:light-dark(${c[0]},${c[1]})"></button>`).join('')}<label class="own" aria-label="Eigen kleur"><input type="color" id="acc-own"></label></div>
- <h2>Weergave</h2><div class="stack"><button class="btn out" id="s-hide">Opmaaktekens verbergen</button><button class="btn out" id="s-focus">Focusmodus</button></div>
+ <h2>Weergave</h2><div class="stack"><button class="btn out" id="s-hide">Opmaaktekens verbergen</button><button class="btn out" id="s-focus">Focusmodus</button><button class="btn out" id="s-compact">Compacte lijst</button></div>
  <h2>Google Drive</h2><p id="s-folder"></p><p id="s-auth"></p><div class="stack"><button class="btn out" id="s-out">Afmelden</button></div>
  <h2>Importeren</h2><p>Een Simplenote-export (het zip-bestand of notes.json) of losse .md- en .txt-bestanden. Notities die er al zijn, worden overgeslagen.</p>
  <div class="stack"><button class="btn out" id="s-imp">Bestanden kiezen</button></div><input type="file" id="s-file" multiple hidden accept=".zip,.json,.md,.txt,.markdown,application/zip,application/json,text/plain,text/markdown">
@@ -813,7 +812,7 @@ function renderSettings(){
  const fp=()=>{const f=LS.get('font','inter');document.querySelectorAll('#fontpick button').forEach(b=>b.classList.toggle('on',b.dataset.font===f))};fp();
  const ap=()=>{const a=LS.get('accent','blauw');document.querySelectorAll('#accpick [data-acc]').forEach(b=>b.classList.toggle('on',b.dataset.acc===a));const o=$('#accpick .own');o.classList.toggle('on',!ACC[a]);if(!ACC[a]){o.style.setProperty('--c',a);$('#acc-own').value=a}};ap();
  $('#accpick').onclick=e=>{const b=e.target.closest('button[data-acc]');if(b){setAccent(b.dataset.acc);ap()}};$('#acc-own').oninput=e=>{setAccent(e.target.value);ap()};
- const vw=()=>{$('#s-hide').classList.toggle('on',hideMk);$('#s-hide').setAttribute('aria-pressed',hideMk);$('#s-focus').classList.toggle('on',focus);$('#s-focus').setAttribute('aria-pressed',focus)};vw();
+ const vw=()=>{$('#s-hide').classList.toggle('on',hideMk);$('#s-hide').setAttribute('aria-pressed',hideMk);$('#s-focus').classList.toggle('on',focus);$('#s-focus').setAttribute('aria-pressed',focus);const cp=LS.get('compact',false);$('#s-compact').classList.toggle('on',cp);$('#s-compact').setAttribute('aria-pressed',cp)};vw();$('#s-compact').onclick=()=>{LS.set('compact',!LS.get('compact',false));vw()};
  $('#s-hide').onclick=()=>{toggleHide();vw()};$('#s-focus').onclick=()=>{toggleFocus();vw()};
  $('#fontpick').onclick=e=>{const b=e.target.closest('button[data-font]');if(b){setFont(b.dataset.font);fp()}};
  $('#s-out').onclick=()=>{try{if(auth&&window.google&&google.accounts)google.accounts.oauth2.revoke(auth.t,()=>{})}catch(e){}auth=null;LS.del('auth');renderSettings();needAuth();flash('Afgemeld')};
