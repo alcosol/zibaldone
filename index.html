@@ -165,7 +165,7 @@ let tag=null,cfg=LS.get('cfg',{}),notes=LS.get('notes',[]),cur=null,q='',focus=L
 const CLIENT_ID='944670607121-bg0sthlffrqt0flgh9re5qp8e8nqqifo.apps.googleusercontent.com',SCOPE='https://www.googleapis.com/auth/drive.file',API='https://www.googleapis.com/drive/v3/files',UP='https://www.googleapis.com/upload/drive/v3/files',FIELDS='id,name,modifiedTime,version,trashed,webViewLink,appProperties,size';
 let auth=LS.get('auth',null),tc=null,afterAuth=null;
 notes.forEach(n=>{n.saving=false;n.again=false;n.busy=false});
-const VER='2026-11-30z';
+const VER='2026-11-30zb';
 let logBuf=LS.get('log',[]),lT=null;
 let logDirty=false,logPushed=0,logBusy=false;
 function log(k,m,key){logDirty=true;const L=logBuf[logBuf.length-1];m=String(m).slice(0,300);if(key&&L&&L[3]===key&&Date.now()-L[0]<6e5){L[0]=Date.now();L[2]=m;L[4]=(L[4]||1)+1}else logBuf.push(key?[Date.now(),k,m,key]:[Date.now(),k,m]);if(logBuf.length>300)logBuf.splice(0,logBuf.length-300);if(!lT)lT=setTimeout(saveLog,800)}
@@ -293,7 +293,8 @@ async function doRefresh(){
    const p=f.appProperties||{},pin=p.zibPin==='1',co=p.zibConflictOf||null;
    if(!n){nNew++;notes.push({k:uid(),fid:f.id,name:f.name,text:null,base:null,ver:f.version,mtime:f.modifiedTime,t:0,dirty:false,pin,conflictOf:co});continue}
    n.conflictOf=co;if(n.pinDirty){if(!n.pinBusy)syncPin(n)}else if(!n.pinBusy)n.pin=pin;
-   if(n.ver!==f.version&&!n.dirty&&!n.saving&&n!==cur){nUpd++;n.text=null;n.base=null;n.ver=f.version;n.mtime=f.modifiedTime;n.name=f.name;n.t=0}}
+   if(n.ver!==f.version&&f.modifiedTime===n.mtime&&n.base!=null&&(f.size==null||+f.size===new TextEncoder().encode(n.base).length))n.ver=f.version;
+   else if(n.ver!==f.version&&!n.dirty&&!n.saving&&n!==cur){nUpd++;n.text=null;n.base=null;n.ver=f.version;n.mtime=f.modifiedTime;n.name=f.name;n.t=0}}
   if(!files.partial)notes=notes.filter(n=>!n.fid||seen.has(n.fid)||n.dirty||n===cur);
   log('sync',files.length+' bestanden, '+nNew+' nieuw, '+nUpd+' elders gewijzigd, '+(before+nNew-notes.length)+' weg'+(files.partial?', lijst onvolledig':'')+', '+notes.filter(n=>n.dirty).length+' te bewaren');
   persist();lastSync=Date.now();if(!cur){status('');rows()}else renderNote();preload();
@@ -505,20 +506,20 @@ const SIC={share:'<path d="M12 3.5v11M8 7.5l4-4 4 4M6.5 11H5.5v9h13v-9h-1"/>',
  sync:'<path d="M19.5 12a7.5 7.5 0 0 1-13.4 4.6M4.5 12a7.5 7.5 0 0 1 13.4-4.6M18.2 3.8v3.8h-3.8M5.8 20.2v-3.8h3.8"/>',
  gear:'<path d="M4 7.5h9M17.5 7.5H20M4 16.5h2.5M11 16.5h9"/><circle cx="15.2" cy="7.5" r="2.2"/><circle cx="8.8" cy="16.5" r="2.2"/>'};
 const sic=k=>(AIC[k]||`<svg viewBox="0 0 24 24">${SIC[k]}</svg>`).replace('<svg ','<svg aria-hidden="true" ');
-function openStrip(fill,kind){const st=$('#strip'),b=$('#bar'),mo=$('#b-more');st.style.top=b.offsetTop+'px';st.style.height=b.offsetHeight+'px';$('#strip-in').style.paddingRight=mo?Math.max(8,Math.round(b.getBoundingClientRect().right-mo.getBoundingClientRect().left+4))+'px':'8px';st.dataset.k=kind||'';st.hidden=false;const m=$('#b-more');if(m)m.classList.toggle('on',!kind);fill($('#strip-in'));st.classList.remove('in');void st.offsetWidth;st.classList.add('in')}
-function closeStrip(){const st=$('#strip');if(st.hidden)return;const m=$('#b-more');if(m)m.classList.remove('on');const inp=st.querySelector('input');if(inp){inp.onblur=null;inp.blur()}st.hidden=true;st.dataset.k='';$('#strip-in').innerHTML=''}
+function openStrip(fill,kind){const st=$('#strip'),b=$('#bar'),mo=$('#b-more');st.style.top=b.offsetTop+'px';st.style.height=b.offsetHeight+'px';$('#strip-in').style.paddingRight=mo?Math.max(8,Math.round(b.getBoundingClientRect().right-mo.getBoundingClientRect().left+4))+'px':'8px';st.dataset.k=kind||'';st.hidden=false;const m=$('#b-more');if(m){m.innerHTML=AIC.x;m.setAttribute('aria-label','Sluiten')}fill($('#strip-in'));st.classList.remove('in');void st.offsetWidth;st.classList.add('in')}
+function closeStrip(){const st=$('#strip');if(st.hidden)return;const m=$('#b-more');if(m){m.innerHTML=ic('more');m.setAttribute('aria-label','Meer')}const inp=st.querySelector('input');if(inp){inp.onblur=null;inp.blur()}st.hidden=true;st.dataset.k='';$('#strip-in').innerHTML=''}
 function iconStrip(items){openStrip(h=>{h.innerHTML='<div class="acts-s">'+items.map((it,i)=>`<button data-i="${i}" class="btn${it.on?' on':''}${it.cls?' '+it.cls:''}" aria-label="${esc(it.label)}"${it.on!=null?` aria-pressed="${!!it.on}"`:''}>${sic(it.ic)}</button>`).join('')+'</div>';
  h.firstChild.onclick=e=>{const b=e.target.closest('button[data-i]');if(!b)return;const it=items[+b.dataset.i];
   if(it.sure){if(b.classList.contains('sure')){closeStrip();it.act();return}b.classList.add('sure');b.textContent=it.sure;setTimeout(()=>{if(b.isConnected&&b.classList.contains('sure')){b.classList.remove('sure');b.innerHTML=sic(it.ic)}},3000);return}
   if(it.keep){it.act();b.classList.toggle('on');b.setAttribute('aria-pressed',b.classList.contains('on'));return}closeStrip();it.act()}})}
-function listStrip(){if(!$('#strip').hidden){if($('#strip').dataset.k==='search')endSearch();else{closeStrip();return}}const cp=LS.get('compact',false);iconStrip([
+function listStrip(){if(!$('#strip').hidden){if($('#strip').dataset.k==='search')endSearch();else closeStrip();return}const cp=LS.get('compact',false);iconStrip([
  {ic:'rows',label:'Compacte weergave',on:cp,keep:1,act:()=>{LS.set('compact',!LS.get('compact',false));rows()}},{ic:'sync',label:'Drive nakijken',act:()=>{status('Drive nakijken…');refresh()}},{ic:'gear',label:'Instellingen',act:renderSettings}])}
-function searchStrip(foc){openStrip(h=>{h.innerHTML=`<div class="sbar"><input type="search" id="q" placeholder="Zoeken" aria-label="Zoeken" autocomplete="off" enterkeyhint="search"><button class="btn" id="q-x" aria-label="Zoeken sluiten">${AIC.x}</button></div>`;
+function searchStrip(foc){openStrip(h=>{h.innerHTML=`<div class="sbar"><input type="search" id="q" placeholder="Zoeken" aria-label="Zoeken" autocomplete="off" enterkeyhint="search"></div>`;
  const qi=$('#q');qi.value=q;qi.oninput=()=>{q=qi.value;rows()};qi.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();qi.blur()}else if(e.key==='Escape'){e.stopPropagation();endSearch()}};
- $('#q-x').onclick=endSearch;if(foc)qi.focus()},'search')}
+ if(foc)qi.focus()},'search')}
 function endSearch(){q='';closeStrip();rows()}
 function filterTags(){openStrip(h=>tagBar(h,{first:`<button data-all class="${tag?'':'on'}">Alle</button>`,has:()=>tag?[tag]:[],tags:()=>allTags().map(([g])=>g),
- toggle:(g,on)=>{tag=on?g:null;q='';rows()},all:()=>{tag=null;rows()},done:closeStrip}),'tags')}
+ toggle:(g,on)=>{tag=on?g:null;q='';rows()},all:()=>{tag=null;rows()},done:closeStrip,noOk:1}),'tags')}
 function openActs(li){if(!li||li.classList.contains('open'))return;closeActs(true);li.classList.add('open')}
 function closeActs(keep){document.querySelectorAll('#rows li.open').forEach(li=>{li.classList.remove('open');const d=li.querySelector('.sure');if(d){d.classList.remove('sure');d.innerHTML=AIC.del}});if(pendRows&&!keep)rows()}
 let sureT=null;
@@ -689,7 +690,7 @@ $('.st').addEventListener('click',e=>{if(!cur||!ed||e.target.closest('button'))r
  const end=(e,cancel)=>{if(sx==null)return;const t=e.changedTouches[0]||{clientX:sx,clientY:sy},dx=t.clientX-sx,dy=t.clientY-sy;
   if(U&&U.dir==='u')settleU(U);
   else if(P&&P.dir==='v')settle(P.s>=1);
-  else if(!cancel&&dx>90&&dx>Math.abs(dy)*2&&$('#b-back')&&!(e.target.closest&&e.target.closest('.tb-in'))){$('#b-back').click()}
+  else if(!cancel&&dx>90&&dx>Math.abs(dy)*2&&$('#b-back')&&getSelection().isCollapsed&&!(e.target.closest&&e.target.closest('.tb-in'))){$('#b-back').click()}
   sx=sy=null;P=null;U=null};
  m.addEventListener('touchend',e=>end(e),{passive:true});m.addEventListener('touchcancel',e=>end(e,true),{passive:true});}
 {const marginTask=e=>{if(!hideMk)return null;const p=e.touches?e.touches[0]:e,eb=ed.getBoundingClientRect();if(p.clientX>eb.left+34)return null;
@@ -825,6 +826,11 @@ log('start','versie '+VER+', '+(navigator.onLine?'online':'offline')+', '+(docum
 renderList();
 if(valid())refresh();else needAuth(refresh);
 if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
+let verT=0;async function checkVer(){if(location.protocol!=='https:'||!navigator.onLine||Date.now()-verT<3e5)return;verT=Date.now();
+ try{const t=await (await fetch('./index.html',{cache:'no-store'})).text(),v=(t.match(/const VER='([^']+)'/)||[])[1];if(!v||v===VER)return;
+  log('versie','nieuw beschikbaar: '+v);let tried='';try{tried=sessionStorage.getItem('zibRl')||''}catch(_){}
+  if(!cur&&!notes.some(n=>n.saving)&&tried!==v){try{sessionStorage.setItem('zibRl',v)}catch(_){}persistNow();location.reload()}else status('Nieuwe versie beschikbaar.',false,()=>{flush();persistNow();location.reload()},'Herladen')}catch(e){}}
+checkVer();document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkVer()});
 }
 </script>
 </body>

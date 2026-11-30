@@ -1,5 +1,5 @@
 // Zibaldone service worker: lets the app open without a network.
-// App files: network first (updates arrive at once), cached copy when offline or slow.
+// App files: network first, always revalidated with the server (updates arrive at once), cached copy when offline or slow.
 // Fonts: cache first. Google Drive and sign-in are never cached.
 const APP = 'zib-app-v1', FONTS = 'zib-fonts';
 const SHELL = ['./', './index.html', './manifest.webmanifest', './icon-180.png', './icon-192.png'];
@@ -23,7 +23,7 @@ self.addEventListener('fetch', e => {
   const u = new URL(r.url);
   if (u.origin === location.origin) {
     e.respondWith(
-      Promise.race([fetch(r), timeout(4000)])
+      Promise.race([fetch(r.url, { cache: 'no-cache', credentials: 'same-origin' }), timeout(4000)])
         .then(res => {
           if (res.ok) { const copy = res.clone(); caches.open(APP).then(c => c.put(r, copy)); }
           return res;
