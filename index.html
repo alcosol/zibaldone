@@ -164,7 +164,7 @@ let tag=null,cfg=LS.get('cfg',{}),notes=LS.get('notes',[]),cur=null,q='',focus=L
 const CLIENT_ID='944670607121-bg0sthlffrqt0flgh9re5qp8e8nqqifo.apps.googleusercontent.com',SCOPE='https://www.googleapis.com/auth/drive.file',API='https://www.googleapis.com/drive/v3/files',UP='https://www.googleapis.com/upload/drive/v3/files',FIELDS='id,name,modifiedTime,version,trashed,webViewLink,appProperties';
 let auth=LS.get('auth',null),tc=null,afterAuth=null;
 notes.forEach(n=>{n.saving=false;n.again=false;n.busy=false});
-const VER='2026-11-30j';
+const VER='2026-11-30k';
 let logBuf=LS.get('log',[]),lT=null;
 let logDirty=false,logPushed=0,logBusy=false;
 function log(k,m,key){logDirty=true;const L=logBuf[logBuf.length-1];m=String(m).slice(0,300);if(key&&L&&L[3]===key&&Date.now()-L[0]<6e5){L[0]=Date.now();L[2]=m;L[4]=(L[4]||1)+1}else logBuf.push(key?[Date.now(),k,m,key]:[Date.now(),k,m]);if(logBuf.length>300)logBuf.splice(0,logBuf.length-300);if(!lT)lT=setTimeout(saveLog,800)}
@@ -352,7 +352,7 @@ function openDrawer(){const d=$('#drw');if(!cur||!ed)return;d.hidden=false;const
  const fmtD=t=>new Date(t).toLocaleString('nl-BE',{weekday:'short',day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});
  h.innerHTML='<div class="dr-tags"></div>'+(l.length?'<p class="dr-bl">Gelinkt vanuit: '+l.map((x,i)=>`<button data-i="${i}">${esc(titleOf(x))}</button>`).join(', ')+'</p>':'<p class="dr-bl">Nog geen links naar deze notitie.</p>')+
   (n.conflictOf?'<p class="dr-m dr-warn">Conflict met het origineel · <button data-a="cmp">Vergelijken</button></p>':'')+
-  (n.fid?`<p class="dr-m">Gewijzigd ${esc(fmtD(n.mtime||n.t))} · <button data-a="hist">Eerdere versies</button></p><p class="dr-m">${esc(cfg.name||'Zibaldone')} › ${esc(n.name||fname(n.text))} · <a href="https://drive.google.com/file/d/${encodeURIComponent(n.fid)}/view" target="_blank" rel="noopener">Openen in Drive</a></p>`:'<p class="dr-m">Nog niet in Drive bewaard.</p>');
+  (n.fid?`<p class="dr-m">Gewijzigd ${esc(fmtD(n.mtime||n.t))} · <button data-a="hist">Eerdere versies</button></p><p class="dr-m">${esc(cfg.name||'Zibaldone')} › ${esc(n.name||fname(n.text))} · <a href="https://drive.google.com/file/d/${encodeURIComponent(n.fid)}/view" target="_blank" rel="noopener">Tonen in Drive</a></p>`:'<p class="dr-m">Nog niet in Drive bewaard.</p>');
  h.onclick=e=>{const b=e.target.closest('[data-a]');if(!b)return;closeDrawer();if(b.dataset.a==='hist')versions(n);else compare(n)};
  tagBar(h.firstChild,{add:true,has:()=>tagsOf(n.text),tags:()=>allTags().map(([g])=>g),toggle:(g,on)=>{if(n===cur&&ed){const t=withTag(cur.text,g,on);if(t!==cur.text){cur.text=t;render(t);touched(false,1)}}},done:closeDrawer});
  h.querySelector('.dr-bl').onclick=e=>{const t=e.target.closest('button');if(!t)return;const x=l[+t.dataset.i];closeDrawer();flush();navStack.push(cur);openNote(x)}}
@@ -785,7 +785,7 @@ function renderSettings(){
  <div class="stack"><button class="btn out" id="s-copy">Kopiëren</button><button class="btn out" id="s-clear">Wissen</button></div>
  <h2>Laatste antwoord van Drive</h2><pre id="s-raw"></pre><p>Versie ${VER}</p></div>`;
  slide(1);const f=$('#s-folder');f.textContent=cfg.folder?(cfg.name||'Zibaldone')+' in Mijn Drive.':'Nog geen map. Die wordt aangemaakt bij de eerste aanmelding.';
- if(cfg.url&&/^https:\/\//.test(cfg.url)){f.append(' ');const a=document.createElement('a');a.href=cfg.url;a.target='_blank';a.rel='noopener';a.textContent='Openen in Drive';a.style.color='var(--blue)';f.appendChild(a)}
+ if(cfg.url&&/^https:\/\//.test(cfg.url)){f.append(' ');const a=document.createElement('a');a.href=cfg.url;a.target='_blank';a.rel='noopener';a.textContent='Tonen in Drive';a.style.color='var(--blue)';f.appendChild(a)}
  $('#s-auth').textContent=valid()?'Aangemeld'+(LS.get('who','')?' als '+LS.get('who',''):'')+'. Na een uur vernieuwt de aanmelding vanzelf bij je volgende tik.':'Niet aangemeld.';
  $('#s-raw').textContent=lastRaw||'Nog geen oproep in deze sessie.';
  const sl=$('#s-log');sl.textContent=fmtLog()||'Nog leeg.';sl.scrollTop=sl.scrollHeight;
