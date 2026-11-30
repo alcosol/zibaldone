@@ -89,7 +89,7 @@ input[type=search],input[type=text]{width:100%;height:40px;font:var(--wb,350) 16
 .rows .p{display:flex;align-items:center;gap:5px;font-size:15px;color:var(--mute);white-space:nowrap;overflow:hidden;margin-top:2px;min-height:1.4em}
 .dot{display:inline-block;width:5px;height:5px;border-radius:3px;background:var(--faint);margin-left:6px;vertical-align:middle}
 .empty{padding:40px 0;color:var(--faint);font-size:15px}
-.bl{padding:6px 0 30vh 30px;margin-top:8px;position:relative}.bl::before{content:'';position:absolute;left:30px;right:0;top:0;height:1px;background:var(--line)}.bl p{font-size:14px;color:var(--faint);margin:14px 0 4px}.bl button{display:block;text-align:left;color:var(--blue);font-size:15px;padding:7px 0}.ed:has(+.bl:not([hidden])){padding-bottom:24px;min-height:30vh}.ed.focus+.bl{display:none}
+.bl{padding:0 0 30vh 30px}.bl p{font-size:14px;line-height:1.5;color:var(--faint);margin:0}.bl button{color:var(--soft);font-size:14px;padding:6px 0}.ed:has(+.bl:not([hidden])){padding-bottom:24px;min-height:30vh}.ed.focus+.bl{display:none}
 .ed{font-size:17px;line-height:1.6;outline:none;padding:20px 0 30vh 30px;min-height:60vh;white-space:pre-wrap;overflow-wrap:anywhere;caret-color:var(--blue)}
 .ln{position:relative;min-height:1.6em}.h1{font-size:21px;line-height:1.4;font-weight:600}.h2{font-size:18px;line-height:1.5;font-weight:600;padding-top:6px}.h3{font-weight:600;padding-top:4px}
 .hang{display:inline-block;width:30px;margin-left:-30px;font-size:17px;font-weight:var(--wb,350);white-space:pre}
@@ -163,7 +163,7 @@ let tag=null,cfg=LS.get('cfg',{}),notes=LS.get('notes',[]),cur=null,q='',focus=L
 const CLIENT_ID='944670607121-bg0sthlffrqt0flgh9re5qp8e8nqqifo.apps.googleusercontent.com',SCOPE='https://www.googleapis.com/auth/drive.file',API='https://www.googleapis.com/drive/v3/files',UP='https://www.googleapis.com/upload/drive/v3/files',FIELDS='id,name,modifiedTime,version,trashed,webViewLink,appProperties';
 let auth=LS.get('auth',null),tc=null,afterAuth=null;
 notes.forEach(n=>{n.saving=false;n.again=false;n.busy=false});
-const VER='2026-11-30a';
+const VER='2026-11-30b';
 let logBuf=LS.get('log',[]),lT=null;
 let logDirty=false,logPushed=0,logBusy=false;
 function log(k,m,key){logDirty=true;const L=logBuf[logBuf.length-1];m=String(m).slice(0,300);if(key&&L&&L[3]===key&&Date.now()-L[0]<6e5){L[0]=Date.now();L[2]=m;L[4]=(L[4]||1)+1}else logBuf.push(key?[Date.now(),k,m,key]:[Date.now(),k,m]);if(logBuf.length>300)logBuf.splice(0,logBuf.length-300);if(!lT)lT=setTimeout(saveLog,800)}
@@ -346,7 +346,7 @@ function relink(n){if(n.text==null)return[];const nt=titleOf(n),old=n.lt;n.lt=nt
  return ps}
 function backlinks(n){const t=titleOf(n);if(t==='Naamloos')return[];const re=wlRe(t);return notes.filter(x=>x!==n&&x.text!=null&&(re.lastIndex=0,re.test(x.text)))}
 function fillBl(){const b=$('#bl');if(!b||!cur)return;const l=backlinks(cur);b.hidden=!l.length;
- b.innerHTML=l.length?'<p>Gelinkt vanuit</p>'+l.map((x,i)=>`<button data-i="${i}">${esc(titleOf(x))}</button>`).join(''):'';
+ b.innerHTML=l.length?'<p>Gelinkt vanuit: '+l.map((x,i)=>`<button data-i="${i}">${esc(titleOf(x))}</button>`).join(', ')+'</p>':'';
  b.onclick=e=>{const t=e.target.closest('button');if(!t)return;const x=l[+t.dataset.i];flush();navStack.push(cur);openNote(x)}}
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'){flush();persistNow();pushLog(true)}else if(!cur&&Date.now()-lastSync>30000)refresh()});
 
