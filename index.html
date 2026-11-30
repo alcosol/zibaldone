@@ -42,7 +42,7 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--blue);outline-o
 .btn svg .dot{fill:currentColor;stroke:none}
 .bar .btn{width:40px;padding:0}#b-back{width:auto;padding:0 10px}
 @keyframes zb{50%{opacity:0}}@media (prefers-reduced-motion:reduce){.brand i{animation:none}}
-.sug{flex:none;background:var(--bg);border-top:1px solid var(--rule)}.sug[hidden]{display:none}.sug .wrap{display:flex;gap:8px;overflow-x:auto;padding-top:8px;padding-bottom:8px;scrollbar-width:none}.sug .wrap::-webkit-scrollbar{display:none}.sug .ud{margin-left:auto;display:flex;gap:4px;flex:none}.sug .ud button{width:40px;padding:0;display:grid;place-items:center;background:none;color:var(--soft)}.sug .ud button:disabled{opacity:.3}.sug .ud svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.sug{flex:none;background:var(--bg);border-top:1px solid var(--rule)}.sug[hidden]{display:none}.sug .wrap{display:flex;gap:8px;overflow-x:auto;padding-top:8px;padding-bottom:8px;scrollbar-width:none}.sug .wrap::-webkit-scrollbar{display:none}.btn.ud[hidden]{display:none}.btn.ud:disabled{opacity:.3}.kb .bar .btn{width:38px;min-width:38px}
 .sug button{flex:none;min-height:34px;padding:0 12px;border-radius:8px;background:var(--tint);color:var(--ink);font-size:15px}
 .rows .p .pp{flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis}.rows .p .pp:empty{display:none}
 .rows.compact button{padding:14px 0}.rows.compact .t>span:first-child{flex:1;min-width:0;display:flex;align-items:baseline}.rows.compact .tt{flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.rows.compact .ex{flex:1 1 0;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.rows.compact .t>span:last-child{flex:none}.rows .ex{font-weight:var(--wb,350);color:var(--faint);font-size:15px;margin-left:.5em}
@@ -165,7 +165,7 @@ let tag=null,cfg=LS.get('cfg',{}),notes=LS.get('notes',[]),cur=null,q='',focus=L
 const CLIENT_ID='944670607121-bg0sthlffrqt0flgh9re5qp8e8nqqifo.apps.googleusercontent.com',SCOPE='https://www.googleapis.com/auth/drive.file',API='https://www.googleapis.com/drive/v3/files',UP='https://www.googleapis.com/upload/drive/v3/files',FIELDS='id,name,modifiedTime,version,trashed,webViewLink,appProperties,size';
 let auth=LS.get('auth',null),tc=null,afterAuth=null;
 notes.forEach(n=>{n.saving=false;n.again=false;n.busy=false});
-const VER='2026-11-30v';
+const VER='2026-11-30w';
 let logBuf=LS.get('log',[]),lT=null;
 let logDirty=false,logPushed=0,logBusy=false;
 function log(k,m,key){logDirty=true;const L=logBuf[logBuf.length-1];m=String(m).slice(0,300);if(key&&L&&L[3]===key&&Date.now()-L[0]<6e5){L[0]=Date.now();L[2]=m;L[4]=(L[4]||1)+1}else logBuf.push(key?[Date.now(),k,m,key]:[Date.now(),k,m]);if(logBuf.length>300)logBuf.splice(0,logBuf.length-300);if(!lT)lT=setTimeout(saveLog,800)}
@@ -424,11 +424,12 @@ function back(){flush();navDir=-1;if(cur&&!cur.fid&&blank(cur.text))notes=notes.
 
 async function openNote(n,caret){
  cur=n;
- bar(`<button class="btn" id="b-back" aria-label="Terug naar notities">${ic('back')}</button><span style="flex:1"></span>
+ bar(`<button class="btn" id="b-back" aria-label="Terug naar notities">${ic('back')}</button><button class="btn ud" id="b-undo" aria-label="Ongedaan maken" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 7 4.5 11.5 9 16"/><path d="M5 11.5h9a5 5 0 0 1 0 10h-2"/></svg></button><button class="btn ud" id="b-redo" aria-label="Opnieuw" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 7 4.5 4.5L15 16"/><path d="M19 11.5h-9a5 5 0 0 0 0 10h2"/></svg></button><span style="flex:1"></span>
 <button class="btn f" data-f="head" aria-label="Kop">${ic('head')}</button><button class="btn f" data-f="bold" aria-label="Vet">${ic('bold')}</button><button class="btn f" data-f="italic" aria-label="Cursief">${ic('italic')}</button><button class="btn f" data-f="list" aria-label="Lijst">${ic('list')}</button><button class="btn f" data-f="task" aria-label="Taak">${ic('task')}</button>
 <button class="btn" id="b-more" aria-label="Meer">${ic('more')}</button>`);
  $('#b-back').onclick=back;
  $('#b-more').onclick=noteStrip;
+ for(const [id,d] of [['#b-undo',-1],['#b-redo',1]]){const b=$(id);b.onpointerdown=e=>e.preventDefault();b.onclick=()=>{undo(d);updUndo()}}
  $('#view').innerHTML='<div class="ed" id="ed" contenteditable="false" spellcheck="true" autocapitalize="sentences"></div>';slide(navDir||1);
  ed=$('#ed');ed.classList.toggle('focus',focus);ed.classList.toggle('hidemk',hideMk);
  if(n.text==null){ed.textContent='Laden…';
@@ -595,6 +596,7 @@ function linksIn(line){const r=[];
  for(const m of line.matchAll(/\[([^\]\n]+)\]\(([^)\s]+)\)/g))if(line[m.index-1]!=='[')r.push({a:m.index,z:m.index+m[0].length,u:m[2],l:m[1]});
  for(const m of line.matchAll(LINKRE)){if(!okLink(m[2]))continue;const a=m.index+m[1].length;r.push({a,z:a+m[2].length,u:hrefOf(m[2]),l:m[2].replace(/^https?:\/\/(www\.)?/,'')})}
  return r}
+function updUndo(){const u=$('#b-undo'),r=$('#b-redo');if(!u)return;const on=!!ed&&document.activeElement===ed&&document.body.classList.contains('kb');u.hidden=!on;u.disabled=!(hi>0);r.hidden=!on||!(hi<hist.length-1)}
 function suggest(){const box=$('#sug'),S=ed&&document.activeElement===ed?getSel():null;let items=[];sugAt=null;
  if(S&&S[0]===S[1]){const t=readText(),c0=S[0],a=t.lastIndexOf('\n',c0-1)+1,e0=t.indexOf('\n',c0),e=e0<0?t.length:e0,before=t.slice(a,c0);let m;
   if(m=before.match(/\[\[([^\[\]\n]*)$/)){const q=m[1].toLowerCase().trim(),own=titleOf(cur).toLowerCase(),rest=t.slice(c0,e),j=rest.indexOf(']]'),k=rest.indexOf('[[');
@@ -605,12 +607,12 @@ function suggest(){const box=$('#sug'),S=ed&&document.activeElement===ed?getSel(
    sugAt=[c0-p.length,c0];items=Object.keys(c).filter(g=>g.startsWith(p)&&g!==p).sort((x,y)=>c[y]-c[x]||x.localeCompare(y,'nl')).slice(0,8).map(g=>`<button data-g="${esc(g)}">#${esc(g)}</button>`)}
   if(!items.length){const L=linksIn(t.slice(a,e)).find(x=>c0-a>x.a&&c0-a<x.z);
    if(L)items=[`<button data-o="${esc(L.w?'w:'+L.w:'u:'+L.u)}">${L.w?(noteTitled(L.w)?'→ ':'+ ')+esc(L.w):'↗ '+esc((L.l||L.u.replace(/^https?:\/\/(www\.)?/,'')).slice(0,40))}</button>`]}}
- const ud=ed&&document.activeElement===ed&&document.body.classList.contains('kb')&&(hi>0||hi<hist.length-1)?`<span class="ud"><button data-u="-1" aria-label="Ongedaan maken"${hi>0?'':' disabled'}><svg viewBox="0 0 24 24"><path d="M9 7 4.5 11.5 9 16"/><path d="M5 11.5h9a5 5 0 0 1 0 10h-2"/></svg></button><button data-u="1" aria-label="Opnieuw"${hi<hist.length-1?'':' disabled'}><svg viewBox="0 0 24 24"><path d="m15 7 4.5 4.5L15 16"/><path d="M19 11.5h-9a5 5 0 0 0 0 10h2"/></svg></button></span>`:'';
- if(!items.length&&!ud){box.hidden=true;return}
- $('#sug-in').innerHTML=items.join('')+ud;const was=box.hidden;box.hidden=false;if(was&&typeof caretIntoView==='function')caretIntoView()}
+ updUndo();
+ if(!items.length){box.hidden=true;return}
+ $('#sug-in').innerHTML=items.join('');const was=box.hidden;box.hidden=false;if(was&&typeof caretIntoView==='function')caretIntoView()}
 {let sx=0;$('#sug').addEventListener('pointerdown',e=>{e.preventDefault();sx=e.clientX});
 $('#sug').addEventListener('pointerup',e=>{if(Math.abs(e.clientX-sx)<8)pick(e)});$('#sug').addEventListener('click',e=>{if(e.detail===0)pick(e)})}
-function pick(e){const b=e.target.closest('#sug button');if(!b||!ed)return;if(b.dataset.u){if(!b.disabled){undo(+b.dataset.u);suggest()}return}$('#sug').hidden=true;
+function pick(e){const b=e.target.closest('#sug button');if(!b||!ed)return;$('#sug').hidden=true;
  if(b.dataset.o){const v=b.dataset.o;sugAt=null;follow(v[0]==='w'?{w:v.slice(2),make:1}:{u:v.slice(2)});return}
  if(!sugAt)return;const[a,z]=sugAt,t=readText();sugAt=null;
  if(b.dataset.w!=null){const ins=b.dataset.w+']]';setText(t.slice(0,a)+ins+t.slice(z),a+ins.length,null,1);return}
