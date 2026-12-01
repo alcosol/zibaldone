@@ -205,7 +205,7 @@ let tag=null,cfg=LS.get('cfg',{}),notes=LS.get('notes',[]),cur=null,q='',hideMk=
 const CLIENT_ID='944670607121-bg0sthlffrqt0flgh9re5qp8e8nqqifo.apps.googleusercontent.com',SCOPE='https://www.googleapis.com/auth/drive.file',API='https://www.googleapis.com/drive/v3/files',UP='https://www.googleapis.com/upload/drive/v3/files',FIELDS='id,name,modifiedTime,version,trashed,webViewLink,appProperties,size';
 let auth=LS.get('auth',null),tc=null,afterAuth=null;
 notes.forEach(n=>{n.saving=false;n.again=false;n.busy=false});
-const VER='2026-12-01q';
+const VER='2026-12-01r';
 let logBuf=LS.get('log',[]),lT=null;
 let logDirty=false,logPushed=0,logBusy=false;
 function log(k,m,key){logDirty=true;const L=logBuf[logBuf.length-1];m=String(m).slice(0,300);if(key&&L&&L[3]===key&&Date.now()-L[0]<6e5){L[0]=Date.now();L[2]=m;L[4]=(L[4]||1)+1}else logBuf.push(key?[Date.now(),k,m,key]:[Date.now(),k,m]);if(logBuf.length>300)logBuf.splice(0,logBuf.length-300);if(!lT)lT=setTimeout(saveLog,800)}
@@ -673,7 +673,7 @@ function pos(o){const kids=ed.childNodes;let i=0;for(;i<kids.length;i++){const L
    return[n,o]}
   o-=n.length}
  return last?[last,last.length]:[el,0]}
-function setSel(a,b){if(!ed.childNodes.length)return;const r=document.createRange(),p=pos(a);r.setStart(p[0],p[1]);if(b!=null&&b!==a){const q2=pos(b);r.setEnd(q2[0],q2[1])}else r.collapse(true);const s=getSelection();s.removeAllRanges();s.addRange(r);mark();caretIntoView()}
+function setSel(a,b){if(!ed.childNodes.length)return;const p=pos(a),q2=b!=null&&b!==a?pos(b):p,s=getSelection();try{s.setBaseAndExtent(p[0],p[1],q2[0],q2[1])}catch(e){const r=document.createRange();r.setStart(p[0],p[1]);r.setEnd(q2[0],q2[1]);s.removeAllRanges();s.addRange(r)}mark();caretIntoView()}
 let sugAt=null;
 function linksIn(line){const r=[];
  for(const m of line.matchAll(/\[\[([^\[\]\n]+)\]\]/g))r.push({a:m.index,z:m.index+m[0].length,w:m[1].trim()});
@@ -731,7 +731,7 @@ function fmtAt(T,a){const ls=T.lastIndexOf('\n',a-1)+1,le=(T.indexOf('\n',a)+1||
 function fmtBtns(){const bb=document.querySelector('.btn.f[data-f=bold]'),bi=document.querySelector('.btn.f[data-f=italic]');if(!bb||!bi)return;
  const s=ed&&document.activeElement===ed&&getSel(),f=s&&s[0]===s[1]?fmtAt(readText(),s[0]):{};bb.classList.toggle('on',!!f.b&&s[0]<=f.b[1]);bi.classList.toggle('on',!!f.i&&s[0]<=f.i[1])}
 function wrap(mk){const s=getSel();if(!s)return;let[a,b]=s;const t=readText(),L=mk.length;
- if(a===b){const sp=fmtAt(t,a)[mk==='**'?'b':'i'];if(sp&&a===sp[1]&&sp[1]>sp[0]){if(document.activeElement!==ed)ed.focus({preventScroll:true});setSel(sp[2],sp[2]);fmtSel=[sp[2],sp[2]];fmtBtns();log('opmaak','uitstappen, focus '+(document.activeElement===ed?'ja':'nee'));return}}
+ if(a===b){const sp=fmtAt(t,a)[mk==='**'?'b':'i'];if(sp&&a===sp[1]&&sp[1]>sp[0]){if(document.activeElement!==ed)ed.focus({preventScroll:true});setSel(sp[2],sp[2]);fmtSel=[sp[2],sp[2]];fmtBtns();log('opmaak','uitstappen, focus '+(document.activeElement===ed?'ja':'nee'));setTimeout(()=>log('opmaak','na uitstappen: focus '+(document.activeElement===ed?'ja':'nee')+', toetsenbord '+(document.body.classList.contains('kb')?'open':'dicht')),600);return}}
  if(a===b){const w=wordAt(t,a);if(w){[a,b]=w}}
  const lone=mk==='*'?(t[a-L-1]!=='*'&&t[b+L]!=='*'):true;
  if(a>=L&&t.slice(a-L,a)===mk&&t.slice(b,b+L)===mk&&lone){setText(t.slice(0,a-L)+t.slice(a,b)+t.slice(b+L),a-L,b-L,1);return}
