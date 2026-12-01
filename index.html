@@ -112,6 +112,7 @@ input[type=search],input[type=text]{width:100%;height:40px;font:var(--wb,350) 16
 .wide .rows li.sel>button .t>span:first-child{color:var(--blue)}
 .wide .rows li.sel{background:var(--tint);box-shadow:-12px 0 0 var(--tint),12px 0 0 var(--tint)}
 .lst .wrap{justify-content:center}
+#lmain{scrollbar-gutter:stable}#lp .bar .wrap{padding-right:calc(7px + var(--sg,0px))}#lp .bar .wrap::after{right:calc(18px + var(--sg,0px))}
 .blank{height:100%;display:flex;align-items:center;justify-content:center}
 .blank .plus{width:96px;height:96px;border:0;background:none;color:var(--line);cursor:pointer;border-radius:50%;transition:color .15s}
 .blank .plus:hover{color:var(--blue)}
@@ -198,7 +199,7 @@ let tag=null,cfg=LS.get('cfg',{}),notes=LS.get('notes',[]),cur=null,q='',focus=L
 const CLIENT_ID='944670607121-bg0sthlffrqt0flgh9re5qp8e8nqqifo.apps.googleusercontent.com',SCOPE='https://www.googleapis.com/auth/drive.file',API='https://www.googleapis.com/drive/v3/files',UP='https://www.googleapis.com/upload/drive/v3/files',FIELDS='id,name,modifiedTime,version,trashed,webViewLink,appProperties,size';
 let auth=LS.get('auth',null),tc=null,afterAuth=null;
 notes.forEach(n=>{n.saving=false;n.again=false;n.busy=false});
-const VER='2026-12-01c';
+const VER='2026-12-01d';
 let logBuf=LS.get('log',[]),lT=null;
 let logDirty=false,logPushed=0,logBusy=false;
 function log(k,m,key){logDirty=true;const L=logBuf[logBuf.length-1];m=String(m).slice(0,300);if(key&&L&&L[3]===key&&Date.now()-L[0]<6e5){L[0]=Date.now();L[2]=m;L[4]=(L[4]||1)+1}else logBuf.push(key?[Date.now(),k,m,key]:[Date.now(),k,m]);if(logBuf.length>300)logBuf.splice(0,logBuf.length-300);if(!lT)lT=setTimeout(saveLog,800)}
@@ -414,15 +415,17 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState===
  document.addEventListener('pointerup',()=>{if(dg&&dg.m)dgT=Date.now();dg=null});
  document.addEventListener('click',e=>{if(Date.now()-dgT<80){e.stopPropagation();e.preventDefault()}},true);}
 function lbar(html){if(!W)return bar(html);$('#lbar').innerHTML=html}
-function bar(html){$('#bar').innerHTML=html;$('#sug').hidden=true;if(!W)closeStrip();closeDrawer();$('#st3').innerHTML='';document.body.classList.toggle('note-v',/b-back[^]*data-f=/.test(html))}
+function leave(){if(!cur)return;flush();if(!cur.fid&&blank(cur.text))notes=notes.filter(n=>n!==cur);persist()}
+function bar(html){$('#bar').innerHTML=html;$('#sug').hidden=true;if(!W)closeStrip();else if($('#rows'))rows();closeDrawer();$('#st3').innerHTML='';document.body.classList.toggle('note-v',/b-back[^]*data-f=/.test(html))}
 let navDir=0;
 function slide(d){const v=$('#view');navDir=0;if(!d||W)return;v.classList.remove('in-f','in-b');void v.offsetWidth;v.classList.add(d>0?'in-f':'in-b')}
+function sgFix(){const m=$('#lmain');$('#lp').style.setProperty('--sg',(m.offsetWidth-m.clientWidth)+'px')}
 function blankPane(){bar('');count('');$('#view').innerHTML=`<div class="blank"><button class="plus" id="b-blank" aria-label="Nieuwe notitie"><svg viewBox="0 0 24 24"><path d="M12 4v16M4 12h16"/></svg></button></div>`;$('#b-blank').onclick=newNote}
 function renderList(){
  cur=null;ed=null;navStack=[];
  if(W){blankPane();if($('#rows'))rows();else listUI();return}
  listUI()}
-function listUI(){const P=LP();P.main.scrollTop=0;
+function listUI(){const P=LP();P.main.scrollTop=0;if(W)requestAnimationFrame(sgFix);
  lbar(`<h1 class="brand" id="brand">Zibaldone<i aria-hidden="true"></i></h1><button class="btn" id="b-find" aria-label="Zoeken">${ic('search')}</button><button class="btn" id="b-tag" aria-label="Filter op tag">${AIC.tag}</button><button class="btn" id="b-more" aria-label="Instellingen">${sic('gear')}</button><button class="btn" id="b-new" aria-label="Nieuwe notitie">${ic('plus')}</button>`);
  $('#b-find').onclick=()=>searchStrip(true);
  $('#b-more').onclick=listStrip;$('#b-tag').onclick=filterTags;$('#b-new').onclick=newNote;$('#brand').onclick=()=>LP().main.scrollTo({top:0,behavior:'smooth'});
@@ -430,7 +433,7 @@ function listUI(){const P=LP();P.main.scrollTop=0;
  slide(navDir);
  const R=$('#rows'),nOf=b=>notes.find(n=>n.k===b.dataset.k);let lt=null,lx=0,ly=0,lp=false,sw=null;
  R.onclick=e=>{const a=e.target.closest('.acts button');if(a){rowAct(a);return}const b=e.target.closest('button[data-k]');if(lp){lp=false;e.preventDefault();return}
-  if(R.querySelector('li.open')){closeActs();return}if(Date.now()-actsT<700)return;if(b)openNote(nOf(b))};
+  if(R.querySelector('li.open')){closeActs();return}if(Date.now()-actsT<700)return;if(b){if(W)navStack=[];openNote(nOf(b))}};
  R.onpointerdown=e=>{const b=e.target.closest('button[data-k]');if(!b)return;lp=false;lx=e.clientX;ly=e.clientY;clearTimeout(lt);lt=setTimeout(()=>{lp=true;try{getSelection().removeAllRanges()}catch(_){}openActs(b.parentNode)},480)};
  R.addEventListener('selectstart',e=>e.preventDefault());
  R.onpointermove=e=>{if(Math.abs(e.clientX-lx)>8||Math.abs(e.clientY-ly)>8)clearTimeout(lt)};
@@ -445,7 +448,7 @@ function listUI(){const P=LP();P.main.scrollTop=0;
 }
 function stampFor(ts){const d=new Date(ts),n=new Date(),day=x=>new Date(x.getFullYear(),x.getMonth(),x.getDate()).getTime(),diff=Math.round((day(n)-day(d))/864e5);
  return diff<=0?d.toLocaleTimeString('nl-BE',{hour:'2-digit',minute:'2-digit'}):diff===1?'gisteren':diff<7?d.toLocaleDateString('nl-BE',{weekday:'long'}):when(ts)}
-let pendRows=false,rT=0;const rowsSoon=()=>{if(!rT)rT=setTimeout(()=>{rT=0;rows()},W?700:300)};
+let pendRows=false,rT=0;const rowsSoon=()=>{if(!rT)rT=setTimeout(()=>{rT=0;rows()},W?1200:300)};
 function rows(){
  const el=$('#rows');if(!W&&cur||!el)return;if(el.querySelector('li.tagging,li.open')){pendRows=true;return}pendRows=false;
  const ql=q.toLowerCase(),f=$('#flt');f.hidden=!tag;if(tag){f.innerHTML=`<span>#${esc(tag)}</span><button class="x" aria-label="Filter wissen">×</button><button class="ren">Hernoemen</button>`;f.querySelector('.x').onclick=()=>{tag=null;rows()};f.querySelector('.ren').onclick=()=>renameTag(tag)}
@@ -466,10 +469,10 @@ function back(){flush();navDir=-1;if(cur&&!cur.fid&&blank(cur.text))notes=notes.
  while(navStack.length){const p=navStack.pop();if(notes.includes(p)&&p!==cur){openNote(p);return}}renderList();if(Date.now()-lastSync>30000)refresh()}
 
 async function openNote(n,caret){
- cur=n;
+ if(W&&cur&&cur!==n)leave();cur=n;
  bar(`<button class="btn" id="b-back" aria-label="Terug naar notities">${ic('back')}</button><button class="btn ud" id="b-undo" aria-label="Ongedaan maken" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5 4.5 9.5 9 14"/><path d="M5 9.5h9.5a4.5 4.5 0 0 1 0 9H12"/></svg></button><button class="btn ud" id="b-redo" aria-label="Opnieuw" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 5 4.5 4.5L15 14"/><path d="M19 9.5H9.5a4.5 4.5 0 0 0 0 9H12"/></svg></button><span style="flex:1"></span>
 <button class="btn f" data-f="head" aria-label="Kop">${ic('head')}</button><button class="btn f" data-f="bold" aria-label="Vet">${ic('bold')}</button><button class="btn f" data-f="italic" aria-label="Cursief">${ic('italic')}</button><button class="btn f" data-f="list" aria-label="Lijst">${ic('list')}</button><button class="btn f" data-f="task" aria-label="Taak">${ic('task')}</button>`);
- $('#b-back').onclick=back;if(W)rows();
+ $('#b-back').onclick=back;
  for(const [id,d] of [['#b-undo',-1],['#b-redo',1]]){const b=$(id);b.onpointerdown=e=>{e.preventDefault();if(!b.disabled){undo(d);updUndo()}};b.onclick=e=>{if(e.detail===0&&!b.disabled){undo(d);updUndo()}}}
  $('#view').innerHTML='<div class="ed" id="ed" contenteditable="false" spellcheck="true" autocapitalize="sentences"></div>';slide(navDir||1);
  ed=$('#ed');ed.classList.toggle('focus',focus);ed.classList.toggle('hidemk',hideMk);
@@ -524,7 +527,7 @@ async function versions(n){flush();cur=null;ed=null;status('');count('');
   v.querySelector('p').textContent=fmtD(revs.find(r=>r.id===rid).modifiedTime);$('#pv').textContent=t;
   $('#v-cancel').onclick=()=>versions(n);
   $('#v-restore').onclick=async()=>{await (navDir=-1,openNote(n));if(cur!==n||!ed)return;setText(t,0,null,1);log('versie',nid(n)+' teruggezet');flash('Versie teruggezet')}}}
-function setTag(n,g,on){const t=withTag(n.text,g,on);if(t===n.text)return false;n.text=t;n.dirty=true;n.failed=false;n.t=Date.now();persist();save(n);return true}
+function setTag(n,g,on){const t=withTag(n.text,g,on);if(t===n.text)return false;if(n===cur&&ed){cur.text=t;render(t);touched(false,1);return true}n.text=t;n.dirty=true;n.failed=false;n.t=Date.now();persist();save(n);return true}
 function tagBar(host,o){host.innerHTML=`<div class="tagbar"><div class="tb-in"></div>${o.add?`<button class="tb-add" aria-label="Nieuwe tag">${AIC.plus}</button>`:''}${o.noOk?'':`<button class="tb-ok" aria-label="Klaar">${AIC.ok}</button>`}</div>`;
  const bar=host.firstChild,box=bar.querySelector('.tb-in'),fill=()=>{const has=o.has(),tags=o.tags();for(const g of has)if(!tags.includes(g))tags.push(g);
   box.innerHTML=(o.first||'')+(tags.length?tags.map(g=>`<button data-g="${esc(g)}" class="${has.includes(g)?'on':''}" aria-pressed="${has.includes(g)}">${esc(g)}</button>`).join(''):'<span class="tb-none">Nog geen tags</span>')};fill();
@@ -580,7 +583,7 @@ function renameTag(old){openStrip(h=>{h.innerHTML=`<div class="sbar"><span class
 async function doRename(old,g){const todo=notes.filter(n=>n.text==null&&n.fid);
  if(todo.length){status('Notities laden…');for(const n of todo){try{const t=await drive.read(n.fid);if(n.text==null){n.text=t;n.base=t}}catch(e){fail(e);return}}}
  const hit=notes.filter(n=>tagsOf(n.text).includes(old));
- for(const n of hit){n.text=tagsOf(n.text).includes(g)?withTag(n.text,old,false):n.text.replace(tagRe(old),'$1#'+g);n.dirty=true;n.failed=false;n.t=Date.now()}
+ if(cur&&ed)flush();for(const n of hit){const was=n.text;n.text=tagsOf(n.text).includes(g)?withTag(n.text,old,false):n.text.replace(tagRe(old),'$1#'+g);n.dirty=true;n.failed=false;n.t=Date.now();if(n===cur&&ed)applyText(n.text,was)}
  log('tag','#'+old+' → #'+g+' in '+hit.length);if(tag===old)tag=g;persist();rows();flash('#'+old+' → #'+g+' in '+hit.length+(hit.length===1?' notitie':' notities'));
  for(const n of hit)await save(n)}
 async function doDelete(n=cur){if(n===cur)clearTimeout(timer);
@@ -828,7 +831,7 @@ async function runImport(){if(!impItems||!impItems.length)return;if(!valid()){ne
   persist();log('import',done+' van '+list.length);const msg=(done===1?'1 notitie':done+' notities')+' geïmporteerd';if(st.isConnected)st.textContent=msg+'.';flash(msg)}
  catch(e){persist();log('import',done+' van '+list.length+', daarna '+errMsg(e));const msg=done+' van '+list.length+' geïmporteerd. Daarna: '+errMsg(e)+' Opnieuw importeren slaat de bestaande over.';if(st.isConnected)st.textContent=msg;status(msg,true)}}
 function renderSettings(){
- cur=null;ed=null;status('');count('');
+ leave();cur=null;ed=null;status('');count('');
  bar(`<button class="btn" id="b-back" aria-label="Terug naar notities">${ic('back')}</button><span style="flex:1"></span>`);
  $('#b-back').onclick=()=>{navDir=-1;renderList()};
  $('#view').innerHTML=`<div class="panel"><h1>Instellingen</h1>
