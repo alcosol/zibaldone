@@ -205,7 +205,7 @@ let tag=null,cfg=LS.get('cfg',{}),notes=LS.get('notes',[]),cur=null,q='',lastRaw
 const CLIENT_ID='944670607121-bg0sthlffrqt0flgh9re5qp8e8nqqifo.apps.googleusercontent.com',SCOPE='https://www.googleapis.com/auth/drive.file',API='https://www.googleapis.com/drive/v3/files',UP='https://www.googleapis.com/upload/drive/v3/files',FIELDS='id,name,modifiedTime,version,trashed,webViewLink,appProperties,size';
 let auth=LS.get('auth',null),tc=null,afterAuth=null;
 notes.forEach(n=>{n.saving=false;n.again=false;n.busy=false});
-const VER='2026-12-01t';
+const VER='2026-12-01u';
 let logBuf=LS.get('log',[]),lT=null;
 let logDirty=false,logPushed=0,logBusy=false;
 function log(k,m,key){logDirty=true;const L=logBuf[logBuf.length-1];m=String(m).slice(0,300);if(key&&L&&L[3]===key&&Date.now()-L[0]<6e5){L[0]=Date.now();L[2]=m;L[4]=(L[4]||1)+1}else logBuf.push(key?[Date.now(),k,m,key]:[Date.now(),k,m]);if(logBuf.length>300)logBuf.splice(0,logBuf.length-300);if(!lT)lT=setTimeout(saveLog,800)}
@@ -740,7 +740,7 @@ function lines(kind){const s=getSel();if(!s)return;const t=readText(),a=t.lastIn
  const na=Math.max(a,s[0]+d0),nb=Math.max(na,s[1]+dAll);setText(t.slice(0,a)+out.join('\n')+t.slice(b),na,s[0]===s[1]?null:nb,1)}
 function toggleTask(L){const i=[...ed.childNodes].indexOf(L);if(i<0)return;const ls=readText().split('\n');ls[i]=ls[i].replace(/\[([ xX])\]/,(a,b)=>b===' '?'[x]':'[ ]');const t=ls.join('\n');
  if(document.activeElement===ed){const s=getSel();setText(t,s?s[0]:0,s&&s[1]!==s[0]?s[1]:null)}else{cur.text=t;render(t);touched()}}
-function fmt(f){if(!ed||!cur)return;if(f==='bold')wrap('**');else if(f==='italic')wrap('*');else lines(f)}
+function fmt(f){if(!ed||!cur)return;fmtT=Date.now();if(!ed.dataset.fg){ed.dataset.fg=1;const E=ed;E.addEventListener('focusout',()=>{if(ed===E&&cur&&Date.now()-fmtT<800&&fmtSel){const k=fmtSel;ed.focus({preventScroll:true});setSel(k[0],k[1]);log('opmaak','focus teruggezet')}})}if(f==='bold')wrap('**');else if(f==='italic')wrap('*');else lines(f)}
 let lastH=0;
 function fit(){const vv=window.visualViewport,h=Math.round(vv?vv.height:innerHeight),kb=!!vv&&vv.height<innerHeight-120;if(kb!==document.body.classList.contains('kb')){document.body.classList.toggle('kb',kb);suggest()}if(scrollY||scrollX)scrollTo(0,0);const ot=vv?Math.max(0,Math.round(vv.offsetTop)):0;document.body.style.transform=ot?`translateY(${ot}px)`:'';if(h!==lastH){lastH=h;document.body.style.height=h+'px';caretIntoView()}}
 function caretIntoView(){if(!ed||document.activeElement!==ed)return;const s=getSelection();if(!s.rangeCount)return;
@@ -760,7 +760,7 @@ $('#nst').addEventListener('click',e=>{if(e.target.closest('button')||!(cur&&ed|
  const settle=sync=>{const z=$('#pz'),l=$('#pl');document.body.classList.add('pset');
   const end=()=>{if(z){z.classList.remove('busy','go');z.style.height='0px'}if(l)l.style.width='0';
    setTimeout(()=>{document.body.classList.remove('pset');if(z)z.remove();if(l)l.remove()},300)};
-  if(sync&&z){z.style.height='44px';z.classList.add('busy');z.firstChild.style.opacity='';if(l)l.style.width='calc(100% - 36px)';Promise.all([refresh().catch(()=>{}),new Promise(r=>setTimeout(r,700))]).then(end)}else end()};
+  if(sync&&z){z.style.height='44px';z.classList.add('busy');z.firstChild.style.opacity='';if(l)l.style.width='calc(100% - 36px)';Promise.all([refresh().catch(()=>{}).then(()=>checkVer(true)),new Promise(r=>setTimeout(r,700))]).then(end)}else end()};
  document.addEventListener('touchstart',()=>{if(U&&U.dir==='u')settleU(U)},{capture:true,passive:true});
  for(const M of [$('#nm'),$('#lmain')]){M.addEventListener('touchstart',e=>{m=M;const t=e.touches[0];sx=t.clientX;sy=t.clientY;P=e.touches.length===1&&m.scrollTop<=0&&ok()?{dir:null,d:0,s:0}:null;
   U=m.id==='nm'&&(cur&&ed||!cur&&!W&&$('#rows')&&LP().strip.hidden&&!$('#rows li.open,#rows li.tagging'))&&e.touches.length===1&&$('#drw').hidden&&!document.body.classList.contains('kb')&&m.scrollTop+m.clientHeight>=m.scrollHeight-2?{dir:null,d:0}:null},{passive:true});
@@ -786,7 +786,8 @@ const mn=$('#nm');mn.addEventListener('touchstart',e=>{if(ed)onDown(e)},{passive
  m.addEventListener('touchmove',e=>{if(y0!=null&&e.touches[0].clientY-y0>60){y0=null;ed.blur()}},{passive:true});
  m.addEventListener('touchend',()=>{y0=null},{passive:true});}
 let fmtSel=null;barEl.addEventListener('pointerdown',e=>{const b=e.target.closest('button[data-f]');if(!b)return;e.preventDefault();fmtSel=null;fmt(b.dataset.f)});
-barEl.addEventListener('touchend',e=>{const b=e.target.closest('button[data-f]');if(!b||!ed)return;const k=fmtSel;setTimeout(()=>{if(ed&&document.activeElement!==ed&&k){log('opmaak','focus hersteld');ed.focus({preventScroll:true});setSel(k[0],k[1])}},0)},{passive:true});
+let fmtT=0;barEl.addEventListener('touchend',e=>{const b=e.target.closest('button[data-f]');if(!b||!ed)return;e.preventDefault();fmtT=Date.now()},{passive:false});
+barEl.addEventListener('mousedown',e=>{if(e.target.closest('button[data-f]'))e.preventDefault()});
 barEl.addEventListener('click',e=>{const b=e.target.closest('button[data-f]');if(b&&e.detail===0)fmt(b.dataset.f)});
 if(window.navigator.standalone===true||matchMedia('(display-mode: standalone)').matches)document.documentElement.classList.add('sa');
 if(window.visualViewport){visualViewport.addEventListener('resize',fit);visualViewport.addEventListener('scroll',fit)}
@@ -913,10 +914,10 @@ WQ.addEventListener('change',()=>{const c=cur&&ed?cur:null;flush();closeStrip();
 if(valid())refresh();else needAuth(refresh);
 if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
 for(const el of [...document.querySelectorAll('.bar,.st'),$('#drw')])el.addEventListener('touchmove',e=>{if(!(e.target.closest&&e.target.closest('.tb-in,input')))e.preventDefault()},{passive:false});
-let verT=0;async function checkVer(){if(location.protocol!=='https:'||!navigator.onLine||Date.now()-verT<3e5)return;verT=Date.now();
+let verT=0;async function checkVer(force){if(location.protocol!=='https:'||!navigator.onLine||!force&&Date.now()-verT<3e5)return;verT=Date.now();
  try{const t=await (await fetch('./index.html',{cache:'no-store'})).text(),v=(t.match(/const VER='([^']+)'/)||[])[1];if(!v||v===VER)return;
   log('versie','nieuw beschikbaar: '+v);let tried='';try{tried=sessionStorage.getItem('zibRl')||''}catch(_){}
-  if(!cur&&!notes.some(n=>n.saving)&&tried!==v){try{sessionStorage.setItem('zibRl',v)}catch(_){}persistNow();location.reload()}else status('Nieuwe versie beschikbaar.',false,()=>{flush();persistNow();location.reload()},'Herladen')}catch(e){}}
+  if(force&&!notes.some(n=>n.saving)){log('versie','herladen na trekken');flush();persistNow();location.reload()}else if(!cur&&!notes.some(n=>n.saving)&&tried!==v){try{sessionStorage.setItem('zibRl',v)}catch(_){}persistNow();location.reload()}else status('Nieuwe versie beschikbaar.',false,()=>{flush();persistNow();location.reload()},'Herladen')}catch(e){}}
 checkVer();document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkVer()});
 }
 </script>
