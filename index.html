@@ -205,7 +205,7 @@ let tag=null,cfg=LS.get('cfg',{}),notes=LS.get('notes',[]),cur=null,q='',lastRaw
 const CLIENT_ID='944670607121-bg0sthlffrqt0flgh9re5qp8e8nqqifo.apps.googleusercontent.com',SCOPE='https://www.googleapis.com/auth/drive.file',API='https://www.googleapis.com/drive/v3/files',UP='https://www.googleapis.com/upload/drive/v3/files',FIELDS='id,name,modifiedTime,version,trashed,webViewLink,appProperties,size';
 let auth=LS.get('auth',null),tc=null,afterAuth=null;
 notes.forEach(n=>{n.saving=false;n.again=false;n.busy=false});
-const VER='2026-12-01v';
+const VER='2026-12-02a';
 let logBuf=LS.get('log',[]),lT=null;
 let logDirty=false,logPushed=0,logBusy=false;
 function log(k,m,key){logDirty=true;const L=logBuf[logBuf.length-1];m=String(m).slice(0,300);if(key&&L&&L[3]===key&&Date.now()-L[0]<6e5){L[0]=Date.now();L[2]=m;L[4]=(L[4]||1)+1}else logBuf.push(key?[Date.now(),k,m,key]:[Date.now(),k,m]);if(logBuf.length>300)logBuf.splice(0,logBuf.length-300);if(!lT)lT=setTimeout(saveLog,800)}
@@ -722,7 +722,7 @@ function fmtAt(T,a){const ls=T.lastIndexOf('\n',a-1)+1,le=(T.indexOf('\n',a)+1||
  const I=/(^|[^*\w])\*([^*\s][^*]*?)\*(?!\w)/g;while(m=I.exec(l)){const cs=m.index+m[1].length+1,ce=cs+m[2].length;if(c>=cs&&c<=ce+1){o.i=[ls+cs,ls+ce,ls+ce+1];break}}
  return o}
 function fmtBtns(){const bb=document.querySelector('.btn.f[data-f=bold]'),bi=document.querySelector('.btn.f[data-f=italic]');if(!bb||!bi)return;
- const s=ed&&document.activeElement===ed&&getSel(),f=s&&s[0]===s[1]?fmtAt(readText(),s[0]):{};bb.classList.toggle('on',!!f.b&&s[0]<=f.b[1]);bi.classList.toggle('on',!!f.i&&s[0]<=f.i[1])}
+ const s=ed&&document.activeElement===ed&&getSel(),T=s&&s[0]===s[1]?readText():null,f=T!=null?fmtAt(T,s[0]):{},a=s&&s[0],eb=T!=null&&T.slice(a-2,a)==='**'&&T.slice(a,a+2)==='**',ei=T!=null&&!eb&&T[a-1]==='*'&&T[a]==='*'&&T[a-2]!=='*'&&T[a+1]!=='*';bb.classList.toggle('on',eb||!!f.b&&a<=f.b[1]);bi.classList.toggle('on',ei||!!f.i&&a<=f.i[1])}
 function wrap(mk){const s=getSel();if(!s)return;let[a,b]=s;const t=readText(),L=mk.length;
  if(a===b){const sp=fmtAt(t,a)[mk==='**'?'b':'i'];if(sp&&a===sp[1]&&sp[1]>sp[0]){if(document.activeElement!==ed)ed.focus({preventScroll:true});setSel(sp[2],sp[2]);fmtSel=[sp[2],sp[2]];fmtBtns();log('opmaak','uitstappen, focus '+(document.activeElement===ed?'ja':'nee'));setTimeout(()=>log('opmaak','na uitstappen: focus '+(document.activeElement===ed?'ja':'nee')+', toetsenbord '+(document.body.classList.contains('kb')?'open':'dicht')),600);return}}
  if(a===b){const w=wordAt(t,a);if(w){[a,b]=w}}
