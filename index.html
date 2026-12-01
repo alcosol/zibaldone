@@ -109,7 +109,7 @@ html{-webkit-tap-highlight-color:transparent;font-size:16px}
 .wide .lpane{display:flex;flex-direction:column;flex:none;width:min(23.75rem,36vw);min-height:0;border-right:.5px solid var(--line)}
 .wide .npane{display:flex;flex-direction:column;flex:1;min-width:0;min-height:0}
 .wide .lpane .wrap{max-width:none}
-.wide #b-back{display:none}
+.wide .note-v #b-back{display:none}
 .wide .rows li.sel>button .t>span:first-child{color:var(--blue)}
 .wide .rows li.sel{background:var(--tint);box-shadow:-12px 0 0 var(--tint),0.75rem 0 0 var(--tint)}
 .lst .wrap{justify-content:center}
@@ -205,7 +205,7 @@ let tag=null,cfg=LS.get('cfg',{}),notes=LS.get('notes',[]),cur=null,q='',lastRaw
 const CLIENT_ID='944670607121-bg0sthlffrqt0flgh9re5qp8e8nqqifo.apps.googleusercontent.com',SCOPE='https://www.googleapis.com/auth/drive.file',API='https://www.googleapis.com/drive/v3/files',UP='https://www.googleapis.com/upload/drive/v3/files',FIELDS='id,name,modifiedTime,version,trashed,webViewLink,appProperties,size';
 let auth=LS.get('auth',null),tc=null,afterAuth=null;
 notes.forEach(n=>{n.saving=false;n.again=false;n.busy=false});
-const VER='2026-12-01u';
+const VER='2026-12-01v';
 let logBuf=LS.get('log',[]),lT=null;
 let logDirty=false,logPushed=0,logBusy=false;
 function log(k,m,key){logDirty=true;const L=logBuf[logBuf.length-1];m=String(m).slice(0,300);if(key&&L&&L[3]===key&&Date.now()-L[0]<6e5){L[0]=Date.now();L[2]=m;L[4]=(L[4]||1)+1}else logBuf.push(key?[Date.now(),k,m,key]:[Date.now(),k,m]);if(logBuf.length>300)logBuf.splice(0,logBuf.length-300);if(!lT)lT=setTimeout(saveLog,800)}
@@ -589,7 +589,7 @@ const SIC={share:'<path d="M12 3.5v11M8 7.5l4-4 4 4M6.5 11H5.5v9h13v-9h-1"/>',
 const sic=k=>(AIC[k]||`<svg viewBox="0 0 24 24">${SIC[k]}</svg>`).replace('<svg ','<svg aria-hidden="true" ');
 function openStrip(fill,kind){const P=LP(),st=P.strip,b=P.bar,mo=$('#b-more');st.style.top=b.offsetTop+'px';st.style.height=b.offsetHeight+'px';P.sin.style.paddingRight=mo?Math.max(8,b.offsetWidth-mo.offsetLeft+4)+'px':'8px';st.dataset.k=kind||'';st.hidden=false;const m=$('#b-more');if(m&&!m.dataset.ic){m.dataset.ic=m.innerHTML;m.dataset.lb=m.getAttribute('aria-label');m.innerHTML=AIC.x;m.setAttribute('aria-label','Sluiten')}fill(P.sin);st.classList.remove('in');void st.offsetWidth;st.classList.add('in')}
 function closeStrip(){const P=LP(),st=P.strip;if(st.hidden)return;const m=$('#b-more');if(m&&m.dataset.ic){m.innerHTML=m.dataset.ic;m.setAttribute('aria-label',m.dataset.lb);delete m.dataset.ic}const inp=st.querySelector('input');if(inp){inp.onblur=null;inp.blur()}st.hidden=true;st.dataset.k='';P.sin.innerHTML=''}
-function listStrip(){const S=LP().strip;if(!S.hidden){if(S.dataset.k==='search')endSearch();else closeStrip();return}renderSettings()}
+function listStrip(){const S=LP().strip;if(!S.hidden){if(S.dataset.k==='search')endSearch();else closeStrip();return}if(W&&$('#view .panel h1')&&!cur){renderList();return}renderSettings()}
 function searchStrip(foc){openStrip(h=>{h.innerHTML=`<div class="sbar"><input type="search" id="q" placeholder="Zoeken" aria-label="Zoeken" autocomplete="off" enterkeyhint="search"></div>`;
  const qi=$('#q');qi.value=q;qi.oninput=()=>{q=qi.value;rows()};qi.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();qi.blur()}else if(e.key==='Escape'){e.stopPropagation();endSearch()}};
  if(foc)qi.focus()},'search')}
