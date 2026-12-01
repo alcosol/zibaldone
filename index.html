@@ -113,7 +113,7 @@ html{-webkit-tap-highlight-color:transparent}
 .wide .rows li.sel>button .t>span:first-child{color:var(--blue)}
 .wide .rows li.sel{background:var(--tint);box-shadow:-12px 0 0 var(--tint),12px 0 0 var(--tint)}
 .lst .wrap{justify-content:center}
-.rows.trash .t>span:first-child{color:var(--soft)}.trnote{text-align:center;color:var(--faint);font-size:13px;margin:22px 0}.tbtn{margin-left:auto;flex:none;border:0;background:none;color:var(--blue);font:inherit;font-size:16px;padding:0 8px;cursor:pointer}.ed.ro{cursor:default}.wide .lst{cursor:pointer}.note-v #nst,#nm:has(#rows)~#nst{cursor:pointer}
+.rows.trash{padding-top:4px}.rows.trash .t>span:first-child{color:var(--soft)}.trnote{text-align:center;color:var(--faint);font-size:13px;margin:22px 0}.tbtn{margin-left:auto;flex:none;border:0;background:none;color:var(--blue);font:inherit;font-size:16px;padding:0 8px;cursor:pointer}.ed.ro{cursor:default}.wide .lst{cursor:pointer}.note-v #nst,#nm:has(#rows)~#nst{cursor:pointer}
 .trl{list-style:none;margin:0;padding:0;width:100%}.trl li{display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:.5px solid var(--line)}.trl span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.trl button{border:0;background:none;color:var(--blue);font:inherit;cursor:pointer;padding:0}
 #lmain{scrollbar-gutter:stable}#lp .bar .wrap{padding-right:calc(7px + var(--sg,0px))}#lp .bar .wrap::after{right:calc(18px + var(--sg,0px))}
 .blank{height:100%;display:flex;align-items:center;justify-content:center}
@@ -202,7 +202,7 @@ let tag=null,cfg=LS.get('cfg',{}),notes=LS.get('notes',[]),cur=null,q='',hideMk=
 const CLIENT_ID='944670607121-bg0sthlffrqt0flgh9re5qp8e8nqqifo.apps.googleusercontent.com',SCOPE='https://www.googleapis.com/auth/drive.file',API='https://www.googleapis.com/drive/v3/files',UP='https://www.googleapis.com/upload/drive/v3/files',FIELDS='id,name,modifiedTime,version,trashed,webViewLink,appProperties,size';
 let auth=LS.get('auth',null),tc=null,afterAuth=null;
 notes.forEach(n=>{n.saving=false;n.again=false;n.busy=false});
-const VER='2026-12-01l';
+const VER='2026-12-01m';
 let logBuf=LS.get('log',[]),lT=null;
 let logDirty=false,logPushed=0,logBusy=false;
 function log(k,m,key){logDirty=true;const L=logBuf[logBuf.length-1];m=String(m).slice(0,300);if(key&&L&&L[3]===key&&Date.now()-L[0]<6e5){L[0]=Date.now();L[2]=m;L[4]=(L[4]||1)+1}else logBuf.push(key?[Date.now(),k,m,key]:[Date.now(),k,m]);if(logBuf.length>300)logBuf.splice(0,logBuf.length-300);if(!lT)lT=setTimeout(saveLog,800)}
@@ -411,7 +411,7 @@ function openListDrawer(){const d=$('#drw'),h=$('#drw-in');d.classList.remove('p
  h.innerHTML=`<p class="dr-m">${syncLine()}</p><p class="dr-bl"><button data-a="all">Verwijderde notities</button></p>`;
  h.onclick=e=>{const b=e.target.closest('button');if(!b)return;closeDrawer();if(b.dataset.a==='save')saveNow();else if(b.dataset.a==='all')renderTrash()}}
 const TRT=new Map();
-function trRows(l){const cp=LS.get('compact',false);return '<ul class="rows trash'+(cp?' compact':'')+'">'+l.map(f=>{const t=TRT.get(f.id),n={text:t==null?null:t,name:f.name},ti=esc(t==null?trName(f):titleOf(n));return `<li><button data-id="${esc(f.id)}"><div class="t"><span>${cp?'<span class="tt">'+ti+'</span>'+(t==null?'':pv(n)):ti}</span><span>${esc(stampFor(Date.parse(f.modifiedTime)))}</span></div>${cp?'':'<div class="p">'+(t==null?'':rowP(n))+'</div>'}</button></li>`}).join('')+'</ul>'}
+function trRows(l){const cp=LS.get('compact',false);return '<ul class="rows trash'+(cp?' compact':'')+'">'+l.map(f=>{const t=TRT.get(f.id),n={text:t==null?null:t,name:f.name},ti=esc(t==null?trName(f):titleOf(n));return `<li><button data-id="${esc(f.id)}"><div class="t"><span>${cp?'<span class="tt">'+ti+'</span>'+(t==null?'':pv(n)):ti}</span><span>${esc(stampFor(Date.parse(f.modifiedTime)))}</span></div>${cp?'':'<div class="p">'+(t==null?'&nbsp;':rowP(n))+'</div>'}</button></li>`}).join('')+'</ul>'}
 function renderTrash(){leave();cur=null;ed=null;count('');
  bar(`<button class="btn" id="b-back" aria-label="Terug naar notities">${ic('back')}</button><span class="sl">Verwijderd</span>`);$('#b-back').onclick=()=>{navDir=-1;renderList()};
  const v=$('#view');v.innerHTML='<p class="empty">Laden…</p>';$('#nm').scrollTop=0;
