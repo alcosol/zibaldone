@@ -49,7 +49,7 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--blue);outline-o
 .bar .wrap{display:flex;align-items:center;gap:0;min-height:48px;padding-left:7px;padding-right:7px}
 .brand{margin:0;font-weight:700;font-size:23px;letter-spacing:-.02em;flex:1;cursor:default;padding-left:10px;display:flex;align-items:center;gap:3px}.brand i{animation:zb 1.06s steps(1) infinite;display:inline-block;width:12px;height:2.5px;align-self:flex-end;margin:0 0 7.5px -1px;background:var(--blue);border-radius:1px}
 .btn{min-height:40px;min-width:40px;padding:0 10px;border-radius:8px;color:var(--soft);display:inline-flex;align-items:center;justify-content:center;gap:4px;font-size:15px}
-@media (hover:hover){.btn:hover{background:var(--tint)}}.btn.f{min-width:40px}.btn.f:active{background:var(--tint);color:var(--ink)}.btn.on{color:var(--ink);background:var(--tint)}
+@media (hover:hover){.btn:hover{background:var(--tint)}}.btn.f{min-width:40px}.btn.f.on{color:var(--blue)}.btn.f:active{background:var(--tint);color:var(--ink)}.btn.on{color:var(--ink);background:var(--tint)}
 .btn svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;display:block}
 .btn svg .dot{fill:currentColor;stroke:none}
 .bar .btn{width:40px;padding:0}#b-back{width:auto;padding:0 10px}
@@ -205,7 +205,7 @@ let tag=null,cfg=LS.get('cfg',{}),notes=LS.get('notes',[]),cur=null,q='',hideMk=
 const CLIENT_ID='944670607121-bg0sthlffrqt0flgh9re5qp8e8nqqifo.apps.googleusercontent.com',SCOPE='https://www.googleapis.com/auth/drive.file',API='https://www.googleapis.com/drive/v3/files',UP='https://www.googleapis.com/upload/drive/v3/files',FIELDS='id,name,modifiedTime,version,trashed,webViewLink,appProperties,size';
 let auth=LS.get('auth',null),tc=null,afterAuth=null;
 notes.forEach(n=>{n.saving=false;n.again=false;n.busy=false});
-const VER='2026-12-01n';
+const VER='2026-12-01o';
 let logBuf=LS.get('log',[]),lT=null;
 let logDirty=false,logPushed=0,logBusy=false;
 function log(k,m,key){logDirty=true;const L=logBuf[logBuf.length-1];m=String(m).slice(0,300);if(key&&L&&L[3]===key&&Date.now()-L[0]<6e5){L[0]=Date.now();L[2]=m;L[4]=(L[4]||1)+1}else logBuf.push(key?[Date.now(),k,m,key]:[Date.now(),k,m]);if(logBuf.length>300)logBuf.splice(0,logBuf.length-300);if(!lT)lT=setTimeout(saveLog,800)}
@@ -614,7 +614,7 @@ const AIC={pin:'<svg viewBox="0 0 24 24"><path d="M8.5 3h7l-.8 6.2L18 13.5H6l3.3
  plus:'<svg viewBox="0 0 24 24"><path d="M12 5.5v13M5.5 12h13"/></svg>',ok:'<svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>',
  x:'<svg viewBox="0 0 24 24"><path d="M7 7l10 10M17 7 7 17"/></svg>',
  del:'<svg viewBox="0 0 24 24"><path d="M4 7h16M9.5 7V4.5h5V7M6.5 7l1 13h9l1-13M10.2 11v5.5M13.8 11v5.5"/></svg>'};
-const actsFor=n=>`<div class="acts"><button data-a="pin" class="${n.pin?'on':''}" aria-label="${n.pin?'Losmaken':'Vastpinnen'}">${AIC.pin}</button><button data-a="tag" aria-label="Tags">${AIC.tag}</button><button data-a="del" aria-label="Verwijderen">${AIC.del}</button></div>`;
+const actsFor=n=>`<div class="acts"><button data-a="del" aria-label="Verwijderen">${AIC.del}</button><button data-a="tag" aria-label="Tags">${AIC.tag}</button><button data-a="pin" class="${n.pin?'on':''}" aria-label="${n.pin?'Losmaken':'Vastpinnen'}">${AIC.pin}</button></div>`;
 function renameTag(old){openStrip(h=>{h.innerHTML=`<div class="sbar"><span class="sh">#</span><input type="text" id="rn" autocapitalize="off" autocomplete="off" enterkeyhint="done"><button class="btn tb-ok" id="rn-ok" aria-label="Hernoemen">${AIC.ok}</button></div>`;
  const inp=$('#rn');inp.value=old;inp.setAttribute('aria-label','Nieuwe naam voor #'+old);
  const go=()=>{const g=inp.value.trim().replace(/^#+/,'').replace(/\s+/g,'-').toLowerCase();if(!g||g===old){closeStrip();return}
@@ -713,7 +713,7 @@ function makeNote(t){flush();if(cur)navStack.push(cur);const m={k:uid(),fid:null
  mn.addEventListener('touchmove',e=>{if(lt&&(Math.abs(e.touches[0].clientX-lt.x)>8||Math.abs(e.touches[0].clientY-lt.y)>8))lt=null},{passive:true});
  mn.addEventListener('touchend',e=>{if(lt&&Date.now()-lt.t<500){e.preventDefault();const el=lt.el;lt=null;go(el)}lt=null},{passive:false});
  mn.addEventListener('mousedown',e=>{if('ontouchstart' in window||!ed||document.activeElement===ed)return;const el=linkEl(e.target);if(el){e.preventDefault();go(el)}});}
-function mark(){suggest();if(!ed)return;const s=getSelection(),L=s.rangeCount&&document.activeElement===ed?lineOf(s.anchorNode):null;ed.querySelectorAll('.cur').forEach(x=>x.classList.remove('cur'));if(L&&L.classList)L.classList.add('cur')}
+function mark(){suggest();if(!ed)return;const s=getSelection(),L=s.rangeCount&&document.activeElement===ed?lineOf(s.anchorNode):null;ed.querySelectorAll('.cur').forEach(x=>x.classList.remove('cur'));if(L&&L.classList)L.classList.add('cur');fmtBtns()}
 function push(force){const s=getSel()||[0,0],now=Date.now();
  if(!force&&hi>=0&&now-lastPush<900)hist[hi]={t:cur.text,s};else{hist=hist.slice(0,hi+1);hist.push({t:cur.text,s});if(hist.length>300)hist.shift();hi=hist.length-1}lastPush=now}
 function undo(dir){const j=hi+dir;if(j<0||j>=hist.length)return;if(dir<0&&hi===hist.length-1)hist[hi]={t:readText(),s:getSel()||[0,0]};hi=j;const h=hist[hi];cur.text=h.t;render(h.t);setSel(h.s[0],h.s[1]);lastPush=0;touched(true)}
@@ -721,7 +721,14 @@ function touched(noHist,brk){if(!noHist){if(brk)lastPush=0;push();if(brk)lastPus
 function setText(t,a,b,brk){cur.text=t;render(t);setSel(a,b);touched(false,brk)}
 function sync(){const s=getSel(),t=readText();cur.text=t;render(t);if(s)setSel(s[0],s[1]);touched()}
 function wordAt(t,i){const w=/[\p{L}\p{N}_'’-]/u;let a=i,b=i;while(a>0&&w.test(t[a-1]))a--;while(b<t.length&&w.test(t[b]))b++;return a<b?[a,b]:null}
+function fmtAt(T,a){const ls=T.lastIndexOf('\n',a-1)+1,le=(T.indexOf('\n',a)+1||T.length+1)-1,l=T.slice(ls,le),c=a-ls,o={};let m;
+ const B=/\*\*([^*]+)\*\*/g;while(m=B.exec(l)){const cs=m.index+2,ce=cs+m[1].length;if(c>=cs&&c<=ce+2){o.b=[ls+cs,ls+ce,ls+ce+2];break}}
+ const I=/(^|[^*\w])\*([^*\s][^*]*?)\*(?!\w)/g;while(m=I.exec(l)){const cs=m.index+m[1].length+1,ce=cs+m[2].length;if(c>=cs&&c<=ce+1){o.i=[ls+cs,ls+ce,ls+ce+1];break}}
+ return o}
+function fmtBtns(){const bb=document.querySelector('.btn.f[data-f=bold]'),bi=document.querySelector('.btn.f[data-f=italic]');if(!bb||!bi)return;
+ const s=ed&&document.activeElement===ed&&getSel(),f=s&&s[0]===s[1]?fmtAt(readText(),s[0]):{};bb.classList.toggle('on',!!f.b&&s[0]<=f.b[1]);bi.classList.toggle('on',!!f.i&&s[0]<=f.i[1])}
 function wrap(mk){const s=getSel();if(!s)return;let[a,b]=s;const t=readText(),L=mk.length;
+ if(a===b){const sp=fmtAt(t,a)[mk==='**'?'b':'i'];if(sp&&a===sp[1]&&sp[1]>sp[0]){setSel(sp[2],sp[2]);fmtBtns();return}}
  if(a===b){const w=wordAt(t,a);if(w){[a,b]=w}}
  const lone=mk==='*'?(t[a-L-1]!=='*'&&t[b+L]!=='*'):true;
  if(a>=L&&t.slice(a-L,a)===mk&&t.slice(b,b+L)===mk&&lone){setText(t.slice(0,a-L)+t.slice(a,b)+t.slice(b+L),a-L,b-L,1);return}
@@ -811,6 +818,8 @@ function bind(){
   if(mod&&e.key==='y'){e.preventDefault();undo(1);return}
   if(e.key!=='Enter'||e.isComposing||e.shiftKey)return;e.preventDefault();enter()});
  ed.addEventListener('beforeinput',e=>{const t=e.inputType;
+  if(t==='insertText'&&e.data==='*'&&!e.isComposing){const s=getSel();if(s&&s[0]===s[1]){const T=readText(),a=s[0],f=fmtAt(T,a);
+   if(T[a]==='*'&&(f.i&&a===f.i[1]||f.b&&(a===f.b[1]||a===f.b[1]+1))){e.preventDefault();setSel(a+1,a+1);fmtBtns();return}}}
   if(t==='deleteContentBackward'&&Date.now()-unlT<400){e.preventDefault();unlT=0;return}
   if(/^delete/.test(t)&&t!=='deleteByCut'||t==='insertText'&&e.data!=null&&!e.isComposing){const s=getSel();if(s&&s[0]!==s[1]){let[a,b]=s;const T=readText(),ls=T.lastIndexOf('\n',a-1)+1;
    if(hideMk&&T.slice(a,b).includes('\n')){const m=T.slice(ls).match(/^\s*(?:[-*] (?:\[[ xX]\] )?|\d+\. )/);if(m&&a===ls+m[0].length)a=ls}
