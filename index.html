@@ -200,7 +200,7 @@ let tag=null,cfg=LS.get('cfg',{}),notes=LS.get('notes',[]),cur=null,q='',hideMk=
 const CLIENT_ID='944670607121-bg0sthlffrqt0flgh9re5qp8e8nqqifo.apps.googleusercontent.com',SCOPE='https://www.googleapis.com/auth/drive.file',API='https://www.googleapis.com/drive/v3/files',UP='https://www.googleapis.com/upload/drive/v3/files',FIELDS='id,name,modifiedTime,version,trashed,webViewLink,appProperties,size';
 let auth=LS.get('auth',null),tc=null,afterAuth=null;
 notes.forEach(n=>{n.saving=false;n.again=false;n.busy=false});
-const VER='2026-12-01e';
+const VER='2026-12-01f';
 let logBuf=LS.get('log',[]),lT=null;
 let logDirty=false,logPushed=0,logBusy=false;
 function log(k,m,key){logDirty=true;const L=logBuf[logBuf.length-1];m=String(m).slice(0,300);if(key&&L&&L[3]===key&&Date.now()-L[0]<6e5){L[0]=Date.now();L[2]=m;L[4]=(L[4]||1)+1}else logBuf.push(key?[Date.now(),k,m,key]:[Date.now(),k,m]);if(logBuf.length>300)logBuf.splice(0,logBuf.length-300);if(!lT)lT=setTimeout(saveLog,800)}
@@ -423,7 +423,7 @@ function lbar(html){if(!W)return bar(html);$('#lbar').innerHTML=html}
 function leave(){if(!cur)return;flush();if(!cur.fid&&blank(cur.text))notes=notes.filter(n=>n!==cur);persist()}
 function bar(html){$('#bar').innerHTML=html;$('#sug').hidden=true;if(!W)closeStrip();else if($('#rows'))rows();closeDrawer();$('#st3').innerHTML='';document.body.classList.toggle('note-v',/b-back[^]*data-f=/.test(html))}
 let navDir=0;
-function slide(d){const v=$('#view');navDir=0;if(!d||W)return;v.classList.remove('in-f','in-b');void v.offsetWidth;v.classList.add(d>0?'in-f':'in-b')}
+function slide(){navDir=0}
 function sgFix(){const m=$('#lmain');$('#lp').style.setProperty('--sg',(m.offsetWidth-m.clientWidth)+'px')}
 function blankPane(){bar('');count('');$('#view').innerHTML=`<div class="blank"><button class="plus" id="b-blank" aria-label="Nieuwe notitie"><svg viewBox="0 0 24 24"><path d="M12 4v16M4 12h16"/></svg></button></div>`;$('#b-blank').onclick=newNote}
 function renderList(){
