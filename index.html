@@ -200,7 +200,7 @@ let tag=null,cfg=LS.get('cfg',{}),notes=LS.get('notes',[]),cur=null,q='',hideMk=
 const CLIENT_ID='944670607121-bg0sthlffrqt0flgh9re5qp8e8nqqifo.apps.googleusercontent.com',SCOPE='https://www.googleapis.com/auth/drive.file',API='https://www.googleapis.com/drive/v3/files',UP='https://www.googleapis.com/upload/drive/v3/files',FIELDS='id,name,modifiedTime,version,trashed,webViewLink,appProperties,size';
 let auth=LS.get('auth',null),tc=null,afterAuth=null;
 notes.forEach(n=>{n.saving=false;n.again=false;n.busy=false});
-const VER='2026-12-01f';
+const VER='2026-12-01g';
 let logBuf=LS.get('log',[]),lT=null;
 let logDirty=false,logPushed=0,logBusy=false;
 function log(k,m,key){logDirty=true;const L=logBuf[logBuf.length-1];m=String(m).slice(0,300);if(key&&L&&L[3]===key&&Date.now()-L[0]<6e5){L[0]=Date.now();L[2]=m;L[4]=(L[4]||1)+1}else logBuf.push(key?[Date.now(),k,m,key]:[Date.now(),k,m]);if(logBuf.length>300)logBuf.splice(0,logBuf.length-300);if(!lT)lT=setTimeout(saveLog,800)}
@@ -257,7 +257,6 @@ function errMsg(e){const c=e&&e.code;return({auth:'Aanmelden bij Google nodig.',
 let sT=null;
 const nrm=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase(),SC=new WeakMap();
 function srch(n){const c=SC.get(n),t=n.text||'';if(c&&c[0]===t&&c[1]===n.name)return c[2];const v=nrm(titleOf(n)+'\n'+t);SC.set(n,[t,n.name,v]);return v}
-const HP={};function hint(k,m,ok=()=>true){if(LS.get(k,false)||!ok())return;if($('#st1').textContent){if(!HP[k]){HP[k]=1;setTimeout(()=>{HP[k]=0;hint(k,m,ok)},4000)}return}LS.set(k,true);status(m);const s=$('#st1');sT=setTimeout(()=>{if(s.textContent===m)s.textContent=''},7000)}
 function flash(msg){status(msg);const s=$('#st1');sT=setTimeout(()=>{if(s.textContent===msg)s.textContent=''},2500)}
 function status(msg,bad,retry,label){const s=$('#st1');clearTimeout(sT);s.className=bad?'bad':'';s.textContent=msg||'';if(retry){const b=document.createElement('button');b.textContent=label||'Opnieuw';b.onclick=retry;s.appendChild(b)}}
 const count=t=>$('#st2').textContent=t||'',lcount=t=>LP().cnt.textContent=t||'';
@@ -461,7 +460,7 @@ function rows(){
  {const old=notes.filter(n=>n.dirty&&!blank(n.text||'')&&Date.now()-(n.t||0)>36e5).length,w=$('#unsync');
   if(w){w.hidden=!old;if(old){w.querySelector('span').textContent=(old===1?'1 notitie staat':old+' notities staan')+' al meer dan een uur alleen op dit toestel.'}}}
  {const bt=$('#b-tag');if(bt)bt.classList.toggle('act',!!tag)}
- const N=notes.length;if(N&&!cur&&!q)hint('hintL',DESK?'Rechtsklik op een notitie voor acties.':'Veeg een notitie naar links voor acties.',()=>!!$('#rows')&&(W||!cur));lcount(l.length===N?(N===1?'1 notitie':N+' notities'):l.length+' van '+N+' notities');
+ const N=notes.length;lcount(l.length===N?(N===1?'1 notitie':N+' notities'):l.length+' van '+N+' notities');
  if(!l.length){el.innerHTML=`<p class="empty">${tag?'Geen notities met #'+esc(tag)+'.':q?'Niets gevonden.':!valid()&&!cfg.folder?'':'Nog geen notities. Tik op + om te beginnen.'}</p>`;return}
  const pin='<svg class="pin" viewBox="0 0 24 24" aria-label="Vastgepind"><path d="M8.5 3h7l-.8 6.2L18 13.5H6l3.3-4.3z" fill="currentColor" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round"/><path d="M12 13.5V21" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>';
  const cp=LS.get('compact',false),pv=n=>{const p=previewOf(n).replace(TAG,'$1').replace(/\s+/g,' ').trim();return p?'<span class="ex">'+esc(p)+'</span>':''};
@@ -477,7 +476,7 @@ async function openNote(n,caret){
  if(W&&cur&&cur!==n)leave();cur=n;
  bar(`<button class="btn" id="b-back" aria-label="Terug naar notities">${ic('back')}</button><button class="btn ud" id="b-undo" aria-label="Ongedaan maken" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5 4.5 9.5 9 14"/><path d="M5 9.5h9.5a4.5 4.5 0 0 1 0 9H12"/></svg></button><button class="btn ud" id="b-redo" aria-label="Opnieuw" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 5 4.5 4.5L15 14"/><path d="M19 9.5H9.5a4.5 4.5 0 0 0 0 9H12"/></svg></button><span style="flex:1"></span>
 <button class="btn f" data-f="head" aria-label="Kop">${ic('head')}</button><button class="btn f" data-f="bold" aria-label="Vet">${ic('bold')}</button><button class="btn f" data-f="italic" aria-label="Cursief">${ic('italic')}</button><button class="btn f" data-f="list" aria-label="Lijst">${ic('list')}</button><button class="btn f" data-f="task" aria-label="Taak">${ic('task')}</button>`);
- $('#b-back').onclick=back;setTimeout(()=>hint('hintN',DESK?'Klik op de onderbalk voor tags en details.':'Tik op de onderbalk of trek omhoog voor tags en details.',()=>cur===n&&!blank(n.text||'')),1500);
+ $('#b-back').onclick=back;
  for(const [id,d] of [['#b-undo',-1],['#b-redo',1]]){const b=$(id);b.onpointerdown=e=>{e.preventDefault();if(!b.disabled){undo(d);updUndo()}};b.onclick=e=>{if(e.detail===0&&!b.disabled){undo(d);updUndo()}}}
  $('#view').innerHTML='<div class="ed" id="ed" contenteditable="false" spellcheck="true" autocapitalize="sentences"></div>';slide(navDir||1);
  ed=$('#ed');ed.classList.add('hidemk');
