@@ -205,7 +205,7 @@ let tag=null,cfg=LS.get('cfg',{}),notes=LS.get('notes',[]),cur=null,q='',hideMk=
 const CLIENT_ID='944670607121-bg0sthlffrqt0flgh9re5qp8e8nqqifo.apps.googleusercontent.com',SCOPE='https://www.googleapis.com/auth/drive.file',API='https://www.googleapis.com/drive/v3/files',UP='https://www.googleapis.com/upload/drive/v3/files',FIELDS='id,name,modifiedTime,version,trashed,webViewLink,appProperties,size';
 let auth=LS.get('auth',null),tc=null,afterAuth=null;
 notes.forEach(n=>{n.saving=false;n.again=false;n.busy=false});
-const VER='2026-12-01o';
+const VER='2026-12-01p';
 let logBuf=LS.get('log',[]),lT=null;
 let logDirty=false,logPushed=0,logBusy=false;
 function log(k,m,key){logDirty=true;const L=logBuf[logBuf.length-1];m=String(m).slice(0,300);if(key&&L&&L[3]===key&&Date.now()-L[0]<6e5){L[0]=Date.now();L[2]=m;L[4]=(L[4]||1)+1}else logBuf.push(key?[Date.now(),k,m,key]:[Date.now(),k,m]);if(logBuf.length>300)logBuf.splice(0,logBuf.length-300);if(!lT)lT=setTimeout(saveLog,800)}
@@ -718,7 +718,7 @@ function push(force){const s=getSel()||[0,0],now=Date.now();
  if(!force&&hi>=0&&now-lastPush<900)hist[hi]={t:cur.text,s};else{hist=hist.slice(0,hi+1);hist.push({t:cur.text,s});if(hist.length>300)hist.shift();hi=hist.length-1}lastPush=now}
 function undo(dir){const j=hi+dir;if(j<0||j>=hist.length)return;if(dir<0&&hi===hist.length-1)hist[hi]={t:readText(),s:getSel()||[0,0]};hi=j;const h=hist[hi];cur.text=h.t;render(h.t);setSel(h.s[0],h.s[1]);lastPush=0;touched(true)}
 function touched(noHist,brk){if(!noHist){if(brk)lastPush=0;push();if(brk)lastPush=0}cur.dirty=true;cur.failed=false;cur.err=null;cur.t=Date.now();persist();renderNote();schedule()}
-function setText(t,a,b,brk){cur.text=t;render(t);setSel(a,b);touched(false,brk)}
+function setText(t,a,b,brk){cur.text=t;render(t);setSel(a,b);fmtSel=[a,b==null?a:b];touched(false,brk)}
 function sync(){const s=getSel(),t=readText();cur.text=t;render(t);if(s)setSel(s[0],s[1]);touched()}
 function wordAt(t,i){const w=/[\p{L}\p{N}_'’-]/u;let a=i,b=i;while(a>0&&w.test(t[a-1]))a--;while(b<t.length&&w.test(t[b]))b++;return a<b?[a,b]:null}
 function fmtAt(T,a){const ls=T.lastIndexOf('\n',a-1)+1,le=(T.indexOf('\n',a)+1||T.length+1)-1,l=T.slice(ls,le),c=a-ls,o={};let m;
@@ -728,7 +728,7 @@ function fmtAt(T,a){const ls=T.lastIndexOf('\n',a-1)+1,le=(T.indexOf('\n',a)+1||
 function fmtBtns(){const bb=document.querySelector('.btn.f[data-f=bold]'),bi=document.querySelector('.btn.f[data-f=italic]');if(!bb||!bi)return;
  const s=ed&&document.activeElement===ed&&getSel(),f=s&&s[0]===s[1]?fmtAt(readText(),s[0]):{};bb.classList.toggle('on',!!f.b&&s[0]<=f.b[1]);bi.classList.toggle('on',!!f.i&&s[0]<=f.i[1])}
 function wrap(mk){const s=getSel();if(!s)return;let[a,b]=s;const t=readText(),L=mk.length;
- if(a===b){const sp=fmtAt(t,a)[mk==='**'?'b':'i'];if(sp&&a===sp[1]&&sp[1]>sp[0]){setSel(sp[2],sp[2]);fmtBtns();return}}
+ if(a===b){const sp=fmtAt(t,a)[mk==='**'?'b':'i'];if(sp&&a===sp[1]&&sp[1]>sp[0]){if(document.activeElement!==ed)ed.focus({preventScroll:true});setSel(sp[2],sp[2]);fmtSel=[sp[2],sp[2]];fmtBtns();log('opmaak','uitstappen, focus '+(document.activeElement===ed?'ja':'nee'));return}}
  if(a===b){const w=wordAt(t,a);if(w){[a,b]=w}}
  const lone=mk==='*'?(t[a-L-1]!=='*'&&t[b+L]!=='*'):true;
  if(a>=L&&t.slice(a-L,a)===mk&&t.slice(b,b+L)===mk&&lone){setText(t.slice(0,a-L)+t.slice(a,b)+t.slice(b+L),a-L,b-L,1);return}
@@ -789,7 +789,8 @@ const mn=$('#nm');mn.addEventListener('touchstart',e=>{if(ed)onDown(e)},{passive
  m.addEventListener('touchstart',e=>{y0=(ed&&document.activeElement===ed&&document.body.classList.contains('kb'))?e.touches[0].clientY:null},{passive:true});
  m.addEventListener('touchmove',e=>{if(y0!=null&&e.touches[0].clientY-y0>60){y0=null;ed.blur()}},{passive:true});
  m.addEventListener('touchend',()=>{y0=null},{passive:true});}
-barEl.addEventListener('pointerdown',e=>{const b=e.target.closest('button[data-f]');if(!b)return;e.preventDefault();fmt(b.dataset.f)});
+let fmtSel=null;barEl.addEventListener('pointerdown',e=>{const b=e.target.closest('button[data-f]');if(!b)return;e.preventDefault();fmtSel=null;fmt(b.dataset.f)});
+barEl.addEventListener('touchend',e=>{const b=e.target.closest('button[data-f]');if(!b||!ed)return;const k=fmtSel;setTimeout(()=>{if(ed&&document.activeElement!==ed&&k){log('opmaak','focus hersteld');ed.focus({preventScroll:true});setSel(k[0],k[1])}},0)},{passive:true});
 barEl.addEventListener('click',e=>{const b=e.target.closest('button[data-f]');if(b&&e.detail===0)fmt(b.dataset.f)});
 if(window.navigator.standalone===true||matchMedia('(display-mode: standalone)').matches)document.documentElement.classList.add('sa');
 if(window.visualViewport){visualViewport.addEventListener('resize',fit);visualViewport.addEventListener('scroll',fit)}
