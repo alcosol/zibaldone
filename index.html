@@ -112,6 +112,7 @@ input[type=search],input[type=text]{width:100%;height:40px;font:var(--wb,350) 16
 .wide .rows li.sel>button .t>span:first-child{color:var(--blue)}
 .wide .rows li.sel{background:var(--tint);box-shadow:-12px 0 0 var(--tint),12px 0 0 var(--tint)}
 .lst .wrap{justify-content:center}
+.trl{list-style:none;margin:0;padding:0;width:100%}.trl li{display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:.5px solid var(--line)}.trl span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.trl button{border:0;background:none;color:var(--blue);font:inherit;cursor:pointer;padding:0}
 #lmain{scrollbar-gutter:stable}#lp .bar .wrap{padding-right:calc(7px + var(--sg,0px))}#lp .bar .wrap::after{right:calc(18px + var(--sg,0px))}
 .blank{height:100%;display:flex;align-items:center;justify-content:center}
 .blank .plus{width:96px;height:96px;border:0;background:none;color:var(--line);cursor:pointer;border-radius:50%;transition:color .15s}
@@ -137,7 +138,7 @@ input[type=search],input[type=text]{width:100%;height:40px;font:var(--wb,350) 16
 .hidemk .ln.task:has(.lp)::before{content:'';position:absolute;left:-2px;top:calc(.8em - 11px);width:22px;height:22px;background:var(--faint);-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='3.5' y='3.5' width='17' height='17' rx='4'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='3.5' y='3.5' width='17' height='17' rx='4'/%3E%3C/svg%3E") center/contain no-repeat}
 .hidemk .ln.task.done:has(.lp)::before{background:var(--soft);-webkit-mask-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='3.5' y='3.5' width='17' height='17' rx='4'/%3E%3Cpath d='M8 12.4l2.8 2.8 5.2-5.7'/%3E%3C/svg%3E");mask-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='3.5' y='3.5' width='17' height='17' rx='4'/%3E%3Cpath d='M8 12.4l2.8 2.8 5.2-5.7'/%3E%3C/svg%3E")}
 .q{color:var(--soft)}.task .mk{cursor:pointer}
-.focus .ln{color:var(--faint)}.focus .ln .mk{color:var(--line)}.focus .ln.cur{color:var(--ink)}.focus .ln.cur .mk{color:var(--faint)}
+
 .out{border:.5px solid var(--line)!important}
 .panel{padding:20px 0 48px}.panel h1{font-size:21px;line-height:1.4;font-weight:600;margin:0 0 10px}
 .cf{font-size:12.5px;color:var(--danger);margin-right:8px;letter-spacing:.01em}
@@ -178,7 +179,7 @@ const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;'
 const LS={get(k,d){try{const v=localStorage.getItem('zib:'+k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem('zib:'+k,JSON.stringify(v))}catch(e){}},del(k){try{localStorage.removeItem('zib:'+k)}catch(e){}}};
 const FONTS={inter:'Inter',raleway:'Raleway',figtree:'Figtree',dmsans:'DM Sans',source:'Source Sans 3'},WB={inter:350,raleway:480,figtree:380,dmsans:350,source:400};
 const ACC={blauw:['#2563eb','#6b9fff'],groen:['#2f7d4f','#62bf88'],oker:['#a8740f','#deac4a'],terracotta:['#b5532f','#e5845e'],rood:['#c22a3a','#f06a77'],paars:['#6d43c6','#a58cf0'],grafiet:['#55524d','#b3b0a9']};
-const setAccent=a=>{const c=ACC[a]||(/^#[0-9a-f]{6}$/i.test(a)?[`oklch(from ${a} min(l,0.6) c h)`,`oklch(from ${a} max(l,0.74) c h)`].map((x,i)=>CSS.supports('color',x)?x:i?`color-mix(in oklab,${a} 70%,white)`:a):ACC.blauw);document.documentElement.style.setProperty('--blue',`light-dark(${c[0]},${c[1]})`);LS.set('accent',ACC[a]||/^#[0-9a-f]{6}$/i.test(a)?a:'blauw')};setAccent(LS.get('accent','blauw'));
+const setAccent=a=>{const c=ACC[a]||(/^#[0-9a-f]{6}$/i.test(a)?[`oklch(from ${a} min(l,0.6) c h)`,`oklch(from ${a} max(l,0.74) c h)`].map((x,i)=>CSS.supports('color',x)?x:i?`color-mix(in oklab,${a} 70%,white)`:a):ACC.blauw);document.documentElement.style.setProperty('--blue',`light-dark(${c[0]},${c[1]})`);LS.set('accent',ACC[a]||/^#[0-9a-f]{6}$/i.test(a)?a:'groen')};setAccent(LS.get('accent','groen'));
 const DESK=matchMedia('(hover:hover) and (pointer:fine)').matches,WQ=matchMedia('(min-width:900px)');let W=WQ.matches;document.documentElement.classList.toggle('wide',W);
 const LP=()=>W?{bar:$('#lbar'),view:$('#lview'),main:$('#lmain'),strip:$('#lstrip'),sin:$('#lstrip-in'),cnt:$('#lst2')}:{bar:$('#bar'),view:$('#view'),main:$('#nm'),strip:$('#strip'),sin:$('#strip-in'),cnt:$('#st2')};
 const setFont=f=>{if(!FONTS[f])f='inter';document.documentElement.style.setProperty('--ff',`'${FONTS[f]}',system-ui,sans-serif`);document.documentElement.style.setProperty('--wb',WB[f]-(DESK?40:0));LS.set('font',f)};setFont(LS.get('font','inter'));
@@ -195,11 +196,11 @@ const ICON={
 };
 const ic=n=>`<svg viewBox="0 0 24 24" aria-hidden="true">${ICON[n]}</svg>`;
 
-let tag=null,cfg=LS.get('cfg',{}),notes=LS.get('notes',[]),cur=null,q='',focus=LS.get('focus',false),hideMk=LS.get('hide',false),lastRaw='',ed=null,timer=null,hist=[],hi=-1,lastPush=0;
+let tag=null,cfg=LS.get('cfg',{}),notes=LS.get('notes',[]),cur=null,q='',hideMk=true,lastRaw='',ed=null,timer=null,hist=[],hi=-1,lastPush=0;
 const CLIENT_ID='944670607121-bg0sthlffrqt0flgh9re5qp8e8nqqifo.apps.googleusercontent.com',SCOPE='https://www.googleapis.com/auth/drive.file',API='https://www.googleapis.com/drive/v3/files',UP='https://www.googleapis.com/upload/drive/v3/files',FIELDS='id,name,modifiedTime,version,trashed,webViewLink,appProperties,size';
 let auth=LS.get('auth',null),tc=null,afterAuth=null;
 notes.forEach(n=>{n.saving=false;n.again=false;n.busy=false});
-const VER='2026-12-01d';
+const VER='2026-12-01e';
 let logBuf=LS.get('log',[]),lT=null;
 let logDirty=false,logPushed=0,logBusy=false;
 function log(k,m,key){logDirty=true;const L=logBuf[logBuf.length-1];m=String(m).slice(0,300);if(key&&L&&L[3]===key&&Date.now()-L[0]<6e5){L[0]=Date.now();L[2]=m;L[4]=(L[4]||1)+1}else logBuf.push(key?[Date.now(),k,m,key]:[Date.now(),k,m]);if(logBuf.length>300)logBuf.splice(0,logBuf.length-300);if(!lT)lT=setTimeout(saveLog,800)}
@@ -254,6 +255,9 @@ const previewOf=n=>{if(n.text==null)return '';const l=n.text.split('\n').filter(
 
 function errMsg(e){const c=e&&e.code;return({auth:'Aanmelden bij Google nodig.',offline:'Geen verbinding.',notfound:'Bestand niet gevonden in Drive.',forbidden:'Google Drive weigert de toegang.',server:'Google Drive antwoordt niet. Probeer het zo opnieuw.',gis:'De aanmeldmodule van Google laadde niet. Herlaad de pagina.'}[c])||('Er liep iets mis ('+(c||e&&e.message||'onbekend')+').')}
 let sT=null;
+const nrm=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase(),SC=new WeakMap();
+function srch(n){const c=SC.get(n),t=n.text||'';if(c&&c[0]===t&&c[1]===n.name)return c[2];const v=nrm(titleOf(n)+'\n'+t);SC.set(n,[t,n.name,v]);return v}
+const HP={};function hint(k,m,ok=()=>true){if(LS.get(k,false)||!ok())return;if($('#st1').textContent){if(!HP[k]){HP[k]=1;setTimeout(()=>{HP[k]=0;hint(k,m,ok)},4000)}return}LS.set(k,true);status(m);const s=$('#st1');sT=setTimeout(()=>{if(s.textContent===m)s.textContent=''},7000)}
 function flash(msg){status(msg);const s=$('#st1');sT=setTimeout(()=>{if(s.textContent===msg)s.textContent=''},2500)}
 function status(msg,bad,retry,label){const s=$('#st1');clearTimeout(sT);s.className=bad?'bad':'';s.textContent=msg||'';if(retry){const b=document.createElement('button');b.textContent=label||'Opnieuw';b.onclick=retry;s.appendChild(b)}}
 const count=t=>$('#st2').textContent=t||'',lcount=t=>LP().cnt.textContent=t||'';
@@ -306,6 +310,7 @@ const drive={
  revisions:fid=>req(API+'/'+fid+'/revisions?fields=revisions(id,modifiedTime,size)&pageSize=200').then(p=>p.revisions||[]),
  revText:(fid,rid)=>req(API+'/'+fid+'/revisions/'+rid+'?alt=media',{},true),
  props:(fid,p)=>req(API+'/'+fid+'?fields='+FIELDS,{method:'PATCH',headers:{'Content-Type':'application/json'},body:JSON.stringify({appProperties:p})}),
+ trashed:folder=>req(API+'?'+qs({q:`'${folder}' in parents and trashed = true`,fields:'files(id,name,modifiedTime,mimeType)',pageSize:100,orderBy:'modifiedTime desc'})).then(p=>(p.files||[]).filter(f=>f.mimeType!=='application/vnd.google-apps.folder')),
  trash:fid=>req(API+'/'+fid+'?fields=id',{method:'PATCH',headers:{'Content-Type':'application/json'},body:JSON.stringify({trashed:true})}),
  untrash:fid=>req(API+'/'+fid+'?fields='+FIELDS,{method:'PATCH',headers:{'Content-Type':'application/json'},body:JSON.stringify({trashed:false})}),
  async sub(parent,name){const p=await req(API+'?'+qs({q:`name = '${name}' and mimeType = 'application/vnd.google-apps.folder' and '${parent}' in parents and trashed = false`,fields:'files(id)'}));if(p.files&&p.files.length)return p.files[0].id;
@@ -451,12 +456,12 @@ function stampFor(ts){const d=new Date(ts),n=new Date(),day=x=>new Date(x.getFul
 let pendRows=false,rT=0;const rowsSoon=()=>{if(!rT)rT=setTimeout(()=>{rT=0;rows()},W?1200:300)};
 function rows(){
  const el=$('#rows');if(!W&&cur||!el)return;if(el.querySelector('li.tagging,li.open')){pendRows=true;return}pendRows=false;
- const ql=q.toLowerCase(),f=$('#flt');f.hidden=!tag;if(tag){f.innerHTML=`<span>#${esc(tag)}</span><button class="x" aria-label="Filter wissen">×</button><button class="ren">Hernoemen</button>`;f.querySelector('.x').onclick=()=>{tag=null;rows()};f.querySelector('.ren').onclick=()=>renameTag(tag)}
- const l=notes.filter(n=>(!tag||tagsOf(n.text).includes(tag))&&(!ql||(titleOf(n)+'\n'+(n.text||'')).toLowerCase().includes(ql))).sort((a,b)=>(b.pin?1:0)-(a.pin?1:0)||tsOf(b)-tsOf(a));
+ const qw=nrm(q).split(/\s+/).filter(Boolean),f=$('#flt');f.hidden=!tag;if(tag){f.innerHTML=`<span>#${esc(tag)}</span><button class="x" aria-label="Filter wissen">×</button><button class="ren">Hernoemen</button>`;f.querySelector('.x').onclick=()=>{tag=null;rows()};f.querySelector('.ren').onclick=()=>renameTag(tag)}
+ const l=notes.filter(n=>(!tag||tagsOf(n.text).includes(tag))&&(!qw.length||qw.every(w=>srch(n).includes(w)))).sort((a,b)=>(b.pin?1:0)-(a.pin?1:0)||tsOf(b)-tsOf(a));
  {const old=notes.filter(n=>n.dirty&&!blank(n.text||'')&&Date.now()-(n.t||0)>36e5).length,w=$('#unsync');
   if(w){w.hidden=!old;if(old){w.querySelector('span').textContent=(old===1?'1 notitie staat':old+' notities staan')+' al meer dan een uur alleen op dit toestel.'}}}
  {const bt=$('#b-tag');if(bt)bt.classList.toggle('act',!!tag)}
- const N=notes.length;lcount(l.length===N?(N===1?'1 notitie':N+' notities'):l.length+' van '+N+' notities');
+ const N=notes.length;if(N&&!cur&&!q)hint('hintL',DESK?'Rechtsklik op een notitie voor acties.':'Veeg een notitie naar links voor acties.',()=>!!$('#rows')&&(W||!cur));lcount(l.length===N?(N===1?'1 notitie':N+' notities'):l.length+' van '+N+' notities');
  if(!l.length){el.innerHTML=`<p class="empty">${tag?'Geen notities met #'+esc(tag)+'.':q?'Niets gevonden.':!valid()&&!cfg.folder?'':'Nog geen notities. Tik op + om te beginnen.'}</p>`;return}
  const pin='<svg class="pin" viewBox="0 0 24 24" aria-label="Vastgepind"><path d="M8.5 3h7l-.8 6.2L18 13.5H6l3.3-4.3z" fill="currentColor" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round"/><path d="M12 13.5V21" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>';
  const cp=LS.get('compact',false),pv=n=>{const p=previewOf(n).replace(TAG,'$1').replace(/\s+/g,' ').trim();return p?'<span class="ex">'+esc(p)+'</span>':''};
@@ -472,10 +477,10 @@ async function openNote(n,caret){
  if(W&&cur&&cur!==n)leave();cur=n;
  bar(`<button class="btn" id="b-back" aria-label="Terug naar notities">${ic('back')}</button><button class="btn ud" id="b-undo" aria-label="Ongedaan maken" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5 4.5 9.5 9 14"/><path d="M5 9.5h9.5a4.5 4.5 0 0 1 0 9H12"/></svg></button><button class="btn ud" id="b-redo" aria-label="Opnieuw" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 5 4.5 4.5L15 14"/><path d="M19 9.5H9.5a4.5 4.5 0 0 0 0 9H12"/></svg></button><span style="flex:1"></span>
 <button class="btn f" data-f="head" aria-label="Kop">${ic('head')}</button><button class="btn f" data-f="bold" aria-label="Vet">${ic('bold')}</button><button class="btn f" data-f="italic" aria-label="Cursief">${ic('italic')}</button><button class="btn f" data-f="list" aria-label="Lijst">${ic('list')}</button><button class="btn f" data-f="task" aria-label="Taak">${ic('task')}</button>`);
- $('#b-back').onclick=back;
+ $('#b-back').onclick=back;setTimeout(()=>hint('hintN',DESK?'Klik op de onderbalk voor tags en details.':'Tik op de onderbalk of trek omhoog voor tags en details.',()=>cur===n&&!blank(n.text||'')),1500);
  for(const [id,d] of [['#b-undo',-1],['#b-redo',1]]){const b=$(id);b.onpointerdown=e=>{e.preventDefault();if(!b.disabled){undo(d);updUndo()}};b.onclick=e=>{if(e.detail===0&&!b.disabled){undo(d);updUndo()}}}
  $('#view').innerHTML='<div class="ed" id="ed" contenteditable="false" spellcheck="true" autocapitalize="sentences"></div>';slide(navDir||1);
- ed=$('#ed');ed.classList.toggle('focus',focus);ed.classList.toggle('hidemk',hideMk);
+ ed=$('#ed');ed.classList.add('hidemk');
  if(n.text==null){ed.textContent='Laden…';
   try{const t=await drive.read(n.fid);if(cur!==n)return;n.text=t;n.base=t;persist()}catch(e){if(cur!==n)return;ed.textContent='';fail(e,()=>openNote(n));return}}
  n.lt=titleOf(n);ed.contentEditable='true';render(n.text,true);bind();hist=[{t:n.text,s:[n.text.length,n.text.length]}];hi=0;lastPush=0;renderNote();
@@ -697,8 +702,6 @@ function lines(kind){const s=getSel();if(!s)return;const t=readText(),a=t.lastIn
  const na=Math.max(a,s[0]+d0),nb=Math.max(na,s[1]+dAll);setText(t.slice(0,a)+out.join('\n')+t.slice(b),na,s[0]===s[1]?null:nb,1)}
 function toggleTask(L){const i=[...ed.childNodes].indexOf(L);if(i<0)return;const ls=readText().split('\n');ls[i]=ls[i].replace(/\[([ xX])\]/,(a,b)=>b===' '?'[x]':'[ ]');const t=ls.join('\n');
  if(document.activeElement===ed){const s=getSel();setText(t,s?s[0]:0,s&&s[1]!==s[0]?s[1]:null)}else{cur.text=t;render(t);touched()}}
-function toggleHide(){hideMk=!hideMk;LS.set('hide',hideMk);if(ed)ed.classList.toggle('hidemk',hideMk)}
-function toggleFocus(){focus=!focus;LS.set('focus',focus);if(ed)ed.classList.toggle('focus',focus)}
 function fmt(f){if(!ed||!cur)return;if(f==='bold')wrap('**');else if(f==='italic')wrap('*');else lines(f)}
 let lastH=0;
 function fit(){const vv=window.visualViewport,h=Math.round(vv?vv.height:innerHeight),kb=!!vv&&vv.height<innerHeight-120;if(kb!==document.body.classList.contains('kb')){document.body.classList.toggle('kb',kb);suggest()}if(scrollY||scrollX)scrollTo(0,0);const ot=vv?Math.max(0,Math.round(vv.offsetTop)):0;document.body.style.transform=ot?`translateY(${ot}px)`:'';if(h!==lastH){lastH=h;document.body.style.height=(DESK?h/.875:h)+'px';caretIntoView()}}
@@ -837,35 +840,36 @@ function renderSettings(){
  $('#view').innerHTML=`<div class="panel"><h1>Instellingen</h1>
  <h2>Lettertype</h2><div class="fontpick" id="fontpick">${Object.entries(FONTS).map(([k,n])=>`<button data-font="${k}" style="font-family:'${n}',sans-serif">${n}</button>`).join('')}</div>
  <h2>Accentkleur</h2><p>Voor de cursor, links, tags, lijsttekens en de plusknop.</p><div class="accpick" id="accpick">${Object.entries(ACC).map(([k,c])=>`<button data-acc="${k}" aria-label="${k}" style="--c:light-dark(${c[0]},${c[1]})"></button>`).join('')}<label class="own" aria-label="Eigen kleur"><input type="color" id="acc-own"></label></div>
- <h2>Weergave</h2><div class="stack"><button class="btn out" id="s-hide">Opmaaktekens verbergen</button><button class="btn out" id="s-focus">Focusmodus</button><button class="btn out" id="s-compact">Compacte lijst</button></div>
+ <h2>Weergave</h2><div class="stack"><button class="btn out" id="s-compact">Compacte lijst</button></div>
  <h2>Google Drive</h2><p id="s-folder"></p><p id="s-auth"></p><div class="stack"><button class="btn out" id="s-out">Afmelden</button></div>
  <h2>Importeren</h2><p>Een Simplenote-export (het zip-bestand of notes.json) of losse .md- en .txt-bestanden. Notities die er al zijn, worden overgeslagen.</p>
  <div class="stack"><button class="btn out" id="s-imp">Bestanden kiezen</button></div><input type="file" id="s-file" multiple hidden accept=".zip,.json,.md,.txt,.markdown,application/zip,application/json,text/plain,text/markdown">
  <p id="s-imp-st" hidden></p><div class="stack" id="s-imp-go" hidden><button class="btn out" id="s-imp-run">Importeren</button></div>
+ <h2>Verwijderd</h2><p>Verwijderde notities blijven 30 dagen in de prullenbak van Drive.</p><div class="stack" id="s-tr"><button class="btn out" id="s-trash">Tonen</button></div>
  <h2>Dit toestel</h2><p>Zibaldone houdt een kopie van je notities bij op dit toestel, zodat je zonder netwerk verder kan schrijven. Wissen verwijdert niets in Drive.</p>
  <div class="stack"><button class="btn out" id="s-wipe">Lokale kopie wissen</button></div><div class="err" id="s-err"></div>
- <h2>Logboek</h2><p>Wat de app de laatste tijd deed, zonder de inhoud van je notities. Het wordt ook bewaard in Drive, in Zibaldone › _log › ${DEV}.txt, zodat Claude het kan lezen als je dat vraagt.</p><pre id="s-log"></pre>
- <div class="stack"><button class="btn out" id="s-copy">Kopiëren</button><button class="btn out" id="s-clear">Wissen</button></div>
- <h2>Laatste antwoord van Drive</h2><pre id="s-raw"></pre><p>Versie ${VER}</p></div>`;
+ <h2>Logboek</h2><p>Wat de app deed, zonder de inhoud van je notities. Ook in Drive, Zibaldone › _log, zodat Claude het kan lezen.</p>
+ <div class="stack"><button class="btn out" id="s-copy">Logboek kopiëren</button></div><p>Versie ${VER}</p></div>`;
  slide(1);const f=$('#s-folder');f.textContent=cfg.folder?(cfg.name||'Zibaldone')+' in Mijn Drive.':'Nog geen map. Die wordt aangemaakt bij de eerste aanmelding.';
  if(cfg.url&&/^https:\/\//.test(cfg.url)){f.append(' ');const a=document.createElement('a');a.href=cfg.url;a.target='_blank';a.rel='noopener';a.textContent='Openen in Drive';a.style.color='var(--blue)';f.appendChild(a)}
  $('#s-auth').textContent=valid()?'Aangemeld'+(LS.get('who','')?' als '+LS.get('who',''):'')+'. Na een uur vernieuwt de aanmelding vanzelf bij je volgende tik.':'Niet aangemeld.';
- $('#s-raw').textContent=lastRaw||'Nog geen oproep in deze sessie.';
- const sl=$('#s-log');sl.textContent=fmtLog()||'Nog leeg.';sl.scrollTop=sl.scrollHeight;
- $('#s-clear').onclick=()=>{logBuf=[];saveLog();sl.textContent='Nog leeg.'};
  const fp=()=>{const f=LS.get('font','inter');document.querySelectorAll('#fontpick button').forEach(b=>b.classList.toggle('on',b.dataset.font===f))};fp();
- const ap=()=>{const a=LS.get('accent','blauw');document.querySelectorAll('#accpick [data-acc]').forEach(b=>b.classList.toggle('on',b.dataset.acc===a));const o=$('#accpick .own');o.classList.toggle('on',!ACC[a]);if(!ACC[a]){o.style.setProperty('--c',a);$('#acc-own').value=a}};ap();
+ const ap=()=>{const a=LS.get('accent','groen');document.querySelectorAll('#accpick [data-acc]').forEach(b=>b.classList.toggle('on',b.dataset.acc===a));const o=$('#accpick .own');o.classList.toggle('on',!ACC[a]);if(!ACC[a]){o.style.setProperty('--c',a);$('#acc-own').value=a}};ap();
  $('#accpick').onclick=e=>{const b=e.target.closest('button[data-acc]');if(b){setAccent(b.dataset.acc);ap()}};$('#acc-own').oninput=e=>{setAccent(e.target.value);ap()};
- const vw=()=>{$('#s-hide').classList.toggle('on',hideMk);$('#s-hide').setAttribute('aria-pressed',hideMk);$('#s-focus').classList.toggle('on',focus);$('#s-focus').setAttribute('aria-pressed',focus);const cp=LS.get('compact',false);$('#s-compact').classList.toggle('on',cp);$('#s-compact').setAttribute('aria-pressed',cp)};vw();$('#s-compact').onclick=()=>{LS.set('compact',!LS.get('compact',false));vw()};
- $('#s-hide').onclick=()=>{toggleHide();vw()};$('#s-focus').onclick=()=>{toggleFocus();vw()};
+ const vw=()=>{const cp=LS.get('compact',false);$('#s-compact').classList.toggle('on',cp);$('#s-compact').setAttribute('aria-pressed',cp)};vw();$('#s-compact').onclick=()=>{LS.set('compact',!LS.get('compact',false));vw()};
  $('#fontpick').onclick=e=>{const b=e.target.closest('button[data-font]');if(b){setFont(b.dataset.font);fp()}};
  $('#s-out').onclick=()=>{try{if(auth&&window.google&&google.accounts)google.accounts.oauth2.revoke(auth.t,()=>{})}catch(e){}auth=null;LS.del('auth');renderSettings();needAuth();flash('Afgemeld')};
+ $('#s-trash').onclick=async()=>{const h=$('#s-tr');if(!cfg.folder||!valid()){h.innerHTML='<p>Meld je eerst aan.</p>';return}h.innerHTML='<p>Laden…</p>';
+  let l;try{l=await drive.trashed(cfg.folder)}catch(e){h.innerHTML='<p>Ophalen lukte niet.</p>';return}
+  if(!l.length){h.innerHTML='<p>De prullenbak is leeg.</p>';return}
+  h.innerHTML='<ul class="trl">'+l.map(f=>`<li><span>${esc(f.name.replace(/\.(md|txt)$/,'').replace(/^#+\s*/,''))}</span><button data-id="${esc(f.id)}">Terugzetten</button></li>`).join('')+'</ul>';
+  h.onclick=async e=>{const b=e.target.closest('button[data-id]');if(!b)return;b.disabled=true;b.textContent='…';try{await drive.untrash(b.dataset.id);log('teruggezet','prullenbak');b.closest('li').remove();flash('Teruggezet');refresh()}catch(e){b.disabled=false;b.textContent='Terugzetten';status('Terugzetten lukte niet',true)}}};
  $('#s-imp').onclick=()=>$('#s-file').click();$('#s-file').onchange=e=>{const fl=[...e.target.files];e.target.value='';if(fl.length)prepImport(fl)};
  $('#s-copy').onclick=()=>{navigator.clipboard&&navigator.clipboard.writeText('Zibaldone '+VER+'\n'+navigator.userAgent+'\n\n'+fmtLog()+'\n\nLaatste antwoord van Drive:\n'+(lastRaw||'-')).then(()=>flash('Gekopieerd')).catch(()=>status('Kopiëren lukte niet',true))};
  $('#s-wipe').onclick=()=>{if(notes.some(n=>n.dirty)){$('#s-err').textContent='Er staan nog notities die niet in Drive zitten. Wacht tot ze bewaard zijn.';return}notes=[];persist();flash('Lokale kopie gewist');refresh()};
 }
 
-log('start','versie '+VER+', '+(navigator.onLine?'online':'offline')+', '+(document.documentElement.classList.contains('sa')?'beginscherm':'browser')+', '+notes.length+' notities, '+(valid()?'aangemeld':'niet aangemeld'));
+log('start','versie '+VER+', '+(navigator.onLine?'online':'offline')+', '+(document.documentElement.classList.contains('sa')?'beginscherm':'browser')+', '+notes.length+' notities, '+(()=>{let c=0;try{for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);c+=k.length+(localStorage.getItem(k)||'').length}}catch(e){}return Math.round(c/1024)+' kB lokaal, '})()+(valid()?'aangemeld':'niet aangemeld'));
 renderList();
 WQ.addEventListener('change',()=>{const c=cur&&ed?cur:null;flush();closeStrip();W=WQ.matches;document.documentElement.classList.toggle('wide',W);
  if(!W){$('#lbar').innerHTML='';$('#lview').innerHTML='';$('#lst2').textContent=''}else{$('#view').innerHTML=''}
