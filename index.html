@@ -205,7 +205,7 @@ let tag=null,cfg=LS.get('cfg',{}),notes=LS.get('notes',[]),cur=null,q='',lastRaw
 const CLIENT_ID='944670607121-bg0sthlffrqt0flgh9re5qp8e8nqqifo.apps.googleusercontent.com',SCOPE='https://www.googleapis.com/auth/drive.file',API='https://www.googleapis.com/drive/v3/files',UP='https://www.googleapis.com/upload/drive/v3/files',FIELDS='id,name,modifiedTime,version,trashed,webViewLink,appProperties,size';
 let auth=LS.get('auth',null),tc=null,afterAuth=null;
 notes.forEach(n=>{n.saving=false;n.again=false;n.busy=false});
-const VER='2026-12-02b';
+const VER='2026-12-02c';
 let logBuf=LS.get('log',[]),lT=null;
 let logDirty=false,logPushed=0,logBusy=false;
 function log(k,m,key){logDirty=true;const L=logBuf[logBuf.length-1];m=String(m).slice(0,300);if(key&&L&&L[3]===key&&Date.now()-L[0]<6e5){L[0]=Date.now();L[2]=m;L[4]=(L[4]||1)+1}else logBuf.push(key?[Date.now(),k,m,key]:[Date.now(),k,m]);if(logBuf.length>300)logBuf.splice(0,logBuf.length-300);if(!lT)lT=setTimeout(saveLog,800)}
@@ -644,9 +644,10 @@ function line(s){let m,c='ln',hang='',pre='',r=s;
  const hx=/ (h\d|li|q|task)\b/.test(c)&&!/^\s/.test(s)?' hx':'';
  const lp=hx&&/ (li|task)\b/.test(c)?' lp" contenteditable="false':'';if(c==='ln h1'&&!r)c+=' ph';
  return `<div class="${c}">${s.length?(hang?'<span class="mk hang'+hx+lp+'">'+esc(hang)+'</span>':'')+(pre?'<span class="mk'+hx+lp+'">'+esc(pre)+'</span>':'')+'<span class="tx'+(r?'':' e')+'">'+(inline(r)||(hang||pre?'<br>':''))+'</span>':'<br>'}</div>`}
-function render(t,full){const ls=t.split('\n'),html=ls.map(line),kids=ed.childNodes;
- if(full||kids.length!==ls.length||[...kids].some(k=>k.nodeType!==1)){ed.innerHTML=html.join('');[...ed.childNodes].forEach((k,i)=>k.dataset.h=html[i]);return}
- html.forEach((h,i)=>{const el=kids[i];if(el.dataset.h!==h||el.textContent!==ls[i]){const d=document.createElement('div');d.innerHTML=h;const nn=d.firstChild;nn.dataset.h=h;ed.replaceChild(nn,el)}})}
+function render(t,full){const ls=t.split('\n'),html=ls.map(line),kids=ed.childNodes;let ch=false;
+ if(full||kids.length!==ls.length||[...kids].some(k=>k.nodeType!==1)){ed.innerHTML=html.join('');[...ed.childNodes].forEach((k,i)=>k.dataset.h=html[i]);return true}
+ html.forEach((h,i)=>{const el=kids[i];if(el.dataset.h!==h||el.textContent!==ls[i]){const d=document.createElement('div');d.innerHTML=h;const nn=d.firstChild;
+  if(el.innerHTML===nn.innerHTML||!ls[i]&&!el.textContent&&!el.querySelector('.mk')){if(el.className!==nn.className)el.className=nn.className;el.dataset.h=h;return}nn.dataset.h=h;ed.replaceChild(nn,el);ch=true}});return ch}
 const readText=()=>[...ed.childNodes].map(n=>n.textContent).join('\n');
 function lineOf(node){if(!node||node===ed||!ed.contains(node))return null;while(node.parentNode!==ed)node=node.parentNode;return node}
 function offOf(node,o){const kids=ed.childNodes;let s=0;
@@ -715,7 +716,7 @@ function push(force){const s=getSel()||[0,0],now=Date.now();
 function undo(dir){const j=hi+dir;if(j<0||j>=hist.length)return;if(dir<0&&hi===hist.length-1)hist[hi]={t:readText(),s:getSel()||[0,0]};hi=j;const h=hist[hi];cur.text=h.t;render(h.t);setSel(h.s[0],h.s[1]);lastPush=0;touched(true)}
 function touched(noHist,brk){if(!noHist){if(brk)lastPush=0;push();if(brk)lastPush=0}cur.dirty=true;cur.failed=false;cur.err=null;cur.t=Date.now();persist();renderNote();schedule()}
 function setText(t,a,b,brk){cur.text=t;render(t);setSel(a,b);fmtSel=[a,b==null?a:b];touched(false,brk)}
-function sync(){const s=getSel(),t=readText();cur.text=t;render(t);if(s)setSel(s[0],s[1]);touched()}
+function sync(){const s=getSel(),t=readText();cur.text=t;if(render(t)&&s)setSel(s[0],s[1]);else mark();touched()}
 function wordAt(t,i){const w=/[\p{L}\p{N}_'’-]/u;let a=i,b=i;while(a>0&&w.test(t[a-1]))a--;while(b<t.length&&w.test(t[b]))b++;return a<b?[a,b]:null}
 function fmtAt(T,a){const ls=T.lastIndexOf('\n',a-1)+1,le=(T.indexOf('\n',a)+1||T.length+1)-1,l=T.slice(ls,le),c=a-ls,o={};let m;
  const B=/\*\*([^*]+)\*\*/g;while(m=B.exec(l)){const cs=m.index+2,ce=cs+m[1].length;if(c>=cs&&c<=ce+2){o.b=[ls+cs,ls+ce,ls+ce+2];break}}
@@ -797,6 +798,8 @@ function enter(){const s=getSel();if(!s)return;const t=readText(),c=s[0],ls=t.la
  if(m&&c>=ls+m[0].length){if(lt.trim()===m[0].trim()){setText(t.slice(0,ls)+t.slice(ls+m[0].length),ls,null,1);return}
   const mk='\n'+m[1]+(m[3]?(+m[3]+1)+'. ':m[2].replace(/\[[xX]\]/,'[ ]'));setText(t.slice(0,c)+mk+t.slice(s[1]),c+mk.length,null,1)}
  else setText(t.slice(0,c)+'\n'+t.slice(s[1]),c+1,null,1)}
+function plainEnter(){const s=getSel();if(!s||s[0]!==s[1])return false;const t=readText(),c=s[0],ls=t.lastIndexOf('\n',c-1)+1,le=t.indexOf('\n',c),lt=t.slice(ls,le<0?t.length:le);
+ return !/^(\s*([-*] |\d+\. )|#|>)/.test(lt)&&!/[*\[\]`]/.test(lt)}
 function unlist(){const s=getSel();if(!s||s[0]!==s[1])return false;const t=readText(),ls=t.lastIndexOf('\n',s[0]-1)+1;
  const m=t.slice(ls).match(/^[-*] (\[[ xX]\] )?/);if(!m||s[0]!==ls+m[0].length)return false;setText(t.slice(0,ls)+t.slice(ls+m[0].length),ls,null,1);return true}
 let lastCap=null,noCap=null,pendCap=null,unlT=0;
@@ -827,7 +830,7 @@ function bind(){
    if(/^\s*(#{1,6} |[-*+] (\[[ xX]\] )?|\d+[.)] |> ?)?$/.test(T.slice(a,s[0]))){if(noCap&&noCap.p===s[0]&&noCap.c===u[0]){noCap=null;return}
     if(!e.cancelable){pendCap={p:s[0],c:u[0]};return}e.preventDefault();setText(T.slice(0,s[0])+u+T.slice(s[0]),s[0]+u.length);lastCap={p:s[0],c:u[0]};return}}}
   if(t==='deleteContentBackward'&&unlist()){e.preventDefault();return}
-  if(t==='insertParagraph'||t==='insertLineBreak'){e.preventDefault();enter()}
+  if(t==='insertParagraph'||t==='insertLineBreak'){if(t==='insertParagraph'&&plainEnter())return;e.preventDefault();enter()}
   else if(t==='historyUndo'||t==='historyRedo'){e.preventDefault();undo(t==='historyUndo'?-1:1)}});
  ed.addEventListener('click',e=>{const tg=e.target;if(!tg.classList||!tg.classList.contains('mk'))return;const L=lineOf(tg);if(!L||!L.classList.contains('task'))return;toggleTask(L)});
  const clip=(e,cut)=>{const s=getSel();if(!s||s[0]===s[1])return;const t=readText();e.preventDefault();e.clipboardData.setData('text/plain',t.slice(s[0],s[1]));if(cut)setText(t.slice(0,s[0])+t.slice(s[1]),s[0],null,1)};
