@@ -205,7 +205,7 @@ let tag=null,cfg=LS.get('cfg',{}),notes=LS.get('notes',[]),cur=null,q='',lastRaw
 const CLIENT_ID='944670607121-bg0sthlffrqt0flgh9re5qp8e8nqqifo.apps.googleusercontent.com',SCOPE='https://www.googleapis.com/auth/drive.file',API='https://www.googleapis.com/drive/v3/files',UP='https://www.googleapis.com/upload/drive/v3/files',FIELDS='id,name,modifiedTime,version,trashed,webViewLink,appProperties,size';
 let auth=LS.get('auth',null),tc=null,afterAuth=null;
 notes.forEach(n=>{n.saving=false;n.again=false;n.busy=false});
-const VER='2026-12-02i';
+const VER='2026-12-02k';
 let logBuf=LS.get('log',[]),lT=null;
 let logDirty=false,logPushed=0,logBusy=false;
 function log(k,m,key){logDirty=true;const L=logBuf[logBuf.length-1];m=String(m).slice(0,300);if(key&&L&&L[3]===key&&Date.now()-L[0]<6e5){L[0]=Date.now();L[2]=m;L[4]=(L[4]||1)+1}else logBuf.push(key?[Date.now(),k,m,key]:[Date.now(),k,m]);if(logBuf.length>300)logBuf.splice(0,logBuf.length-300);if(!lT)lT=setTimeout(saveLog,800)}
@@ -633,7 +633,7 @@ async function doDelete(n=cur){if(n===cur)clearTimeout(timer);
  sT=setTimeout(()=>{if($('#st1').textContent.startsWith(msg))status('')},8000)}
 
 function inline(s){let h=esc(s).replace(TAG,'$1\u0007#$2\u0008');
- h=h.replace(/`([^`]+)`/g,'\u0005$1\u0006').replace(/\*\*((?:[^*]|\*(?!\*)[^*]+?\*(?!\*))+?)\*\*/g,'\u0001$1\u0002').replace(/(^|[^*\w])\*([^*\s][^*]*?)\*(?!\w)/g,'$1\u0003$2\u0004').replace(/\[\[([^\[\]]+)\]\]/g,'<span class="mk hx">[[</span><span class="wl">$1</span><span class="mk hx">]]</span>').replace(/\[([^\]]+)\]\(([^)\s]+)\)/g,'<span class="mk hx">[</span><span class="lk">$1</span><span class="mk hx">]($2)</span>').replace(/&(amp|lt|gt|quot|#39);/g,m=>ENT[m]).replace(LINKRE,(m,p,k)=>okLink(k)?p+'<span class="url">'+k+'</span>':m).replace(/[\u0011-\u0015]/g,c=>UNENT[c]);
+ h=h.replace(/`([^`]+)`/g,'\u0005$1\u0006').replace(/(^|[^*])\*\*\*(?=[^*\s])((?:[^*]|\*(?!\*)[^*]+?\*)+?)\*\*(?!\*)/g,'$1*\u0001$2\u0002').replace(/\*\*((?:[^*]|\*(?!\*)[^*]+?\*)+?)\*\*/g,'\u0001$1\u0002').replace(/(^|[^*\w])\*([^*\s][^*]*?)\*(?!\w)/g,'$1\u0003$2\u0004').replace(/\[\[([^\[\]]+)\]\]/g,'<span class="mk hx">[[</span><span class="wl">$1</span><span class="mk hx">]]</span>').replace(/\[([^\]]+)\]\(([^)\s]+)\)/g,'<span class="mk hx">[</span><span class="lk">$1</span><span class="mk hx">]($2)</span>').replace(/&(amp|lt|gt|quot|#39);/g,m=>ENT[m]).replace(LINKRE,(m,p,k)=>okLink(k)?p+'<span class="url">'+k+'</span>':m).replace(/[\u0011-\u0015]/g,c=>UNENT[c]);
  return h.replace(/\u0005/g,'<span class="mk hx">`</span><span class="cd">').replace(/\u0006/g,'</span><span class="mk hx">`</span>').replace(/\u0001/g,'<span class="mk hx">**</span><span class="b">').replace(/\u0002/g,'</span><span class="mk hx">**</span>').replace(/\u0003/g,'<span class="mk hx">*</span><span class="i">').replace(/\u0004/g,'</span><span class="mk hx">*</span>').replace(/\u0007/g,'<span class="tg">').replace(/\u0008/g,'</span>')}
 function line(s){let m,c='ln',hang='',pre='',r=s;
  if(m=s.match(/^(#{1,3} )(.*)$/)){c+=' h'+(m[1].length-1);hang=m[1];r=m[2]}
@@ -722,21 +722,42 @@ function setText(t,a,b,brk){cur.text=t;render(t);setSel(a,b);fmtSel=[a,b==null?a
 function sync(){const s=getSel(),t=readText();cur.text=t;if(render(t)&&s)setSel(s[0],s[1]);else mark();touched()}
 function wordAt(t,i){const w=/[\p{L}\p{N}_'’-]/u;let a=i,b=i;while(a>0&&w.test(t[a-1]))a--;while(b<t.length&&w.test(t[b]))b++;return a<b?[a,b]:null}
 function fmtAt(T,a){const ls=T.lastIndexOf('\n',a-1)+1,le=(T.indexOf('\n',a)+1||T.length+1)-1,l=T.slice(ls,le),c=a-ls,o={};let m;
- const B=/\*\*((?:[^*]|\*(?!\*)[^*]+?\*(?!\*))+?)\*\*/g;while(m=B.exec(l)){const cs=m.index+2,ce=cs+m[1].length;if(c>=cs&&c<=ce+2){o.b=[ls+cs,ls+ce,ls+ce+2];break}}
+ const B=/\*\*((?:[^*]|\*(?!\*)[^*]+?\*)+?)\*\*/g;while(m=B.exec(l)){const cs=m.index+2,ce=cs+m[1].length;if(c>=cs&&c<=ce+2){o.b=[ls+cs,ls+ce,ls+ce+2];break}}
  const I=/(^|[^*\w])\*((?:\*\*[^*]+\*\*|[^*\s])(?:\*\*[^*]+\*\*|[^*])*?)\*(?!\w)/g;while(m=I.exec(l)){const cs=m.index+m[1].length+1,ce=cs+m[2].length;if(c>=cs&&c<=ce+1){o.i=[ls+cs,ls+ce,ls+ce+1];break}}
  return o}
 function fmtBtns(){const bb=document.querySelector('.btn.f[data-f=bold]'),bi=document.querySelector('.btn.f[data-f=italic]');if(!bb||!bi)return;
  {const L=ed&&document.activeElement===ed?ed.querySelector('.ln.cur'):null,c=L?L.className:'',q=f=>document.querySelector('.btn.f[data-f='+f+']');
   q('head')&&q('head').classList.toggle('on',/\bh[0-2]\b/.test(c));q('list')&&q('list').classList.toggle('on',/\b(li|ol)\b/.test(c));q('task')&&q('task').classList.toggle('on',/\btask\b/.test(c))}
  const s=ed&&document.activeElement===ed&&getSel(),T=s&&s[0]===s[1]?readText():null,f=T!=null?fmtAt(T,s[0]):{},a=s&&s[0],eb=T!=null&&T.slice(a-2,a)==='**'&&T.slice(a,a+2)==='**',ei=T!=null&&!eb&&T[a-1]==='*'&&T[a]==='*'&&T[a-2]!=='*'&&T[a+1]!=='*';bb.classList.toggle('on',eb||!!f.b&&a<=f.b[1]);bi.classList.toggle('on',ei||!!f.i&&a<=f.i[1])}
-function wrap(mk){const s=getSel();if(!s)return;let[a,b]=s;const t=readText(),L=mk.length;
- if(a===b){const sp=fmtAt(t,a)[mk==='**'?'b':'i'];if(sp&&a===sp[1]&&sp[1]>sp[0]){if(document.activeElement!==ed)ed.focus({preventScroll:true});setSel(sp[2],sp[2]);fmtSel=[sp[2],sp[2]];fmtBtns();log('opmaak','uitstappen, focus '+(document.activeElement===ed?'ja':'nee'));setTimeout(()=>log('opmaak','na uitstappen: focus '+(document.activeElement===ed?'ja':'nee')+', toetsenbord '+(document.body.classList.contains('kb')?'open':'dicht')),600);return}}
- if(a===b){const w=wordAt(t,a);if(w){[a,b]=w}}
- const lone=mk==='*'?(t[a-L-1]!=='*'&&t[b+L]!=='*'):true;
- if(a>=L&&t.slice(a-L,a)===mk&&t.slice(b,b+L)===mk&&lone){setText(t.slice(0,a-L)+t.slice(a,b)+t.slice(b+L),a-L,b-L,1);return}
- if(a<b){const seg=t.slice(a,b),inner=mk==='**'?seg.replace(/\*\*/g,''):seg.replace(/(?<!\*)\*(?!\*)/g,'');
-  if(inner!==seg){if(seg.length>2*L&&seg.startsWith(mk)&&seg.endsWith(mk)&&inner===seg.slice(L,-L)){setText(t.slice(0,a)+inner+t.slice(b),a,a+inner.length,1);return}
-   setText(t.slice(0,a)+mk+inner+mk+t.slice(b),a+L,a+L+inner.length,1);return}}
+const BLK=/^(#{1,3} |[-*] \[[ xX]\] |\s+[-*] \[[ xX]\] |[-*] |\d+\. |\s+[-*] |\s+\d+\. |> ?)/;
+function runsOf(body){const d=document.createElement('div');d.innerHTML=inline(body);if(d.textContent!==body)return null;
+ const ch=[],map=[];let off=0;const isF=e=>e&&e.classList&&(e.classList.contains('b')||e.classList.contains('i'));
+ const walk=n=>{for(const k of n.childNodes){if(k.nodeType===3){const p=k.parentNode,mk=p!==d&&p.classList.contains('mk')&&/^\*{1,2}$/.test(k.data)&&(isF(p.nextSibling)||isF(p.previousSibling)),bb=!!(p.closest&&p.closest('.b')),ii=!!(p.closest&&p.closest('.i'));
+  for(let j=0;j<k.data.length;j++){map[off++]=ch.length;if(!mk)ch.push({c:k.data[j],b:bb,i:ii})}}else walk(k)}};
+ walk(d);map[off]=ch.length;return{ch,map}}
+function serRuns(ch){for(let i=0;i<ch.length;i++){if(!/\s/.test(ch[i].c))continue;let j=i;while(j<ch.length&&/\s/.test(ch[j].c))j++;const l=ch[i-1],r=ch[j],same=!!(l&&r&&l.b===r.b&&l.i===r.i);for(const f of['b','i']){const v=same&&l[f];for(let k=i;k<j;k++)ch[k][f]=v}i=j-1}
+ const M={b:'**',i:'*'};let s='',st=[];const pos=[];
+ for(let i=0;i<=ch.length;i++){const want=i<ch.length?['b','i'].filter(f=>ch[i][f]):[];let k=0;while(k<st.length&&want.includes(st[k]))k++;
+  for(let q=st.length-1;q>=k;q--)s+=M[st[q]];st=st.slice(0,k);const ext=f=>{let j=i;while(j<ch.length&&ch[j][f])j++;return j};for(const f of['b','i'].filter(f=>want.includes(f)&&!st.includes(f)).sort((x,y)=>ext(y)-ext(x))){s+=M[f];st.push(f)}
+  if(i<ch.length){pos[i]=s.length;s+=ch[i].c}}
+ return{s,pos}}
+function fmtRange(t,a,b,f){const L=t.split('\n');let o=0;const parts=[];
+ for(let n=0;n<L.length;n++){const ls=o,le=o+L[n].length;o=le+1;if(le<a||ls>b||ls===b&&b>a)continue;const pl=(L[n].match(BLK)||[''])[0].length,body=L[n].slice(pl);
+  const sa=Math.max(0,a-ls-pl),sb=Math.min(body.length,b-ls-pl);if(sb<=sa)continue;const R=runsOf(body);if(!R)return null;let si=R.map[sa],ei=R.map[sb];const C=R.ch,Wc=x=>x&&/[\p{L}\p{N}_'’-]/u.test(x.c);
+  if(ei>si){while(si>0&&Wc(C[si-1])&&Wc(C[si]))si--;while(ei<C.length&&Wc(C[ei-1])&&Wc(C[ei]))ei++}if(ei>si)parts.push({n,pl,R,si,ei})}
+ if(!parts.length)return null;
+ const all=parts.every(p=>p.R.ch.slice(p.si,p.ei).every(x=>x[f]||/\s/.test(x.c)));
+ for(const p of parts)for(let k=p.si;k<p.ei;k++)p.R.ch[k][f]=!all;
+ let na=null,nb=null,acc=0;const out=L.map((ln,n)=>{const p=parts.find(q=>q.n===n);let r=ln;if(p){const S=serRuns(p.R.ch);r=ln.slice(0,p.pl)+S.s;
+   if(na==null)na=acc+p.pl+S.pos[p.si];nb=acc+p.pl+S.pos[p.ei-1]+1}acc+=r.length+1;return r});
+ return{t:out.join('\n'),a:na,b:nb}}
+function wrap(mk){const s=getSel();if(!s)return;let[a,b]=s;const t=readText(),L=mk.length,f=mk==='**'?'b':'i';
+ if(a===b){const sp=fmtAt(t,a)[f];if(sp&&a===sp[1]&&sp[1]>sp[0]){if(document.activeElement!==ed)ed.focus({preventScroll:true});setSel(sp[2],sp[2]);fmtSel=[sp[2],sp[2]];fmtBtns();return}
+  const w=wordAt(t,a);if(!w){const lone=mk==='*'?(t[a-L-1]!=='*'&&t[a+L]!=='*'):true;
+   if(a>=L&&t.slice(a-L,a)===mk&&t.slice(a,a+L)===mk&&lone){setText(t.slice(0,a-L)+t.slice(a+L),a-L,null,1);return}
+   setText(t.slice(0,a)+mk+mk+t.slice(a),a+L,null,1);return}
+  [a,b]=w;const r=fmtRange(t,a,b,f);if(r){const c=s[0]-a;setText(r.t,r.a+Math.min(c,r.b-r.a),null,1);return}}
+ else{const r=fmtRange(t,a,b,f);if(r){setText(r.t,r.a,r.b,1);return}}
  setText(t.slice(0,a)+mk+t.slice(a,b)+mk+t.slice(b),a+L,b+L,1)}
 const TASK=/^(\s*)[-*] \[[ xX]\] /,LIST=/^(\s*)(?:[-*]|\d+\.) /,HEAD=/^(#{1,3}) /;
 const LINE={
