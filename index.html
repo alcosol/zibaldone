@@ -205,7 +205,7 @@ let tag=null,cfg=LS.get('cfg',{}),notes=LS.get('notes',[]),cur=null,q='',lastRaw
 const CLIENT_ID='944670607121-bg0sthlffrqt0flgh9re5qp8e8nqqifo.apps.googleusercontent.com',SCOPE='https://www.googleapis.com/auth/drive.file',API='https://www.googleapis.com/drive/v3/files',UP='https://www.googleapis.com/upload/drive/v3/files',FIELDS='id,name,modifiedTime,version,trashed,webViewLink,appProperties,size';
 let auth=LS.get('auth',null),tc=null,afterAuth=null;
 notes.forEach(n=>{n.saving=false;n.again=false;n.busy=false});
-const VER='2026-12-02l';
+const VER='2026-12-02m';
 let logBuf=LS.get('log',[]),lT=null;
 let logDirty=false,logPushed=0,logBusy=false;
 function log(k,m,key){logDirty=true;const L=logBuf[logBuf.length-1];m=String(m).slice(0,300);if(key&&L&&L[3]===key&&Date.now()-L[0]<6e5){L[0]=Date.now();L[2]=m;L[4]=(L[4]||1)+1}else logBuf.push(key?[Date.now(),k,m,key]:[Date.now(),k,m]);if(logBuf.length>300)logBuf.splice(0,logBuf.length-300);if(!lT)lT=setTimeout(saveLog,800)}
@@ -942,13 +942,21 @@ log('start','versie '+VER+', '+(navigator.onLine?'online':'offline')+', '+(docum
 renderList();
 {let y0=null;const L=$('#lmain');L.addEventListener('touchstart',e=>{y0=W&&L.scrollTop+L.clientHeight>=L.scrollHeight-2?e.touches[0].clientY:null},{passive:true});
  L.addEventListener('touchend',e=>{if(y0!=null&&e.changedTouches[0]&&y0-e.changedTouches[0].clientY>60&&$('#rows')&&!$('#rows li.open'))openListDrawer();y0=null},{passive:true})}
+{let ov=0,ovS=null,ovD=0,lastW=0;
+ document.addEventListener('wheel',e=>{if(e.ctrlKey||Math.abs(e.deltaX)>Math.abs(e.deltaY))return;const S=e.target.closest&&e.target.closest('main');if(!S)return;
+  if(e.deltaY<-15){const isL0=S.id==='lmain'||!cur&&$('#rows')&&S.id==='nm',D0=isL0&&W?$('#ldrw'):$('#drw');if(!D0.hidden){if(D0.id==='ldrw')closeLDrawer();else closeDrawer();ovS=null;return}}
+  const now=Date.now(),dy=e.deltaY,atB=S.scrollTop+S.clientHeight>=S.scrollHeight-2,atT=S.scrollTop<=0,edge=dy>0?(atB?1:0):(atT?-1:0),fresh=now-lastW>150;lastW=now;
+  if(fresh){ovS=S;ovD=edge;ov=0}
+  if(!ovD||S!==ovS||edge!==ovD)return;ov+=Math.abs(dy);if(ov<110)return;ovD=0;
+  const isL=S.id==='lmain'||!cur&&$('#rows')&&S.id==='nm',D=isL&&W?$('#ldrw'):$('#drw');
+  if(edge>0){if(D.hidden){if(isL)openListDrawer();else if(cur&&ed)openDrawer()}}
+  else if(!D.hidden){if(D.id==='ldrw')closeLDrawer();else closeDrawer()}
+  else if(isL&&valid()){status('Synchroniseren…');refresh().then(()=>checkVer(true)).catch(()=>{})}},{passive:true})}
 {let ax=0,ay=0,lk=false,tm=0,tg=null,wl=0,sc=null,bot=false;
  document.addEventListener('wheel',e=>{if(e.ctrlKey||e.target.closest&&e.target.closest('.tb-in,.sug,.strip,input,textarea'))return;
   const now=Date.now();if(now-tm>220){ax=0;ay=0;lk=false;tg=e.target.closest&&(e.target.closest('#rows li')||e.target.closest('#nm')||e.target.closest('#lmain'));sc=e.target.closest&&e.target.closest('main');bot=!!sc&&sc.scrollTop+sc.clientHeight>=sc.scrollHeight-2;clearTimeout(wl);wl=setTimeout(()=>{if(Math.abs(ax)>15)log('trackpad',`dx ${Math.round(ax)} dy ${Math.round(ay)} ${tg?(tg.id||tg.tagName):'-'} ${lk?'actie':'geen actie'} modus ${e.deltaMode}`)},400)}tm=now;if(lk||!tg)return;
   ax+=e.deltaX;ay+=e.deltaY;
-  if(sc&&Math.abs(ay)>Math.abs(ax)*2){const isL=sc.id==='lmain'||!cur&&$('#rows')&&sc.id==='nm',D=isL&&W?$('#ldrw'):$('#drw');
-   if(bot&&ay>110&&D.hidden){lk=true;if(isL)openListDrawer();else if(cur&&ed)openDrawer();return}
-   if(ay<-60&&!D.hidden){lk=true;if(D.id==='ldrw')closeLDrawer();else closeDrawer();return}return}
+  if(sc&&Math.abs(ay)>Math.abs(ax)*2)return;
   if(Math.abs(ax)<70||Math.abs(ax)<Math.abs(ay)*2)return;lk=true;const fr=ax<0;
   if(tg.id==='lmain')return;if(tg.matches('#rows li')){if(fr){if(!tg.classList.contains('open'))openActs(tg)}else if(tg.classList.contains('open'))closeActs();else{const b=tg.querySelector('button[data-k]'),n=b&&$('#rows')&&notes.find(x=>x.k===b.dataset.k);if(n){if(W)navStack=[];openNote(n)}}}
   else if(fr&&$('#b-back')&&$('#drw').hidden&&getSelection().isCollapsed)$('#b-back').click()},{passive:true})}
