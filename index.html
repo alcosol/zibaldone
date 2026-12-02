@@ -35,9 +35,6 @@
    LAYOUT: one centred column of about 42.5rem, a thin bar on top, nothing beside it. */
 :root{color-scheme:light dark;--bg:light-dark(#f4f3f1,#1a1a19);--ink:light-dark(#1f1e1d,#e6e5e3);--soft:light-dark(#6b6965,#9d9c98);--faint:light-dark(#a5a39e,#676663);--line:light-dark(#e3dfdd,#2d2c2b);--rule:light-dark(#d7d3d1,#363534);--mute:light-dark(#8a8883,#83827e);--tint:light-dark(#ebe8e6,#242423);--blue:light-dark(#2563eb,#6b9fff);--danger:light-dark(#c0392b,#ff7466);--warn:light-dark(#9a4a06,#e9a25f)}
 :root{--ff:Inter,system-ui,sans-serif}body{font-variant-numeric:lining-nums}
-.fontpick{display:flex;gap:0.5rem;flex-wrap:wrap}
-.accpick{display:flex;gap:0.625rem;flex-wrap:wrap;align-items:center}.accpick button,.accpick .own{width:1.9375rem;height:1.9375rem;flex:none;border-radius:50%;background:var(--c);box-shadow:0 0 0 0.125rem var(--bg),0 0 0 0.1875rem transparent;position:relative;cursor:pointer}
-.accpick .on{box-shadow:0 0 0 0.125rem var(--bg),0 0 0 0.2188rem var(--ink)}.accpick .own{--c:conic-gradient(#c22a3a,#deac4a,#2f7d4f,#2563eb,#6d43c6,#c22a3a);overflow:hidden}.accpick .own input{position:absolute;inset:0;opacity:0;width:100%;height:100%;cursor:pointer;border:0;padding:0}.fontpick button{min-height:2.75rem;padding:0 1rem;border-radius:0.5rem;border:.5px solid var(--line);font-size:1rem;color:var(--soft)}.fontpick button.on{border-color:var(--ink);color:var(--ink)}
 *{box-sizing:border-box;min-width:0}
 body{position:relative;margin:0;background:var(--bg);color:var(--ink);font:var(--wb,350) 1rem/1.6 var(--ff);overflow:hidden;-webkit-text-size-adjust:100%;height:100vh;height:100dvh;display:flex;flex-direction:column;overscroll-behavior:none}
 html{overflow:hidden;height:100%}
@@ -113,7 +110,7 @@ html{-webkit-tap-highlight-color:transparent;font-size:16px}
 .wide .rows li.sel>button .t>span:first-child{color:var(--blue)}
 .wide .rows li.sel{background:var(--tint);box-shadow:-12px 0 0 var(--tint),0.75rem 0 0 var(--tint)}
 .lst .wrap{justify-content:center}
-.setrow{display:flex;align-items:center;width:100%;min-width:0}.setrow .tagbar{flex:1;min-width:0}.setrow>.btn.on{color:var(--blue);background:var(--tint)}
+.setrow{display:flex;align-items:center;width:100%;min-width:0;min-height:2.625rem}.setrow .tagbar{flex:1;min-width:0}.setrow>.btn.on{color:var(--blue);background:var(--tint)}
 .setcol button,.setcol label{padding:0 0.5625rem;display:flex;align-items:center;position:relative;cursor:pointer}.setcol i{display:block;width:1.125rem;height:1.125rem;border-radius:50%;background:var(--c)}.setcol .on i{box-shadow:0 0 0 2px var(--bg),0 0 0 3.5px var(--c)}.setcol i.own{background:conic-gradient(#c22a3a,#deac4a,#2f7d4f,#2563eb,#6d43c6,#c22a3a)}.setcol label.on i.own{box-shadow:0 0 0 2px var(--bg),0 0 0 3.5px var(--ink)}.setcol input{position:absolute;inset:0;opacity:0;width:100%;height:100%;cursor:pointer}.ptitle{font-weight:700;font-size:1.4375rem;letter-spacing:-.02em;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding-left:.375rem}.stripping #b-new{display:none}
 .rows li{border-bottom:1px solid var(--rule);overflow:hidden}.rows li>button{border-bottom:0}
 .rows li>button[data-k]{transition:transform .22s cubic-bezier(.2,.7,.3,1)}.rows li>button.drag{transition:none}.rows li.open>button[data-k]{transform:translateX(var(--aw,8.75rem))}
@@ -207,7 +204,7 @@ let tag=null,cfg=LS.get('cfg',{}),notes=LS.get('notes',[]),cur=null,q='',lastRaw
 const CLIENT_ID='944670607121-bg0sthlffrqt0flgh9re5qp8e8nqqifo.apps.googleusercontent.com',SCOPE='https://www.googleapis.com/auth/drive.file',API='https://www.googleapis.com/drive/v3/files',UP='https://www.googleapis.com/upload/drive/v3/files',FIELDS='id,name,modifiedTime,version,trashed,webViewLink,appProperties,size';
 let auth=LS.get('auth',null),tc=null,afterAuth=null;
 notes.forEach(n=>{n.saving=false;n.again=false;n.busy=false});
-const VER='2026-12-02n';
+const VER='2026-12-02p';
 let logBuf=LS.get('log',[]),lT=null;
 let logDirty=false,logPushed=0,logBusy=false;
 function log(k,m,key){logDirty=true;const L=logBuf[logBuf.length-1];m=String(m).slice(0,300);if(key&&L&&L[3]===key&&Date.now()-L[0]<6e5){L[0]=Date.now();L[2]=m;L[4]=(L[4]||1)+1}else logBuf.push(key?[Date.now(),k,m,key]:[Date.now(),k,m]);if(logBuf.length>300)logBuf.splice(0,logBuf.length-300);if(!lT)lT=setTimeout(saveLog,800)}
@@ -597,7 +594,7 @@ const STI={font:'<path d="M3.5 18.5 8.5 5.5l5 13M5.4 14h6.2"/><circle cx="17.6" 
  roomy:'<rect x="4" y="4.5" width="16" height="6" rx="1.6"/><rect x="4" y="13.5" width="16" height="6" rx="1.6"/>',comp:'<rect x="4" y="4" width="16" height="4" rx="1.2"/><rect x="4" y="10" width="16" height="4" rx="1.2"/><rect x="4" y="16" width="16" height="4" rx="1.2"/>',
  gear:'<path d="M18.25 10.63 L20.13 10.94 L20.13 13.06 L18.25 13.37 L17.39 15.45 L18.50 17.00 L17.00 18.50 L15.45 17.39 L13.37 18.25 L13.06 20.13 L10.94 20.13 L10.63 18.25 L8.55 17.39 L7.00 18.50 L5.50 17.00 L6.61 15.45 L5.75 13.37 L3.87 13.06 L3.87 10.94 L5.75 10.63 L6.61 8.55 L5.50 7.00 L7.00 5.50 L8.55 6.61 L10.63 5.75 L10.94 3.87 L13.06 3.87 L13.37 5.75 L15.45 6.61 L17.00 5.50 L18.50 7.00 L17.39 8.55Z" stroke-linejoin="round"/><circle cx="12" cy="12" r="2.6"/>'};
 const svgI=p=>`<svg viewBox="0 0 24 24" aria-hidden="true">${p}</svg>`;
-function fillSet(el,m){const cp=LS.get('compact',false),f=LS.get('font','inter'),a=LS.get('accent','groen');
+function fillSet(el,m){if(el.firstChild){const st=el.closest('.strip');if(st)st.classList.remove('in')}const cp=LS.get('compact',false),f=LS.get('font','inter'),a=LS.get('accent','groen');
  if(m==='font')el.innerHTML=`<div class="setrow"><button class="btn on" data-s="main" aria-label="Terug">${svgI(STI.font)}</button><div class="tagbar"><div class="tb-in">${Object.entries(FONTS).map(([k,n])=>`<button data-font="${k}" class="${k===f?'on':''}" style="font-family:'${n}'">${n}</button>`).join('')}</div></div></div>`;
  else if(m==='col')el.innerHTML=`<div class="setrow"><button class="btn on" data-s="main" aria-label="Terug">${svgI(STI.col)}</button><div class="tagbar"><div class="tb-in setcol">${Object.entries(ACC).map(([k,c])=>`<button data-acc="${k}" aria-label="${k}" class="${k===a?'on':''}" style="--c:light-dark(${c[0]},${c[1]})"><i></i></button>`).join('')}<label class="${ACC[a]?'':'on'}" aria-label="Eigen kleur"><i class="own"></i><input type="color" id="acc-own2" value="${ACC[a]?'#2f7d4f':esc(a)}"></label></div></div></div>`;
  else el.innerHTML=`<div class="setrow"><button class="btn" data-s="font" aria-label="Lettertype">${svgI(STI.font)}</button><button class="btn" data-s="col" aria-label="Accentkleur">${svgI(STI.col)}</button><button class="btn" data-s="cp" aria-label="${cp?'Ruime lijst':'Compacte lijst'}">${svgI(cp?STI.comp:STI.roomy)}</button><span style="flex:1"></span><button class="btn" data-s="all" aria-label="Alle instellingen">${svgI(STI.gear)}</button></div>`;
@@ -927,9 +924,6 @@ function renderSettings(){
  bar(`<button class="btn" id="b-back" aria-label="Terug naar notities">${ic('back')}</button><span class="ptitle">Instellingen</span>`);
  $('#b-back').onclick=()=>{renderList()};
  $('#view').innerHTML=`<div class="panel">
- <h2>Lettertype</h2><div class="fontpick" id="fontpick">${Object.entries(FONTS).map(([k,n])=>`<button data-font="${k}" style="font-family:'${n}',sans-serif">${n}</button>`).join('')}</div>
- <h2>Accentkleur</h2><p>Voor de cursor, links, tags, lijsttekens en de plusknop.</p><div class="accpick" id="accpick">${Object.entries(ACC).map(([k,c])=>`<button data-acc="${k}" aria-label="${k}" style="--c:light-dark(${c[0]},${c[1]})"></button>`).join('')}<label class="own" aria-label="Eigen kleur"><input type="color" id="acc-own"></label></div>
- <h2>Weergave</h2><div class="stack"><button class="btn out" id="s-compact">Compacte lijst</button></div>
  <h2>Google Drive</h2><p id="s-folder"></p><p id="s-auth"></p><div class="stack"><button class="btn out" id="s-out">Afmelden</button></div>
  <h2>Importeren</h2><p>Een Simplenote-export (het zip-bestand of notes.json) of losse .md- en .txt-bestanden. Notities die er al zijn, worden overgeslagen.</p>
  <div class="stack"><button class="btn out" id="s-imp">Bestanden kiezen</button></div><input type="file" id="s-file" multiple hidden accept=".zip,.json,.md,.txt,.markdown,application/zip,application/json,text/plain,text/markdown">
@@ -941,11 +935,6 @@ function renderSettings(){
  const f=$('#s-folder');f.textContent=cfg.folder?(cfg.name||'Zibaldone')+' in Mijn Drive.':'Nog geen map. Die wordt aangemaakt bij de eerste aanmelding.';
  if(cfg.url&&/^https:\/\//.test(cfg.url)){f.append(' ');const a=document.createElement('a');a.href=cfg.url;a.target='_blank';a.rel='noopener';a.textContent='Openen in Drive';a.style.color='var(--blue)';f.appendChild(a)}
  $('#s-auth').textContent=valid()?'Aangemeld'+(LS.get('who','')?' als '+LS.get('who',''):'')+'. Na een uur vernieuwt de aanmelding vanzelf bij je volgende tik.':'Niet aangemeld.';
- const fp=()=>{const f=LS.get('font','inter');document.querySelectorAll('#fontpick button').forEach(b=>b.classList.toggle('on',b.dataset.font===f))};fp();
- const ap=()=>{const a=LS.get('accent','groen');document.querySelectorAll('#accpick [data-acc]').forEach(b=>b.classList.toggle('on',b.dataset.acc===a));const o=$('#accpick .own');o.classList.toggle('on',!ACC[a]);if(!ACC[a]){o.style.setProperty('--c',a);$('#acc-own').value=a}};ap();
- $('#accpick').onclick=e=>{const b=e.target.closest('button[data-acc]');if(b){setAccent(b.dataset.acc);ap()}};$('#acc-own').oninput=e=>{setAccent(e.target.value);ap()};
- const vw=()=>{const cp=LS.get('compact',false);$('#s-compact').classList.toggle('on',cp);$('#s-compact').setAttribute('aria-pressed',cp)};vw();$('#s-compact').onclick=()=>{LS.set('compact',!LS.get('compact',false));vw();if($('#rows'))rows()};
- $('#fontpick').onclick=e=>{const b=e.target.closest('button[data-font]');if(b){setFont(b.dataset.font);fp()}};
  $('#s-out').onclick=()=>{try{if(auth&&window.google&&google.accounts)google.accounts.oauth2.revoke(auth.t,()=>{})}catch(e){}auth=null;LS.del('auth');renderSettings();needAuth();flash('Afgemeld')};
  $('#s-imp').onclick=()=>$('#s-file').click();$('#s-file').onchange=e=>{const fl=[...e.target.files];e.target.value='';if(fl.length)prepImport(fl)};
  $('#s-copy').onclick=()=>{navigator.clipboard&&navigator.clipboard.writeText('Zibaldone '+VER+'\n'+navigator.userAgent+'\n\n'+fmtLog()+'\n\nLaatste antwoord van Drive:\n'+(lastRaw||'-')).then(()=>flash('Gekopieerd')).catch(()=>status('Kopiëren lukte niet',true))};
