@@ -112,7 +112,7 @@ html{-webkit-tap-highlight-color:transparent;font-size:16px}
 .wide .note-v #b-back{display:none}
 .wide .rows li.sel>button .t>span:first-child{color:var(--blue)}
 .wide .rows li.sel{background:var(--tint);box-shadow:-12px 0 0 var(--tint),0.75rem 0 0 var(--tint)}
-.lst .wrap{justify-content:center}
+.lst .wrap{justify-content:center}.stripping #b-new{display:none}
 .rows li{border-bottom:1px solid var(--rule);overflow:hidden}.rows li>button{border-bottom:0}
 .rows li>button[data-k]{transition:transform .22s cubic-bezier(.2,.7,.3,1)}.rows li>button.drag{transition:none}.rows li.open>button[data-k]{transform:translateX(var(--aw,8.75rem))}
 .rows .acts{left:0;right:auto;padding-left:0;background:none;transform:translateX(-24px)}
@@ -205,7 +205,7 @@ let tag=null,cfg=LS.get('cfg',{}),notes=LS.get('notes',[]),cur=null,q='',lastRaw
 const CLIENT_ID='944670607121-bg0sthlffrqt0flgh9re5qp8e8nqqifo.apps.googleusercontent.com',SCOPE='https://www.googleapis.com/auth/drive.file',API='https://www.googleapis.com/drive/v3/files',UP='https://www.googleapis.com/upload/drive/v3/files',FIELDS='id,name,modifiedTime,version,trashed,webViewLink,appProperties,size';
 let auth=LS.get('auth',null),tc=null,afterAuth=null;
 notes.forEach(n=>{n.saving=false;n.again=false;n.busy=false});
-const VER='2026-12-02c';
+const VER='2026-12-02e';
 let logBuf=LS.get('log',[]),lT=null;
 let logDirty=false,logPushed=0,logBusy=false;
 function log(k,m,key){logDirty=true;const L=logBuf[logBuf.length-1];m=String(m).slice(0,300);if(key&&L&&L[3]===key&&Date.now()-L[0]<6e5){L[0]=Date.now();L[2]=m;L[4]=(L[4]||1)+1}else logBuf.push(key?[Date.now(),k,m,key]:[Date.now(),k,m]);if(logBuf.length>300)logBuf.splice(0,logBuf.length-300);if(!lT)lT=setTimeout(saveLog,800)}
@@ -511,7 +511,7 @@ async function openNote(n,caret){
  if(W&&cur&&cur!==n)leave();cur=n;
  bar(`<button class="btn" id="b-back" aria-label="Terug naar notities">${ic('back')}</button><button class="btn ud" id="b-undo" aria-label="Ongedaan maken" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5 4.5 9.5 9 14"/><path d="M5 9.5h9.5a4.5 4.5 0 0 1 0 9H12"/></svg></button><button class="btn ud" id="b-redo" aria-label="Opnieuw" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 5 4.5 4.5L15 14"/><path d="M19 9.5H9.5a4.5 4.5 0 0 0 0 9H12"/></svg></button><span style="flex:1"></span>
 <button class="btn f" data-f="head" aria-label="Kop">${ic('head')}</button><button class="btn f" data-f="bold" aria-label="Vet">${ic('bold')}</button><button class="btn f" data-f="italic" aria-label="Cursief">${ic('italic')}</button><button class="btn f" data-f="list" aria-label="Lijst">${ic('list')}</button><button class="btn f" data-f="task" aria-label="Taak">${ic('task')}</button>`);
- $('#b-back').onclick=back;
+ $('#b-back').onclick=back;setTimeout(updUndo,60);
  for(const [id,d] of [['#b-undo',-1],['#b-redo',1]]){const b=$(id);b.onpointerdown=e=>{e.preventDefault();if(!b.disabled){undo(d);updUndo()}};b.onclick=e=>{if(e.detail===0&&!b.disabled){undo(d);updUndo()}}}
  $('#view').innerHTML='<div class="ed" id="ed" contenteditable="false" spellcheck="true" autocapitalize="sentences"></div>';
  ed=$('#ed');ed.classList.add('hidemk');
@@ -587,8 +587,8 @@ const SIC={share:'<path d="M12 3.5v11M8 7.5l4-4 4 4M6.5 11H5.5v9h13v-9h-1"/>',
  sync:'<path d="M19.5 12a7.5 7.5 0 0 1-13.4 4.6M4.5 12a7.5 7.5 0 0 1 13.4-4.6M18.2 3.8v3.8h-3.8M5.8 20.2v-3.8h3.8"/>',
  gear:'<path d="M4 7.5h9M17.5 7.5H20M4 16.5h2.5M11 16.5h9"/><circle cx="15.2" cy="7.5" r="2.2"/><circle cx="8.8" cy="16.5" r="2.2"/>'};
 const sic=k=>(AIC[k]||`<svg viewBox="0 0 24 24">${SIC[k]}</svg>`).replace('<svg ','<svg aria-hidden="true" ');
-function openStrip(fill,kind){const P=LP(),st=P.strip,b=P.bar,mo=$('#b-more');st.style.top=b.offsetTop+'px';st.style.height=b.offsetHeight+'px';P.sin.style.paddingRight=mo?Math.max(8,b.offsetWidth-mo.offsetLeft+4)+'px':'8px';st.dataset.k=kind||'';st.hidden=false;const m=$('#b-more');if(m&&!m.dataset.ic){m.dataset.ic=m.innerHTML;m.dataset.lb=m.getAttribute('aria-label');m.innerHTML=AIC.x;m.setAttribute('aria-label','Sluiten')}fill(P.sin);st.classList.remove('in');void st.offsetWidth;st.classList.add('in')}
-function closeStrip(){const P=LP(),st=P.strip;if(st.hidden)return;const m=$('#b-more');if(m&&m.dataset.ic){m.innerHTML=m.dataset.ic;m.setAttribute('aria-label',m.dataset.lb);delete m.dataset.ic}const inp=st.querySelector('input');if(inp){inp.onblur=null;inp.blur()}st.hidden=true;st.dataset.k='';P.sin.innerHTML=''}
+function openStrip(fill,kind){const P=LP(),st=P.strip,b=P.bar,mo=$('#b-more');b.classList.add('stripping');st.style.top=b.offsetTop+'px';st.style.height=b.offsetHeight+'px';P.sin.style.paddingRight=mo?Math.max(8,b.offsetWidth-mo.offsetLeft+4)+'px':'8px';st.dataset.k=kind||'';st.hidden=false;const m=$('#b-more');if(m&&!m.dataset.ic){m.dataset.ic=m.innerHTML;m.dataset.lb=m.getAttribute('aria-label');m.innerHTML=AIC.x;m.setAttribute('aria-label','Sluiten')}fill(P.sin);st.classList.remove('in');void st.offsetWidth;st.classList.add('in')}
+function closeStrip(){const P=LP(),st=P.strip;P.bar.classList.remove('stripping');if(st.hidden)return;const m=$('#b-more');if(m&&m.dataset.ic){m.innerHTML=m.dataset.ic;m.setAttribute('aria-label',m.dataset.lb);delete m.dataset.ic}const inp=st.querySelector('input');if(inp){inp.onblur=null;inp.blur()}st.hidden=true;st.dataset.k='';P.sin.innerHTML=''}
 function listStrip(){const S=LP().strip;if(!S.hidden){if(S.dataset.k==='search')endSearch();else closeStrip();return}if(W&&$('#view .panel h1')&&!cur){renderList();return}renderSettings()}
 function searchStrip(foc){openStrip(h=>{h.innerHTML=`<div class="sbar"><input type="search" id="q" placeholder="Zoeken" aria-label="Zoeken" autocomplete="off" enterkeyhint="search"></div>`;
  const qi=$('#q');qi.value=q;qi.oninput=()=>{q=qi.value;rows()};qi.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();qi.blur()}else if(e.key==='Escape'){e.stopPropagation();endSearch()}};
@@ -644,10 +644,11 @@ function line(s){let m,c='ln',hang='',pre='',r=s;
  const hx=/ (h\d|li|q|task)\b/.test(c)&&!/^\s/.test(s)?' hx':'';
  const lp=hx&&/ (li|task)\b/.test(c)?' lp" contenteditable="false':'';if(c==='ln h1'&&!r)c+=' ph';
  return `<div class="${c}">${s.length?(hang?'<span class="mk hang'+hx+lp+'">'+esc(hang)+'</span>':'')+(pre?'<span class="mk'+hx+lp+'">'+esc(pre)+'</span>':'')+'<span class="tx'+(r?'':' e')+'">'+(inline(r)||(hang||pre?'<br>':''))+'</span>':'<br>'}</div>`}
+const HC=new WeakMap();
 function render(t,full){const ls=t.split('\n'),html=ls.map(line),kids=ed.childNodes;let ch=false;
- if(full||kids.length!==ls.length||[...kids].some(k=>k.nodeType!==1)){ed.innerHTML=html.join('');[...ed.childNodes].forEach((k,i)=>k.dataset.h=html[i]);return true}
- html.forEach((h,i)=>{const el=kids[i];if(el.dataset.h!==h||el.textContent!==ls[i]){const d=document.createElement('div');d.innerHTML=h;const nn=d.firstChild;
-  if(el.innerHTML===nn.innerHTML||!ls[i]&&!el.textContent&&!el.querySelector('.mk')){if(el.className!==nn.className)el.className=nn.className;el.dataset.h=h;return}nn.dataset.h=h;ed.replaceChild(nn,el);ch=true}});return ch}
+ if(full||kids.length!==ls.length||[...kids].some(k=>k.nodeType!==1)){ed.innerHTML=html.join('');[...ed.childNodes].forEach((k,i)=>HC.set(k,html[i]));return true}
+ html.forEach((h,i)=>{const el=kids[i];if(HC.get(el)!==h||el.textContent!==ls[i]){const d=document.createElement('div');d.innerHTML=h;const nn=d.firstChild;
+  if(el.innerHTML===nn.innerHTML||!ls[i]&&!el.textContent&&!el.querySelector('.mk')){if(el.className!==nn.className)el.className=nn.className;HC.set(el,h);return}HC.set(nn,h);ed.replaceChild(nn,el);ch=true}});return ch}
 const readText=()=>[...ed.childNodes].map(n=>n.textContent).join('\n');
 function lineOf(node){if(!node||node===ed||!ed.contains(node))return null;while(node.parentNode!==ed)node=node.parentNode;return node}
 function offOf(node,o){const kids=ed.childNodes;let s=0;
@@ -674,7 +675,7 @@ function linksIn(line){const r=[];
  for(const m of line.matchAll(/\[([^\]\n]+)\]\(([^)\s]+)\)/g))if(line[m.index-1]!=='[')r.push({a:m.index,z:m.index+m[0].length,u:m[2],l:m[1]});
  for(const m of line.matchAll(LINKRE)){if(!okLink(m[2]))continue;const a=m.index+m[1].length;r.push({a,z:a+m[2].length,u:hrefOf(m[2]),l:m[2].replace(/^https?:\/\/(www\.)?/,'')})}
  return r}
-function updUndo(){const u=$('#b-undo'),r=$('#b-redo');if(!u)return;const on=!!ed&&document.activeElement===ed&&document.body.classList.contains('kb');u.hidden=!on;u.disabled=!(hi>0);r.hidden=!on||!(hi<hist.length-1)}
+function updUndo(){const u=$('#b-undo'),r=$('#b-redo');if(!u)return;const wd=W||DESK,on=!!ed&&(wd||document.activeElement===ed&&document.body.classList.contains('kb'));u.hidden=!on;u.disabled=!(hi>0);r.hidden=!on||!wd&&!(hi<hist.length-1);r.disabled=!(hi<hist.length-1)}
 function suggest(){const box=$('#sug'),S=ed&&document.activeElement===ed?getSel():null;let items=[];sugAt=null;
  if(S&&S[0]===S[1]){const t=readText(),c0=S[0],a=t.lastIndexOf('\n',c0-1)+1,e0=t.indexOf('\n',c0),e=e0<0?t.length:e0,before=t.slice(a,c0);let m;
   if(m=before.match(/\[\[([^\[\]\n]*)$/)){const q=m[1].toLowerCase().trim(),own=titleOf(cur).toLowerCase(),rest=t.slice(c0,e),j=rest.indexOf(']]'),k=rest.indexOf('[[');
@@ -710,7 +711,7 @@ function makeNote(t){flush();if(cur)navStack.push(cur);const m={k:uid(),fid:null
  mn.addEventListener('touchmove',e=>{if(lt&&(Math.abs(e.touches[0].clientX-lt.x)>8||Math.abs(e.touches[0].clientY-lt.y)>8))lt=null},{passive:true});
  mn.addEventListener('touchend',e=>{if(lt&&Date.now()-lt.t<500){e.preventDefault();const el=lt.el;lt=null;go(el)}lt=null},{passive:false});
  mn.addEventListener('mousedown',e=>{if('ontouchstart' in window||!ed||document.activeElement===ed)return;const el=linkEl(e.target);if(el){e.preventDefault();go(el)}});}
-function mark(){suggest();if(!ed)return;const s=getSelection(),L=s.rangeCount&&document.activeElement===ed?lineOf(s.anchorNode):null;ed.querySelectorAll('.cur').forEach(x=>x.classList.remove('cur'));if(L&&L.classList)L.classList.add('cur');fmtBtns()}
+function mark(){suggest();if(!ed)return;const s=getSelection(),L=s.rangeCount&&document.activeElement===ed?lineOf(s.anchorNode):null;const P=ed.querySelector('.cur');if(P!==L){if(P)P.classList.remove('cur');if(L&&L.classList)L.classList.add('cur')}fmtBtns()}
 function push(force){const s=getSel()||[0,0],now=Date.now();
  if(!force&&hi>=0&&now-lastPush<900)hist[hi]={t:cur.text,s};else{hist=hist.slice(0,hi+1);hist.push({t:cur.text,s});if(hist.length>300)hist.shift();hi=hist.length-1}lastPush=now}
 function undo(dir){const j=hi+dir;if(j<0||j>=hist.length)return;if(dir<0&&hi===hist.length-1)hist[hi]={t:readText(),s:getSel()||[0,0]};hi=j;const h=hist[hi];cur.text=h.t;render(h.t);setSel(h.s[0],h.s[1]);lastPush=0;touched(true)}
@@ -723,12 +724,17 @@ function fmtAt(T,a){const ls=T.lastIndexOf('\n',a-1)+1,le=(T.indexOf('\n',a)+1||
  const I=/(^|[^*\w])\*([^*\s][^*]*?)\*(?!\w)/g;while(m=I.exec(l)){const cs=m.index+m[1].length+1,ce=cs+m[2].length;if(c>=cs&&c<=ce+1){o.i=[ls+cs,ls+ce,ls+ce+1];break}}
  return o}
 function fmtBtns(){const bb=document.querySelector('.btn.f[data-f=bold]'),bi=document.querySelector('.btn.f[data-f=italic]');if(!bb||!bi)return;
+ {const L=ed&&document.activeElement===ed?ed.querySelector('.ln.cur'):null,c=L?L.className:'',q=f=>document.querySelector('.btn.f[data-f='+f+']');
+  q('head')&&q('head').classList.toggle('on',/\bh[0-2]\b/.test(c));q('list')&&q('list').classList.toggle('on',/\b(li|ol)\b/.test(c));q('task')&&q('task').classList.toggle('on',/\btask\b/.test(c))}
  const s=ed&&document.activeElement===ed&&getSel(),T=s&&s[0]===s[1]?readText():null,f=T!=null?fmtAt(T,s[0]):{},a=s&&s[0],eb=T!=null&&T.slice(a-2,a)==='**'&&T.slice(a,a+2)==='**',ei=T!=null&&!eb&&T[a-1]==='*'&&T[a]==='*'&&T[a-2]!=='*'&&T[a+1]!=='*';bb.classList.toggle('on',eb||!!f.b&&a<=f.b[1]);bi.classList.toggle('on',ei||!!f.i&&a<=f.i[1])}
 function wrap(mk){const s=getSel();if(!s)return;let[a,b]=s;const t=readText(),L=mk.length;
  if(a===b){const sp=fmtAt(t,a)[mk==='**'?'b':'i'];if(sp&&a===sp[1]&&sp[1]>sp[0]){if(document.activeElement!==ed)ed.focus({preventScroll:true});setSel(sp[2],sp[2]);fmtSel=[sp[2],sp[2]];fmtBtns();log('opmaak','uitstappen, focus '+(document.activeElement===ed?'ja':'nee'));setTimeout(()=>log('opmaak','na uitstappen: focus '+(document.activeElement===ed?'ja':'nee')+', toetsenbord '+(document.body.classList.contains('kb')?'open':'dicht')),600);return}}
  if(a===b){const w=wordAt(t,a);if(w){[a,b]=w}}
  const lone=mk==='*'?(t[a-L-1]!=='*'&&t[b+L]!=='*'):true;
  if(a>=L&&t.slice(a-L,a)===mk&&t.slice(b,b+L)===mk&&lone){setText(t.slice(0,a-L)+t.slice(a,b)+t.slice(b+L),a-L,b-L,1);return}
+ if(a<b){const seg=t.slice(a,b),inner=mk==='**'?seg.replace(/\*\*/g,''):seg.replace(/(?<!\*)\*(?!\*)/g,'');
+  if(inner!==seg){if(seg.length>2*L&&seg.startsWith(mk)&&seg.endsWith(mk)&&inner===seg.slice(L,-L)){setText(t.slice(0,a)+inner+t.slice(b),a,a+inner.length,1);return}
+   setText(t.slice(0,a)+mk+inner+mk+t.slice(b),a+L,a+L+inner.length,1);return}}
  setText(t.slice(0,a)+mk+t.slice(a,b)+mk+t.slice(b),a+L,b+L,1)}
 const TASK=/^(\s*)[-*] \[[ xX]\] /,LIST=/^(\s*)(?:[-*]|\d+\.) /,HEAD=/^(#{1,3}) /;
 const LINE={
@@ -774,7 +780,7 @@ $('#nst').addEventListener('click',e=>{if(e.target.closest('button')||!(cur&&ed|
  const end=(e,cancel)=>{if(sx==null)return;const t=e.changedTouches[0]||{clientX:sx,clientY:sy},dx=t.clientX-sx,dy=t.clientY-sy;
   if(U&&U.dir==='u')settleU(U);
   else if(P&&P.dir==='v')settle(P.s>=1);
-  else if(!cancel&&!W&&dx>90&&dx>Math.abs(dy)*2&&$('#b-back')&&getSelection().isCollapsed&&!(e.target.closest&&e.target.closest('.tb-in'))){$('#b-back').click()}
+  else if(!cancel&&dx>90&&dx>Math.abs(dy)*2&&$('#b-back')&&getSelection().isCollapsed&&!(e.target.closest&&e.target.closest('.tb-in'))){$('#b-back').click()}
   sx=sy=null;P=null;U=null};
  M.addEventListener('touchend',e=>end(e),{passive:true});M.addEventListener('touchcancel',e=>end(e,true),{passive:true})}}
 {const marginTask=e=>{const p=e.touches?e.touches[0]:e,eb=ed.getBoundingClientRect();if(p.clientX>eb.left+34)return null;
@@ -901,7 +907,7 @@ function renderSettings(){
  const fp=()=>{const f=LS.get('font','inter');document.querySelectorAll('#fontpick button').forEach(b=>b.classList.toggle('on',b.dataset.font===f))};fp();
  const ap=()=>{const a=LS.get('accent','groen');document.querySelectorAll('#accpick [data-acc]').forEach(b=>b.classList.toggle('on',b.dataset.acc===a));const o=$('#accpick .own');o.classList.toggle('on',!ACC[a]);if(!ACC[a]){o.style.setProperty('--c',a);$('#acc-own').value=a}};ap();
  $('#accpick').onclick=e=>{const b=e.target.closest('button[data-acc]');if(b){setAccent(b.dataset.acc);ap()}};$('#acc-own').oninput=e=>{setAccent(e.target.value);ap()};
- const vw=()=>{const cp=LS.get('compact',false);$('#s-compact').classList.toggle('on',cp);$('#s-compact').setAttribute('aria-pressed',cp)};vw();$('#s-compact').onclick=()=>{LS.set('compact',!LS.get('compact',false));vw()};
+ const vw=()=>{const cp=LS.get('compact',false);$('#s-compact').classList.toggle('on',cp);$('#s-compact').setAttribute('aria-pressed',cp)};vw();$('#s-compact').onclick=()=>{LS.set('compact',!LS.get('compact',false));vw();if($('#rows'))rows()};
  $('#fontpick').onclick=e=>{const b=e.target.closest('button[data-font]');if(b){setFont(b.dataset.font);fp()}};
  $('#s-out').onclick=()=>{try{if(auth&&window.google&&google.accounts)google.accounts.oauth2.revoke(auth.t,()=>{})}catch(e){}auth=null;LS.del('auth');renderSettings();needAuth();flash('Afgemeld')};
  $('#s-imp').onclick=()=>$('#s-file').click();$('#s-file').onchange=e=>{const fl=[...e.target.files];e.target.value='';if(fl.length)prepImport(fl)};
@@ -911,6 +917,8 @@ function renderSettings(){
 
 log('start','versie '+VER+', '+(navigator.onLine?'online':'offline')+', '+(document.documentElement.classList.contains('sa')?'beginscherm':'browser')+', '+notes.length+' notities, '+(()=>{let c=0;try{for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);c+=k.length+(localStorage.getItem(k)||'').length}}catch(e){}return Math.round(c/1024)+' kB lokaal, '})()+(valid()?'aangemeld':'niet aangemeld'));
 renderList();
+{let y0=null;const L=$('#lmain');L.addEventListener('touchstart',e=>{y0=W&&L.scrollTop+L.clientHeight>=L.scrollHeight-2?e.touches[0].clientY:null},{passive:true});
+ L.addEventListener('touchend',e=>{if(y0!=null&&e.changedTouches[0]&&y0-e.changedTouches[0].clientY>80&&$('#rows')&&!$('#rows li.open'))renderTrash();y0=null},{passive:true})}
 WQ.addEventListener('change',()=>{const c=cur&&ed?cur:null;flush();closeStrip();W=WQ.matches;document.documentElement.classList.toggle('wide',W);
  if(!W){$('#lbar').innerHTML='';$('#lview').innerHTML='';$('#lst2').textContent=''}else{$('#view').innerHTML=''}
  if(W)listUI();if(c)openNote(c);else renderList()});
