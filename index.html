@@ -112,7 +112,7 @@ html{-webkit-tap-highlight-color:transparent;font-size:16px}
 .wide .note-v #b-back{display:none}
 .wide .rows li.sel>button .t>span:first-child{color:var(--blue)}
 .wide .rows li.sel{background:var(--tint);box-shadow:-12px 0 0 var(--tint),0.75rem 0 0 var(--tint)}
-.lst .wrap{justify-content:center}.pt{font-weight:700;font-size:1.4375rem;letter-spacing:-.02em;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding-left:.375rem}.stripping #b-new{display:none}
+.lst .wrap{justify-content:center}.ptitle{font-weight:700;font-size:1.4375rem;letter-spacing:-.02em;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding-left:.375rem}.stripping #b-new{display:none}
 .rows li{border-bottom:1px solid var(--rule);overflow:hidden}.rows li>button{border-bottom:0}
 .rows li>button[data-k]{transition:transform .22s cubic-bezier(.2,.7,.3,1)}.rows li>button.drag{transition:none}.rows li.open>button[data-k]{transform:translateX(var(--aw,8.75rem))}
 .rows .acts{left:0;right:auto;padding-left:0;background:none;transform:translateX(-24px)}
@@ -205,7 +205,7 @@ let tag=null,cfg=LS.get('cfg',{}),notes=LS.get('notes',[]),cur=null,q='',lastRaw
 const CLIENT_ID='944670607121-bg0sthlffrqt0flgh9re5qp8e8nqqifo.apps.googleusercontent.com',SCOPE='https://www.googleapis.com/auth/drive.file',API='https://www.googleapis.com/drive/v3/files',UP='https://www.googleapis.com/upload/drive/v3/files',FIELDS='id,name,modifiedTime,version,trashed,webViewLink,appProperties,size';
 let auth=LS.get('auth',null),tc=null,afterAuth=null;
 notes.forEach(n=>{n.saving=false;n.again=false;n.busy=false});
-const VER='2026-12-02f';
+const VER='2026-12-02g';
 let logBuf=LS.get('log',[]),lT=null;
 let logDirty=false,logPushed=0,logBusy=false;
 function log(k,m,key){logDirty=true;const L=logBuf[logBuf.length-1];m=String(m).slice(0,300);if(key&&L&&L[3]===key&&Date.now()-L[0]<6e5){L[0]=Date.now();L[2]=m;L[4]=(L[4]||1)+1}else logBuf.push(key?[Date.now(),k,m,key]:[Date.now(),k,m]);if(logBuf.length>300)logBuf.splice(0,logBuf.length-300);if(!lT)lT=setTimeout(saveLog,800)}
@@ -416,7 +416,7 @@ function openListDrawer(){const d=$('#drw'),h=$('#drw-in');d.classList.remove('p
 const TRT=new Map();
 function trRows(l){const cp=LS.get('compact',false);return '<ul class="rows trash'+(cp?' compact':'')+'">'+l.map(f=>{const t=TRT.get(f.id),n={text:t==null?null:t,name:f.name},ti=esc(t==null?trName(f):titleOf(n));return `<li><button data-id="${esc(f.id)}"><div class="t"><span>${cp?'<span class="tt">'+ti+'</span>'+(t==null?'':pv(n)):ti}</span><span>${esc(stampFor(Date.parse(f.modifiedTime)))}</span></div>${cp?'':'<div class="p">'+(t==null?'&nbsp;':rowP(n))+'</div>'}</button></li>`}).join('')+'</ul>'}
 function renderTrash(){leave();cur=null;ed=null;count('');
- bar(`<button class="btn" id="b-back" aria-label="Terug naar notities">${ic('back')}</button><span class="pt">Verwijderd</span>`);$('#b-back').onclick=()=>{renderList()};
+ bar(`<button class="btn" id="b-back" aria-label="Terug naar notities">${ic('back')}</button><span class="ptitle">Verwijderd</span>`);$('#b-back').onclick=()=>{renderList()};
  const v=$('#view');v.innerHTML='<p class="empty">Laden…</p>';$('#nm').scrollTop=0;
  if(!valid()||!cfg.folder){v.innerHTML='<p class="empty">Meld je eerst aan.</p>';return}
  drive.trashed(cfg.folder).then(async l=>{const here=()=>v.isConnected&&!cur&&$('.trash,#view>.empty');if(!here())return;
@@ -425,7 +425,7 @@ function renderTrash(){leave();cur=null;ed=null;count('');
   const todo=l.filter(f=>!TRT.has(f.id));for(let i=0;i<todo.length;i+=8){await Promise.all(todo.slice(i,i+8).map(f=>drive.read(f.id).then(t=>TRT.set(f.id,t)).catch(()=>{})));draw()}})
   .catch(()=>{if(v.isConnected)v.innerHTML='<p class="empty">Ophalen lukte niet.</p>'})}
 async function renderTrashNote(f){cur=null;ed=null;count('');
- bar(`<button class="btn" id="b-back" aria-label="Terug naar verwijderd">${ic('back')}</button><span class="pt">Verwijderd</span><button class="tbtn" id="b-rest">Terugzetten</button>`);$('#b-back').onclick=renderTrash;
+ bar(`<button class="btn" id="b-back" aria-label="Terug naar verwijderd">${ic('back')}</button><span class="ptitle">Verwijderd</span><button class="tbtn" id="b-rest">Terugzetten</button>`);$('#b-back').onclick=renderTrash;
  const v=$('#view');v.innerHTML='<div class="ed hidemk ro"></div>';$('#nm').scrollTop=0;
  let t=TRT.get(f.id);if(t==null){try{t=await drive.read(f.id);TRT.set(f.id,t)}catch(e){t=''}}
  const d=v.querySelector('.ro');if(d)d.innerHTML=t.split('\n').map(line).join('');
@@ -536,7 +536,7 @@ async function syncPin(n){if(!n.fid||!valid())return;n.pinBusy=true;const want=n
  try{const f=await drive.props(n.fid,{zibPin:want?'1':null});if(f&&f.version&&n.ver===String(+f.version-1))n.ver=f.version;if(n.pin===want)n.pinDirty=false}catch(e){}n.pinBusy=false;persist()}
 async function compare(n){flush();let o=notes.find(x=>x.fid===n.conflictOf);cur=null;ed=null;status('');count('');
  if(!o&&n.conflictOf){try{const m=await drive.meta(n.conflictOf);if(m&&!m.trashed){o={k:uid(),fid:m.id,name:m.name,text:null,base:null,ver:m.version,mtime:m.modifiedTime,t:0,dirty:false,pin:false};notes.push(o)}}catch(e){if(e.code!=='notfound'){fail(e,()=>compare(n));return}}}
- bar(`<button class="btn" id="b-back" aria-label="Terug naar de notitie">${ic('back')}</button><span class="pt">Conflict</span>`);$('#b-back').onclick=()=>{openNote(n)};
+ bar(`<button class="btn" id="b-back" aria-label="Terug naar de notitie">${ic('back')}</button><span class="ptitle">Conflict</span>`);$('#b-back').onclick=()=>{openNote(n)};
  const v=$('#view');
  if(!o){v.innerHTML=`<div class="panel"><p>Het origineel staat niet meer in de map. Deze notitie is nu gewoon een notitie.</p><div class="stack"><button class="btn out" id="c-clear">Conflictmarkering weghalen</button></div></div>`;
   $('#c-clear').onclick=async()=>{try{await drive.props(n.fid,{zibConflictOf:null})}catch(e){fail(e);return}n.conflictOf=null;persist();openNote(n)};return}
@@ -552,7 +552,7 @@ async function compare(n){flush();let o=notes.find(x=>x.fid===n.conflictOf);cur=
  $('#c-mine').onclick=async()=>{o.text=n.text;o.base=ot;o.ver=ov;o.dirty=true;o.failed=false;o.t=Date.now();await save(o);if(o.failed||o.dirty){$('#c-err').textContent='Bewaren lukte niet. Probeer opnieuw.';return}
   try{await drive.trash(n.fid)}catch(e){}notes=notes.filter(x=>x!==n);persist();openNote(o);flash('Jouw versie bewaard in het origineel')}}
 async function versions(n){flush();cur=null;ed=null;status('');count('');
- bar(`<button class="btn" id="b-back" aria-label="Terug naar de notitie">${ic('back')}</button><span class="pt">Eerdere versies</span>`);
+ bar(`<button class="btn" id="b-back" aria-label="Terug naar de notitie">${ic('back')}</button><span class="ptitle">Eerdere versies</span>`);
  $('#b-back').onclick=()=>openNote(n);
  const v=$('#view');v.innerHTML=`<div class="panel"><p></p><ul class="vers" id="vers"><li class="empty">Laden…</li></ul></div>`;
  v.querySelector('p').textContent=titleOf(n)+'. Google Drive bewaart oudere versies een beperkte tijd.';
@@ -564,7 +564,7 @@ async function versions(n){flush();cur=null;ed=null;status('');count('');
   let t;try{t=await drive.revText(n.fid,rid)}catch(err){fail(err);return}
   v.innerHTML=`<div class="panel"><p></p><div class="stack"><button class="btn out" id="v-restore">Deze versie terugzetten</button><button class="btn out" id="v-cancel">Annuleren</button></div><div class="pv" id="pv"></div></div>`;
   v.querySelector('p').textContent=fmtD(revs.find(r=>r.id===rid).modifiedTime);$('#pv').textContent=t;
-  $('#v-cancel').onclick=()=>versions(n);{const p=$('#bar .pt');if(p)p.textContent='Versie';const bk=$('#b-back');if(bk){bk.onclick=()=>versions(n);bk.setAttribute('aria-label','Terug naar eerdere versies')}}
+  $('#v-cancel').onclick=()=>versions(n);{const p=$('#bar .ptitle');if(p)p.textContent='Versie';const bk=$('#b-back');if(bk){bk.onclick=()=>versions(n);bk.setAttribute('aria-label','Terug naar eerdere versies')}}
   $('#v-restore').onclick=async()=>{await openNote(n);if(cur!==n||!ed)return;setText(t,0,null,1);log('versie',nid(n)+' teruggezet');flash('Versie teruggezet')}}}
 function setTag(n,g,on){const t=withTag(n.text,g,on);if(t===n.text)return false;if(n===cur&&ed){cur.text=t;render(t);touched(false,1);return true}n.text=t;n.dirty=true;n.failed=false;n.t=Date.now();persist();save(n);return true}
 function tagBar(host,o){host.innerHTML=`<div class="tagbar"><div class="tb-in"></div>${o.add?`<button class="tb-add" aria-label="Nieuwe tag">${AIC.plus}</button>`:''}${o.noOk?'':`<button class="tb-ok" aria-label="Klaar">${AIC.ok}</button>`}</div>`;
@@ -887,7 +887,7 @@ async function runImport(){if(!impItems||!impItems.length)return;if(!valid()){ne
  catch(e){persist();log('import',done+' van '+list.length+', daarna '+errMsg(e));const msg=done+' van '+list.length+' geïmporteerd. Daarna: '+errMsg(e)+' Opnieuw importeren slaat de bestaande over.';if(st.isConnected)st.textContent=msg;status(msg,true)}}
 function renderSettings(){
  leave();cur=null;ed=null;status('');count('');
- bar(`<button class="btn" id="b-back" aria-label="Terug naar notities">${ic('back')}</button><span class="pt">Instellingen</span>`);
+ bar(`<button class="btn" id="b-back" aria-label="Terug naar notities">${ic('back')}</button><span class="ptitle">Instellingen</span>`);
  $('#b-back').onclick=()=>{renderList()};
  $('#view').innerHTML=`<div class="panel">
  <h2>Lettertype</h2><div class="fontpick" id="fontpick">${Object.entries(FONTS).map(([k,n])=>`<button data-font="${k}" style="font-family:'${n}',sans-serif">${n}</button>`).join('')}</div>
