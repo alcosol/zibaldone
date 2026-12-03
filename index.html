@@ -206,7 +206,7 @@ let tag=null,cfg=LS.get('cfg',{}),notes=LS.get('notes',[]),cur=null,q='',lastRaw
 const CLIENT_ID='944670607121-bg0sthlffrqt0flgh9re5qp8e8nqqifo.apps.googleusercontent.com',SCOPE='https://www.googleapis.com/auth/drive.file',API='https://www.googleapis.com/drive/v3/files',UP='https://www.googleapis.com/upload/drive/v3/files',FIELDS='id,name,modifiedTime,version,trashed,webViewLink,appProperties,size';
 let auth=LS.get('auth',null),tc=null,afterAuth=null;
 notes.forEach(n=>{n.saving=false;n.again=false;n.busy=false});
-const VER='2026-12-03h';
+const VER='2026-12-03i';
 let logBuf=LS.get('log',[]),lT=null;
 let logDirty=false,logPushed=0,logBusy=false;
 function log(k,m,key){logDirty=true;const L=logBuf[logBuf.length-1];m=String(m).slice(0,300);if(key&&L&&L[3]===key&&Date.now()-L[0]<6e5){L[0]=Date.now();L[2]=m;L[4]=(L[4]||1)+1}else logBuf.push(key?[Date.now(),k,m,key]:[Date.now(),k,m]);if(logBuf.length>300)logBuf.splice(0,logBuf.length-300);if(!lT)lT=setTimeout(saveLog,800)}
@@ -237,6 +237,7 @@ function persistNow(){clearTimeout(pT);pT=null;saveLog();const all=notes.map(({s
  try{localStorage.setItem('zib:notes',JSON.stringify(all))}catch(e){try{localStorage.setItem('zib:notes',JSON.stringify(all.map(n=>n.dirty?n:{...n,text:null,base:null})))}catch(e2){}}}
 const persist=()=>{if(!pT)pT=setTimeout(persistNow,400);if(W)rowsSoon()};
 const uid=()=>Math.random().toString(36).slice(2,10)+Date.now().toString(36);
+const fmtD=t=>new Date(t).toLocaleString('nl-BE',{weekday:'short',day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});
 const tsOf=n=>n.t||Date.parse(n.mtime||0)||0;
 const when=m=>{const d=new Date(m),n=new Date();return d.toDateString()===n.toDateString()?d.toLocaleTimeString('nl-BE',{hour:'2-digit',minute:'2-digit'}):d.toLocaleDateString('nl-BE',{day:'numeric',month:'short',year:d.getFullYear()===n.getFullYear()?undefined:'numeric'})};
 const stamp=()=>{const d=new Date(),p=x=>String(x).padStart(2,'0');return d.getFullYear()+p(d.getMonth()+1)+p(d.getDate())+'-'+p(d.getHours())+p(d.getMinutes())};
@@ -434,7 +435,6 @@ async function renderTrashNote(f){cur=null;ed=null;count('');
  const d=v.querySelector('.ro');if(d)d.innerHTML=t.split('\n').map(line).join('');
  $('#b-rest').onclick=async()=>{const b=$('#b-rest');b.disabled=true;b.textContent='…';try{await untrashF(f.id);TRT.delete(f.id);renderList()}catch(e){b.disabled=false;b.textContent='Terugzetten';status('Terugzetten lukte niet',true)}}}
 function openDrawer(){const d=$('#drw');if(!cur&&$('#rows')&&!W)return openListDrawer();if(!cur||!ed)return;d.classList.remove('pull','snap');d.style.height='';d.hidden=false;const n=cur,h=$('#drw-in'),l=backlinks(n);
- const fmtD=t=>new Date(t).toLocaleString('nl-BE',{weekday:'short',day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});
  h.innerHTML='<div class="dr-tags"></div>'+(l.length?'<p class="dr-bl">Gelinkt vanuit: '+l.map((x,i)=>`<button data-i="${i}">${esc(titleOf(x))}</button>`).join(', ')+'</p>':'<p class="dr-bl">Nog geen links naar deze notitie.</p>')+
   (cfPart(n)?'<p class="dr-m dr-warn">Conflicterende versie · <button data-a="cmp">Vergelijken</button></p>':'')+
   (n.fid?`<p class="dr-m">Gewijzigd ${esc(fmtD(n.mtime||n.t))} · <button data-a="hist">Eerdere versies</button></p><p class="dr-m">${esc(cfg.name||'Zibaldone')} › ${esc(n.name||fname(n.text))}${cfg.folder?` · <a href="https://drive.google.com/drive/folders/${encodeURIComponent(cfg.folder)}" target="_blank" rel="noopener">Tonen in Drive</a>`:''}</p>`:'<p class="dr-m">Nog niet in Drive bewaard.</p>')+'<p class="dr-m dr-act"><button data-a="share">Delen</button> · <button data-a="del" class="dr-del">Verwijderen</button></p>';
@@ -444,7 +444,8 @@ function openDrawer(){const d=$('#drw');if(!cur&&$('#rows')&&!W)return openListD
  tagBar(h.firstChild,{add:true,has:()=>tagsOf(n.text),tags:()=>allTags().map(([g])=>g),toggle:(g,on)=>{if(n===cur&&ed){const t=withTag(cur.text,g,on);if(t!==cur.text){cur.text=t;render(t);touched(false,1)}}},done:closeDrawer,noOk:1});{const ti=h.querySelector('.tb-in');ti.classList.toggle('ov',ti.scrollWidth>ti.clientWidth+1)}renderNote();
  h.querySelector('.dr-bl').onclick=e=>{const t=e.target.closest('button');if(!t)return;const x=l[+t.dataset.i];closeDrawer();flush();navStack.push(cur);openNote(x)}}
 function closeDrawer(){const d=$('#drw');if(d.hidden)return;const inp=d.querySelector('input');if(inp){inp.onblur=null;inp.blur()}d.hidden=true;d.classList.remove('pull','snap');d.style.height='';$('#drw-in').innerHTML='';renderNote()}
-document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'){flush();persistNow();pushLog(true)}else if(!cur&&Date.now()-lastSync>30000)refresh()});
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'){flush();persistNow();pushLog(true)}else{checkVer();if(!cur&&Date.now()-lastSync>30000)refresh()}});
+addEventListener('online',()=>{if(valid()&&notes.some(n=>n.dirty))refresh()});
 
 {const H=e=>e.target.closest&&e.target.closest('.tb-in,.sug .wrap');let dg=null,dgT=0;
  document.addEventListener('wheel',e=>{const s=H(e);if(!s||s.scrollWidth<=s.clientWidth||Math.abs(e.deltaX)>=Math.abs(e.deltaY))return;e.preventDefault();s.scrollLeft+=e.deltaY},{passive:false});
@@ -575,7 +576,6 @@ async function versions(n){flush();cur=null;ed=null;status('');count('');
  const v=$('#view');v.innerHTML=`<div class="panel"><p></p><ul class="vers" id="vers"><li class="empty">Laden…</li></ul></div>`;
  v.querySelector('p').textContent=titleOf(n)+'. Google Drive bewaart oudere versies een beperkte tijd.';
  let revs;try{revs=(await drive.revisions(n.fid)).reverse()}catch(e){fail(e,()=>versions(n));return}
- const fmtD=t=>new Date(t).toLocaleString('nl-BE',{weekday:'short',day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});
  const list=$('#vers');if(!list)return;
  list.innerHTML=revs.length?revs.slice(0,60).map((r,i)=>`<li><button data-r="${esc(r.id)}"><span>${esc(fmtD(r.modifiedTime))}</span><span>${i===0?'huidige':((+r.size||0)<1000?'< 1 kB':Math.round((+r.size)/100)/10+' kB')}</span></button></li>`).join(''):'<li class="empty">Geen eerdere versies gevonden.</li>';
  list.onclick=async e=>{const b=e.target.closest('button[data-r]');if(!b)return;const rid=b.dataset.r;
@@ -741,7 +741,7 @@ function suggest(){const box=$('#sug'),S=ed&&document.activeElement===ed?getSel(
    if(L)items=[`<button data-o="${esc(L.w?'w:'+L.w:'u:'+L.u)}">${L.w?(noteTitled(L.w)?'→ ':'+ ')+esc(L.w):'↗ '+esc((L.l||L.u.replace(/^https?:\/\/(www\.)?/,'')).slice(0,40))}</button>`]}}
  updUndo();
  if(!items.length){box.hidden=true;return}
- $('#sug-in').innerHTML=items.join('');const was=box.hidden;box.hidden=false;if(was&&typeof caretIntoView==='function')caretIntoView()}
+ $('#sug-in').innerHTML=items.join('');const was=box.hidden;box.hidden=false;if(was)caretIntoView()}
 {let sx=0;$('#sug').addEventListener('pointerdown',e=>{e.preventDefault();sx=e.clientX});
 $('#sug').addEventListener('pointerup',e=>{if(Math.abs(e.clientX-sx)<8)pick(e)});$('#sug').addEventListener('click',e=>{if(e.detail===0)pick(e)})}
 function pick(e){const b=e.target.closest('#sug button');if(!b||!ed)return;$('#sug').hidden=true;
@@ -1020,7 +1020,7 @@ let verT=0;async function checkVer(force){if(location.protocol!=='https:'||!navi
  try{const t=await (await fetch('./index.html',{cache:'no-store'})).text(),v=(t.match(/const VER='([^']+)'/)||[])[1];if(!v||v===VER)return;
   log('versie','nieuw beschikbaar: '+v);let tried='';try{tried=sessionStorage.getItem('zibRl')||''}catch(_){}
   if(force&&!notes.some(n=>n.saving)){log('versie','herladen na trekken');flush();persistNow();location.reload()}else if(!cur&&!notes.some(n=>n.saving)&&tried!==v){try{sessionStorage.setItem('zibRl',v)}catch(_){}persistNow();location.reload()}else status('Nieuwe versie beschikbaar.',false,()=>{flush();persistNow();location.reload()},'Herladen')}catch(e){}}
-checkVer();document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkVer()});
+checkVer();
 }
 </script>
 </body>
