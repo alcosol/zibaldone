@@ -206,7 +206,7 @@ let tag=null,cfg=LS.get('cfg',{}),notes=LS.get('notes',[]),cur=null,q='',lastRaw
 const CLIENT_ID='944670607121-bg0sthlffrqt0flgh9re5qp8e8nqqifo.apps.googleusercontent.com',SCOPE='https://www.googleapis.com/auth/drive.file',API='https://www.googleapis.com/drive/v3/files',UP='https://www.googleapis.com/upload/drive/v3/files',FIELDS='id,name,modifiedTime,version,trashed,webViewLink,appProperties,size';
 let auth=LS.get('auth',null),tc=null,afterAuth=null;
 notes.forEach(n=>{n.saving=false;n.again=false;n.busy=false});
-const VER='2026-12-03d';
+const VER='2026-12-03e';
 let logBuf=LS.get('log',[]),lT=null;
 let logDirty=false,logPushed=0,logBusy=false;
 function log(k,m,key){logDirty=true;const L=logBuf[logBuf.length-1];m=String(m).slice(0,300);if(key&&L&&L[3]===key&&Date.now()-L[0]<6e5){L[0]=Date.now();L[2]=m;L[4]=(L[4]||1)+1}else logBuf.push(key?[Date.now(),k,m,key]:[Date.now(),k,m]);if(logBuf.length>300)logBuf.splice(0,logBuf.length-300);if(!lT)lT=setTimeout(saveLog,800)}
@@ -787,12 +787,15 @@ function fmtRange(t,a,b,f){const L=t.split('\n');let o=0;const parts=[];
  let na=null,nb=null,acc=0;const out=L.map((ln,n)=>{const p=parts.find(q=>q.n===n);let r=ln;if(p){const S=serRuns(p.R.ch);r=ln.slice(0,p.pl)+S.s;
    if(na==null)na=acc+p.pl+S.pos[p.si];nb=acc+p.pl+S.pos[p.ei-1]+1}acc+=r.length+1;return r});
  return{t:out.join('\n'),a:na,b:nb}}
+let lastWrap=null;
 function wrap(mk){const s=getSel();if(!s)return;let[a,b]=s;const t=readText(),L=mk.length,f=mk==='**'?'b':'i';
+ if(lastWrap&&a===b&&lastWrap.f===f&&lastWrap.t===t&&lastWrap.p===a){const w=lastWrap;lastWrap=null;const r=fmtRange(t,w.a,w.b,f);if(r){setText(r.t,r.a+Math.min(a-w.a,r.b-r.a),null,1);return}}
+ lastWrap=null;
  if(a===b){const sp=fmtAt(t,a)[f];if(sp&&a===sp[1]&&sp[1]>sp[0]){if(document.activeElement!==ed)ed.focus({preventScroll:true});setSel(sp[2],sp[2]);fmtSel=[sp[2],sp[2]];fmtBtns();return}
   const w=wordAt(t,a);if(!w){const lone=mk==='*'?(t[a-L-1]!=='*'&&t[a+L]!=='*'):true;
    if(a>=L&&t.slice(a-L,a)===mk&&t.slice(a,a+L)===mk&&lone){setText(t.slice(0,a-L)+t.slice(a+L),a-L,null,1);return}
    setText(t.slice(0,a)+mk+mk+t.slice(a),a+L,null,1);return}
-  [a,b]=w;const r=fmtRange(t,a,b,f);if(r){const c=s[0]-a;setText(r.t,r.a+Math.min(c,r.b-r.a),null,1);return}}
+  [a,b]=w;const r=fmtRange(t,a,b,f);if(r){const c=s[0]-a,p=r.a+Math.min(c,r.b-r.a);setText(r.t,p,null,1);lastWrap={f,t:r.t,p,a:r.a,b:r.b};return}}
  else{const r=fmtRange(t,a,b,f);if(r){setText(r.t,r.a,r.b,1);return}}
  setText(t.slice(0,a)+mk+t.slice(a,b)+mk+t.slice(b),a+L,b+L,1)}
 const TASK=/^(\s*)[-*] \[[ xX]\] /,LIST=/^(\s*)(?:[-*]|\d+\.) /,HEAD=/^(#{1,3}) /;
@@ -885,6 +888,7 @@ function bind(){
   if(mod&&e.key==='y'){e.preventDefault();undo(1);return}
   if(e.key!=='Enter'||e.isComposing||e.shiftKey)return;if(slAt&&!$('#slash').hidden){e.preventDefault();slashDo(slAt[2]);return}if(plainEnter())return;e.preventDefault();enter()});
  ed.addEventListener('beforeinput',e=>{const t=e.inputType;
+  if(/^format/.test(t)){e.preventDefault();if(t==='formatBold')wrap('**');else if(t==='formatItalic')wrap('*');return}
   if((t==='insertParagraph'||t==='insertLineBreak')&&slAt&&!$('#slash').hidden){e.preventDefault();slashDo(slAt[2]);return}
   if(t==='insertText'&&e.data==='*'&&!e.isComposing){const s=getSel();if(s&&s[0]===s[1]){const T=readText(),a=s[0],f=fmtAt(T,a);
    if(T[a]==='*'&&(f.i&&a===f.i[1]||f.b&&(a===f.b[1]||a===f.b[1]+1))){e.preventDefault();setSel(a+1,a+1);fmtBtns();return}}}
@@ -893,8 +897,8 @@ function bind(){
    if(T.slice(a,b).includes('\n')){const m=T.slice(ls).match(/^\s*(?:[-*] (?:\[[ xX]\] )?|\d+\. )/);if(m&&a===ls+m[0].length)a=ls}
    const ins=t==='insertText'?e.data:'';e.preventDefault();setText(T.slice(0,a)+ins+T.slice(b),a+ins.length,null,1);return}}
   if(t==='deleteContentBackward'){const s=getSel();noCap=lastCap&&s&&s[0]===s[1]&&s[0]===lastCap.p+1&&readText()[lastCap.p]===lastCap.c?lastCap:null;lastCap=null}
-  if(t==='insertText'&&!e.isComposing&&e.data&&/^\p{Ll}/u.test(e.data)){const s=getSel();if(s&&s[0]===s[1]){const T=readText(),a=T.lastIndexOf('\n',s[0]-1)+1,u=e.data[0].toUpperCase()+e.data.slice(1);
-   if(/^\s*(#{1,6} |[-*+] (\[[ xX]\] )?|\d+[.)] |> ?)?$/.test(T.slice(a,s[0]))){if(noCap&&noCap.p===s[0]&&noCap.c===u[0]){noCap=null;return}
+  if(!DESK&&t==='insertText'&&!e.isComposing&&e.data&&/^\p{Ll}/u.test(e.data)){const s=getSel();if(s&&s[0]===s[1]){const T=readText(),a=T.lastIndexOf('\n',s[0]-1)+1,u=e.data[0].toUpperCase()+e.data.slice(1);
+   if(/^\s*(#{1,6} |[-*+] (\[[ xX]\] )?|\d+[.)] |> ?)$/.test(T.slice(a,s[0]))){if(noCap&&noCap.p===s[0]&&noCap.c===u[0]){noCap=null;return}
     if(!e.cancelable){pendCap={p:s[0],c:u[0]};return}e.preventDefault();setText(T.slice(0,s[0])+u+T.slice(s[0]),s[0]+u.length);lastCap={p:s[0],c:u[0]};return}}}
   if(t==='deleteContentBackward'&&unlist()){e.preventDefault();return}
   if(t==='insertParagraph'||t==='insertLineBreak'){if(t==='insertParagraph'&&plainEnter())return;e.preventDefault();enter()}
