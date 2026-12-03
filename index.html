@@ -149,9 +149,9 @@ html{-webkit-tap-highlight-color:transparent;font-size:16px}
 .panel{padding:1.25rem 0 3rem}.panel h1{font-size:1.3125rem;line-height:1.4;font-weight:600;margin:0 0 0.625rem}
 .cf{font-size:0.7812rem;color:var(--danger);margin-right:0.5rem;letter-spacing:.01em}
 .df{font-size:0.9688rem;line-height:1.55;margin-top:1rem;border-top:.5px solid var(--line);padding-top:0.75rem;white-space:pre-wrap;overflow-wrap:anywhere}
-.df div{padding:1px 0 1px 1.375rem;position:relative;min-height:1.55em}.df .k{color:var(--soft)}.df i{position:absolute;left:0.25rem;font-style:normal;color:var(--faint)}
-.df .a{background:color-mix(in srgb,var(--blue) 10%,transparent)}.df .a i{color:var(--blue)}.df .d{color:var(--faint);text-decoration:line-through;text-decoration-color:color-mix(in srgb,var(--faint) 60%,transparent)}
-.legend{font-size:0.875rem;color:var(--soft)}.legend b{font-weight:600;color:var(--blue)}
+.df .va+.vb{margin-left:.125rem}.df .va,.df .vb{border-radius:.1875rem;padding:0 .0625rem;-webkit-box-decoration-break:clone;box-decoration-break:clone}.df .va,.cmpl .ka::before,.ka{color:var(--blue)}.df .vb,.cmpl .kb::before,.kb{color:var(--warn)}.df .va{background:color-mix(in srgb,var(--blue) 12%,transparent)}.df .vb{background:color-mix(in srgb,var(--warn) 14%,transparent)}
+.cmpl{display:flex;flex-wrap:wrap;gap:.375rem 1.125rem;font-size:.875rem}.cmpl span::before{content:'';display:inline-block;width:.625rem;height:.625rem;border-radius:.125rem;background:currentColor;opacity:.35;margin-right:.375rem;vertical-align:-.0625rem}.cmpb{margin-top:1.25rem}.btn.out.ka{border-color:color-mix(in srgb,var(--blue) 45%,transparent)}.btn.out.kb{border-color:color-mix(in srgb,var(--warn) 45%,transparent)}
+.cfn{display:flex;justify-content:space-between;align-items:center;gap:.75rem;font-size:.875rem;color:var(--warn);padding:.75rem 0 .625rem;border-bottom:.5px solid var(--line)}.cfn button{border:0;background:none;font:inherit;font-weight:600;color:inherit;padding:0;cursor:pointer}
 .vers{list-style:none;margin:0.5rem 0 0;padding:0}.vers button{display:flex;justify-content:space-between;width:100%;padding:0.8125rem 0;border-bottom:.5px solid var(--line);font-size:1rem;text-align:left}.vers span:last-child{color:var(--faint);font-size:0.8125rem}
 .pv{white-space:pre-wrap;overflow-wrap:anywhere;font-size:1rem;line-height:1.6;color:var(--soft);border-top:.5px solid var(--line);margin-top:1rem;padding-top:1rem}
 .panel h2{font-size:0.875rem;font-weight:600;color:var(--faint);letter-spacing:.01em;margin:1.875rem 0 0.5rem}.panel p{color:var(--soft);margin:0 0 0.75rem;max-width:60ch;font-size:0.9375rem}
@@ -206,7 +206,7 @@ let tag=null,cfg=LS.get('cfg',{}),notes=LS.get('notes',[]),cur=null,q='',lastRaw
 const CLIENT_ID='944670607121-bg0sthlffrqt0flgh9re5qp8e8nqqifo.apps.googleusercontent.com',SCOPE='https://www.googleapis.com/auth/drive.file',API='https://www.googleapis.com/drive/v3/files',UP='https://www.googleapis.com/upload/drive/v3/files',FIELDS='id,name,modifiedTime,version,trashed,webViewLink,appProperties,size';
 let auth=LS.get('auth',null),tc=null,afterAuth=null;
 notes.forEach(n=>{n.saving=false;n.again=false;n.busy=false});
-const VER='2026-12-03e';
+const VER='2026-12-03f';
 let logBuf=LS.get('log',[]),lT=null;
 let logDirty=false,logPushed=0,logBusy=false;
 function log(k,m,key){logDirty=true;const L=logBuf[logBuf.length-1];m=String(m).slice(0,300);if(key&&L&&L[3]===key&&Date.now()-L[0]<6e5){L[0]=Date.now();L[2]=m;L[4]=(L[4]||1)+1}else logBuf.push(key?[Date.now(),k,m,key]:[Date.now(),k,m]);if(logBuf.length>300)logBuf.splice(0,logBuf.length-300);if(!lT)lT=setTimeout(saveLog,800)}
@@ -311,8 +311,8 @@ const drive={
  async list(folder){let out=[],tok;for(let i=0;i<50;i++){const p=await req(API+'?'+qs({q:`'${folder}' in parents and trashed = false`,fields:'nextPageToken,files('+FIELDS+',mimeType)',pageSize:200,orderBy:'modifiedTime desc',...(tok?{pageToken:tok}:{})}));out=out.concat(p.files||[]);tok=p.nextPageToken;if(!tok)break}const r=out.filter(f=>/\.(md|markdown|txt)$/i.test(f.name||'')&&!/folder/.test(f.mimeType||''));r.partial=!!tok;return r},
  read:fid=>req(API+'/'+fid+'?alt=media',{},true),
  meta:fid=>req(API+'/'+fid+'?fields='+FIELDS),
- create(folder,name,text,pin,extra){const m=mp({name,mimeType:'text/markdown',parents:[folder],...(pin?{appProperties:{zibPin:'1'}}:{}),...(extra||{})},text);return req(UP+'?uploadType=multipart&fields='+FIELDS,{method:'POST',...m})},
- update(fid,name,text){const m=mp({name},text);return req(UP+'/'+fid+'?uploadType=multipart&fields='+FIELDS,{method:'PATCH',...m})},
+ create(folder,name,text,pin,extra){const m=mp({name,mimeType:'text/markdown',parents:[folder],...(extra||{}),appProperties:{zibDev:DEV,...(pin?{zibPin:'1'}:{}),...((extra||{}).appProperties||{})}},text);return req(UP+'?uploadType=multipart&fields='+FIELDS,{method:'POST',...m})},
+ update(fid,name,text){const m=mp({name,appProperties:{zibDev:DEV}},text);return req(UP+'/'+fid+'?uploadType=multipart&fields='+FIELDS,{method:'PATCH',...m})},
  revisions:fid=>req(API+'/'+fid+'/revisions?fields=revisions(id,modifiedTime,size)&pageSize=200').then(p=>p.revisions||[]),
  revText:(fid,rid)=>req(API+'/'+fid+'/revisions/'+rid+'?alt=media',{},true),
  props:(fid,p)=>req(API+'/'+fid+'?fields='+FIELDS,{method:'PATCH',headers:{'Content-Type':'application/json'},body:JSON.stringify({appProperties:p})}),
@@ -436,7 +436,7 @@ async function renderTrashNote(f){cur=null;ed=null;count('');
 function openDrawer(){const d=$('#drw');if(!cur&&$('#rows')&&!W)return openListDrawer();if(!cur||!ed)return;d.classList.remove('pull','snap');d.style.height='';d.hidden=false;const n=cur,h=$('#drw-in'),l=backlinks(n);
  const fmtD=t=>new Date(t).toLocaleString('nl-BE',{weekday:'short',day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});
  h.innerHTML='<div class="dr-tags"></div>'+(l.length?'<p class="dr-bl">Gelinkt vanuit: '+l.map((x,i)=>`<button data-i="${i}">${esc(titleOf(x))}</button>`).join(', ')+'</p>':'<p class="dr-bl">Nog geen links naar deze notitie.</p>')+
-  (n.conflictOf?'<p class="dr-m dr-warn">Conflict met het origineel · <button data-a="cmp">Vergelijken</button></p>':'')+
+  (cfPart(n)?'<p class="dr-m dr-warn">Conflicterende versie · <button data-a="cmp">Vergelijken</button></p>':'')+
   (n.fid?`<p class="dr-m">Gewijzigd ${esc(fmtD(n.mtime||n.t))} · <button data-a="hist">Eerdere versies</button></p><p class="dr-m">${esc(cfg.name||'Zibaldone')} › ${esc(n.name||fname(n.text))}${cfg.folder?` · <a href="https://drive.google.com/drive/folders/${encodeURIComponent(cfg.folder)}" target="_blank" rel="noopener">Tonen in Drive</a>`:''}</p>`:'<p class="dr-m">Nog niet in Drive bewaard.</p>')+'<p class="dr-m dr-act"><button data-a="share">Delen</button> · <button data-a="del" class="dr-del">Verwijderen</button></p>';
  h.onclick=e=>{const b=e.target.closest('[data-a]');if(!b)return;const a=b.dataset.a;
   if(a==='del'&&!b.classList.contains('sure')){b.classList.add('sure');b.textContent='Zeker verwijderen?';return}
@@ -523,7 +523,7 @@ async function openNote(n,caret){
  n.lt=titleOf(n);ed.contentEditable='true';render(n.text,true);bind();hist=[{t:n.text,s:[n.text.length,n.text.length]}];hi=0;lastPush=0;renderNote();
  if(caret!=null){ed.focus();setSel(caret)}
 }
-function renderNote(){if(!ed||!cur||cur.text==null)return;const w=(cur.text.replace(/[#*`>\-\[\]]/g,' ').match(/\S+/g)||[]).length,k=backlinks(cur).length,g=tagsOf(cur.text).length;count(w===1?'1 woord':w+' woorden');
+function renderNote(){if(!ed||!cur||cur.text==null)return;{const v=$('#view'),c=v&&v.querySelector('.cfn');if(cfPart(cur)){if(!c){v.insertAdjacentHTML('afterbegin','<div class="cfn"><span>Conflicterende versie</span><button id="cfn-b">Vergelijken</button></div>');const n=cur;$('#cfn-b').onclick=()=>compare(n)}}else if(c)c.remove()}const w=(cur.text.replace(/[#*`>\-\[\]]/g,' ').match(/\S+/g)||[]).length,k=backlinks(cur).length,g=tagsOf(cur.text).length;count(w===1?'1 woord':w+' woorden');
  $('#st3').innerHTML=`<span aria-label="${g} tags"><b>#</b>${g||''}</span><span aria-label="${k} backlinks"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 14a4 4 0 0 0 5.66 0l3-3a4 4 0 0 0-5.66-5.66l-1 1"/><path d="M14 10a4 4 0 0 0-5.66 0l-3 3a4 4 0 0 0 5.66 5.66l1-1"/></svg>${k||''}</span>`;
  if(cur.dirty&&!valid()){needAuth();status('Nog niet bewaard')}
  else if(cur.failed)status(cur.err||'Bewaren mislukt.',true,()=>save(cur));
@@ -537,23 +537,38 @@ async function share(){const n=cur;if(!n)return;flush();const title=titleOf(n),t
 function togglePin(n=cur){if(!n)return;n.pin=!n.pin;n.pinDirty=true;persist();flash(n.pin?'Vastgepind':'Losgemaakt');if(!cur)rows();syncPin(n)}
 async function syncPin(n){if(!n.fid||!valid())return;n.pinBusy=true;const want=n.pin;
  try{const f=await drive.props(n.fid,{zibPin:want?'1':null});if(f&&f.version&&n.ver===String(+f.version-1))n.ver=f.version;if(n.pin===want)n.pinDirty=false}catch(e){}n.pinBusy=false;persist()}
-async function compare(n){flush();let o=notes.find(x=>x.fid===n.conflictOf);cur=null;ed=null;status('');count('');
- if(!o&&n.conflictOf){try{const m=await drive.meta(n.conflictOf);if(m&&!m.trashed){o={k:uid(),fid:m.id,name:m.name,text:null,base:null,ver:m.version,mtime:m.modifiedTime,t:0,dirty:false,pin:false};notes.push(o)}}catch(e){if(e.code!=='notfound'){fail(e,()=>compare(n));return}}}
- bar(`<button class="btn" id="b-back" aria-label="Terug naar de notitie">${ic('back')}</button><span class="ptitle">Conflict</span>`);$('#b-back').onclick=()=>{openNote(n)};
+function cfPart(n){return n.conflictOf?n.conflictOf:notes.find(x=>x.conflictOf&&x.conflictOf===n.fid)||null}
+function wdiff(X,Y){const tk=t=>t.match(/\s+|[\p{L}\p{N}_]+|[^\s\p{L}\p{N}_]/gu)||[],a=tk(X),b=tk(Y),pr=lcsPairs(a,b);if(!pr)return null;
+ const w=l=>l.filter(x=>/\S/.test(x)).length,c=pr.filter(([i])=>/\S/.test(a[i])).length;if(c<0.5*Math.max(w(a),w(b)))return null;
+ const ops=[];let i=0,j=0;const put=(k,t)=>{if(!t)return;const L=ops[ops.length-1];if(L&&L[0]===k)L[1]+=t;else ops.push([k,t])};
+ for(const[x,y]of[...pr,[a.length,b.length]]){put('a',a.slice(i,x).join(''));put('b',b.slice(j,y).join(''));if(x<a.length)put('e',a[x]);i=x+1;j=y+1}
+ const g=[];for(let k=0;k<ops.length;k++){const[t,v]=ops[k];if(t==='e'&&k>0&&k<ops.length-1&&v.replace(/\s/g,'').length<3)g.push(['x',v]);else g.push([t,v])}
+ let o='',A='',B='';const fl=()=>{if(A)o+=`<span class="va">${esc(A)}</span>`;if(B)o+=`<span class="vb">${esc(B)}</span>`;A=B=''};
+ for(const[t,v]of g){if(t==='e'){fl();o+=esc(v)}else{if(t!=='b')A+=v;if(t!=='a')B+=v}}fl();return o}
+function cmpHTML(X,Y){const A=X.split('\n'),B=Y.split('\n'),pr=lcsPairs(A,B);if(!pr)return null;let o=[],i=0,j=0;
+ const blk=(k,l)=>l.length?`<span class="v${k}">${esc(l.join('\n'))||' '}</span>`:'';
+ for(const[x,y]of[...pr,[A.length,B.length]]){const xs=A.slice(i,x),ys=B.slice(j,y);
+  if(xs.length&&ys.length){const w=wdiff(xs.join('\n'),ys.join('\n'));o.push(w!=null?w:blk('a',xs)+'\n'+blk('b',ys))}else if(xs.length)o.push(blk('a',xs));else if(ys.length)o.push(blk('b',ys));
+  if(x<A.length)o.push(esc(A[x]));i=x+1;j=y+1}return o.join('\n')}
+function verLab(m,t){const d=new Date(t),now=new Date(),dev=((m&&m.appProperties&&m.appProperties.zibDev)||'').split('-')[0],
+ tm=d.toLocaleString('nl-BE',d.toDateString()===now.toDateString()?{hour:'2-digit',minute:'2-digit'}:{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});return (dev?dev+' · ':'')+tm}
+async function compare(n,from){flush();from=from||n;if(!n.conflictOf){const c=cfPart(n);if(c)return compare(c,n)}
+ let o=notes.find(x=>x.fid===n.conflictOf);cur=null;ed=null;status('');count('');
+ if(!o&&n.conflictOf){try{const m=await drive.meta(n.conflictOf);if(m&&!m.trashed){o={k:uid(),fid:m.id,name:m.name,text:null,base:null,ver:m.version,mtime:m.modifiedTime,t:0,dirty:false,pin:false};notes.push(o)}}catch(e){if(e.code!=='notfound'){fail(e,()=>compare(n,from));return}}}
+ bar(`<button class="btn" id="b-back" aria-label="Terug naar de notitie">${ic('back')}</button><span class="ptitle">Conflict</span>`);$('#b-back').onclick=()=>{openNote(from)};
  const v=$('#view');
- if(!o){v.innerHTML=`<div class="panel"><p>Het origineel staat niet meer in de map. Deze notitie is nu gewoon een notitie.</p><div class="stack"><button class="btn out" id="c-clear">Conflictmarkering weghalen</button></div></div>`;
+ if(!o){v.innerHTML=`<div class="panel"><p>De andere versie staat niet meer in de map. Deze notitie is nu gewoon een notitie.</p><div class="stack"><button class="btn out" id="c-clear">Conflictmarkering weghalen</button></div></div>`;
   $('#c-clear').onclick=async()=>{try{await drive.props(n.fid,{zibConflictOf:null})}catch(e){fail(e);return}n.conflictOf=null;persist();openNote(n)};return}
- v.innerHTML=`<div class="panel"><p>Het origineel werd elders gewijzigd terwijl jij schreef. Deze notitie is jouw versie.</p><p class="legend"><b>+</b> alleen in jouw versie &nbsp; <b>−</b> alleen in het origineel</p>
- <div class="stack"><button class="btn out" id="c-mine">Mijn versie houden</button><button class="btn out" id="c-theirs">Het origineel houden</button><button class="btn out" id="c-both">Allebei houden</button></div><div class="df" id="df">Laden…</div><div class="err" id="c-err"></div></div>`;
- $('#c-both').onclick=()=>openNote(n);
- let ot,ov;try{const m=await drive.meta(o.fid);ov=m.version;ot=await drive.read(o.fid);if(!o.dirty){o.text=ot;o.base=ot;o.ver=ov}}catch(e){fail(e,()=>compare(n));return}
- const A=ot.split('\n'),B=n.text.split('\n'),pr=lcsPairs(A,B),df=$('#df');if(!df)return;
- if(!pr){df.textContent='Te groot om te vergelijken.'}else{const rows=[];let i=0,j=0;
-  for(const[x,y]of[...pr,[A.length,B.length]]){while(i<x)rows.push(['d','−',A[i++]]);while(j<y)rows.push(['a','+',B[j++]]);if(x<A.length){rows.push(['k','',A[x]]);i=x+1;j=y+1}}
-  df.innerHTML=rows.map(([c,m,t])=>`<div class="${c}"><i>${m}</i>${esc(t)||'<br>'}</div>`).join('')}
- $('#c-theirs').onclick=async()=>{try{await drive.trash(n.fid)}catch(e){fail(e);return}notes=notes.filter(x=>x!==n);persist();openNote(o);flash('Origineel gehouden, jouw versie in de prullenbak')};
+ v.innerHTML=`<div class="panel"><p class="cmpl">Laden…</p><div class="df" id="df"></div><div class="stack cmpb" hidden><button class="btn out ka" id="c-mine"></button><button class="btn out kb" id="c-theirs"></button><button class="btn out" id="c-both">Allebei houden</button></div><div class="err" id="c-err"></div></div>`;
+ let ot,ov,mo,mn;try{[mo,mn]=await Promise.all([drive.meta(o.fid),n.fid?drive.meta(n.fid).catch(()=>null):null]);ov=mo.version;ot=await drive.read(o.fid);if(!o.dirty){o.text=ot;o.base=ot;o.ver=ov}}catch(e){fail(e,()=>compare(n,from));return}
+ const df=$('#df');if(!df)return;let la=verLab(mn,n.dirty?n.t:(mn&&mn.modifiedTime)||n.mtime),lb=verLab(mo,mo.modifiedTime);if(la===lb){la+=' (a)';lb+=' (b)'}
+ $('.cmpl').innerHTML=`<span class="ka">${esc(la)}</span><span class="kb">${esc(lb)}</span>`;
+ const h=cmpHTML(n.text,ot);if(h==null)df.textContent='Te groot om te vergelijken.';else df.innerHTML=h;
+ $('#c-mine').textContent='Houd '+la;$('#c-theirs').textContent='Houd '+lb;$('.cmpb').hidden=false;
+ $('#c-both').onclick=async()=>{try{await drive.props(n.fid,{zibConflictOf:null})}catch(e){fail(e);return}n.conflictOf=null;persist();openNote(from);flash('Allebei gehouden')};
+ $('#c-theirs').onclick=async()=>{try{await drive.trash(n.fid)}catch(e){fail(e);return}notes=notes.filter(x=>x!==n);persist();openNote(o);flash('Versie '+lb+' gehouden')};
  $('#c-mine').onclick=async()=>{o.text=n.text;o.base=ot;o.ver=ov;o.dirty=true;o.failed=false;o.t=Date.now();await save(o);if(o.failed||o.dirty){$('#c-err').textContent='Bewaren lukte niet. Probeer opnieuw.';return}
-  try{await drive.trash(n.fid)}catch(e){}notes=notes.filter(x=>x!==n);persist();openNote(o);flash('Jouw versie bewaard in het origineel')}}
+  try{await drive.trash(n.fid)}catch(e){}notes=notes.filter(x=>x!==n);persist();openNote(o);flash('Versie '+la+' gehouden')}}
 async function versions(n){flush();cur=null;ed=null;status('');count('');
  bar(`<button class="btn" id="b-back" aria-label="Terug naar de notitie">${ic('back')}</button><span class="ptitle">Eerdere versies</span>`);
  $('#b-back').onclick=()=>openNote(n);
