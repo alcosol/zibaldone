@@ -111,7 +111,7 @@ html{-webkit-tap-highlight-color:transparent;font-size:16px}
 .wide .rows li.sel{background:var(--tint);box-shadow:-12px 0 0 var(--tint),0.75rem 0 0 var(--tint)}
 .lst .wrap{justify-content:center}
 .slash{position:fixed;z-index:30;display:flex;align-items:center;white-space:nowrap;overflow-x:auto;scrollbar-width:none;color:var(--faint)}.slash::-webkit-scrollbar{display:none}.slash.ovf{-webkit-mask-image:linear-gradient(to right,#000 calc(100% - 1.75rem),transparent);mask-image:linear-gradient(to right,#000 calc(100% - 1.75rem),transparent)}
-.slash button{border:0;background:none;font:inherit;color:var(--blue);padding:0 .125rem;cursor:pointer;line-height:inherit}.slash button.on{font-weight:600}.slash span{padding:0 .25rem}
+.slash button{border:0;background:none;font:inherit;color:var(--blue);padding:0 .125rem;cursor:pointer;line-height:inherit}.slash button.on{font-weight:600}.slash span{padding:0 .25rem}.slash.pill{background:var(--tint);border-radius:.625rem;padding:0 .625rem;box-shadow:0 .25rem .75rem rgba(0,0,0,.06)}
 .setrow{display:flex;align-items:center;width:100%;min-width:0;min-height:2.625rem}.setrow .tagbar{flex:1;min-width:0}.setrow>.btn.on{color:var(--blue);background:var(--tint)}
 .setcol button,.setcol label{padding:0 0.5625rem;display:flex;align-items:center;position:relative;cursor:pointer}.setcol i{display:block;width:1.125rem;height:1.125rem;border-radius:50%;background:var(--c)}.setcol .on i{box-shadow:0 0 0 2px var(--bg),0 0 0 3.5px var(--c)}.setcol i.own{background:conic-gradient(#c22a3a,#deac4a,#2f7d4f,#2563eb,#6d43c6,#c22a3a)}.setcol label.on i.own{box-shadow:0 0 0 2px var(--bg),0 0 0 3.5px var(--ink)}.setcol input{position:absolute;inset:0;opacity:0;width:100%;height:100%;cursor:pointer}.ptitle{font-weight:700;font-size:1.4375rem;letter-spacing:-.02em;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding-left:.375rem}.stripping #b-new{display:none}
 .rows li{border-bottom:1px solid var(--rule);overflow:hidden}.rows li>button{border-bottom:0}
@@ -206,7 +206,7 @@ let tag=null,cfg=LS.get('cfg',{}),notes=LS.get('notes',[]),cur=null,q='',lastRaw
 const CLIENT_ID='944670607121-bg0sthlffrqt0flgh9re5qp8e8nqqifo.apps.googleusercontent.com',SCOPE='https://www.googleapis.com/auth/drive.file',API='https://www.googleapis.com/drive/v3/files',UP='https://www.googleapis.com/upload/drive/v3/files',FIELDS='id,name,modifiedTime,version,trashed,webViewLink,appProperties,size';
 let auth=LS.get('auth',null),tc=null,afterAuth=null;
 notes.forEach(n=>{n.saving=false;n.again=false;n.busy=false});
-const VER='2026-12-03c';
+const VER='2026-12-03d';
 let logBuf=LS.get('log',[]),lT=null;
 let logDirty=false,logPushed=0,logBusy=false;
 function log(k,m,key){logDirty=true;const L=logBuf[logBuf.length-1];m=String(m).slice(0,300);if(key&&L&&L[3]===key&&Date.now()-L[0]<6e5){L[0]=Date.now();L[2]=m;L[4]=(L[4]||1)+1}else logBuf.push(key?[Date.now(),k,m,key]:[Date.now(),k,m]);if(logBuf.length>300)logBuf.splice(0,logBuf.length-300);if(!lT)lT=setTimeout(saveLog,800)}
@@ -703,10 +703,12 @@ function slashUI(){const S=ed&&cur&&document.activeElement===ed?getSel():null;if
  const at=c-m[2].length-1;if(at===slOff){slashHide();return}const q=m[2].toLowerCase(),l=SLASH.filter(x=>x.k.startsWith(q));if(!l.length){slashHide();return}
  slAt=[at,c,l[0].k];const o=slashEl(),sel=getSelection();if(!sel.rangeCount){slashHide();return}let r=sel.getRangeAt(0).getBoundingClientRect();
  if(!r.height){const L=lineOf(sel.anchorNode);if(!L){slashHide();return}r=L.getBoundingClientRect()}
- const col=ed.getBoundingClientRect(),cs=getComputedStyle(ed),room=col.right-r.right-6;
+ const col=ed.getBoundingClientRect(),cs=getComputedStyle(ed),room=col.right-r.right-6,le=t.indexOf('\n',c),after=t.slice(c,le<0?t.length:le).trim().length>0;
  o.innerHTML=l.map((x,i)=>`<button data-k="${x.k}" class="${i?'':'on'}">${x.l}</button>`).join('<span>·</span>');
  o.style.fontSize=cs.fontSize;o.style.fontFamily=cs.fontFamily;o.style.lineHeight=r.height+'px';
- if(room>90){o.style.left=(r.right+6)+'px';o.style.top=r.top+'px';o.style.maxWidth=room+'px'}else{o.style.left=col.left+'px';o.style.top=r.bottom+'px';o.style.maxWidth=col.width+'px'}
+ o.classList.toggle('pill',after);
+ if(after){const x=Math.min(Math.max(col.left,r.left-12),col.right-140);o.style.left=x+'px';o.style.top=(r.bottom+4)+'px';o.style.maxWidth=(col.right-x)+'px'}
+ else if(room>90){o.style.left=(r.right+6)+'px';o.style.top=r.top+'px';o.style.maxWidth=room+'px'}else{o.style.left=col.left+'px';o.style.top=r.bottom+'px';o.style.maxWidth=col.width+'px'}
  o.hidden=false;o.classList.toggle('ovf',o.scrollWidth>o.clientWidth+1)}
 function slashDo(k){if(!slAt||!cur||!ed)return;const[a,b]=slAt,t=readText();slashHide();let ins='';
  if(k==='datum'){const d=new Date();ins=String(d.getDate()).padStart(2,'0')+'.'+String(d.getMonth()+1).padStart(2,'0')+'.'+d.getFullYear()}
