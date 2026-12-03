@@ -111,7 +111,7 @@ html{-webkit-tap-highlight-color:transparent;font-size:16px}
 .wide .rows li.sel{background:var(--tint);box-shadow:-12px 0 0 var(--tint),0.75rem 0 0 var(--tint)}
 .lst .wrap{justify-content:center}
 .slash{position:fixed;z-index:30;display:flex;align-items:center;white-space:nowrap;overflow-x:auto;scrollbar-width:none;color:var(--faint)}.slash::-webkit-scrollbar{display:none}.slash.ovf{-webkit-mask-image:linear-gradient(to right,#000 calc(100% - 1.75rem),transparent);mask-image:linear-gradient(to right,#000 calc(100% - 1.75rem),transparent)}
-.slash button{border:0;background:none;font:inherit;color:inherit;padding:0 .125rem;cursor:pointer;line-height:inherit}.slash button.on{color:var(--blue)}.slash span{padding:0 .25rem}
+.slash button{border:0;background:none;font:inherit;color:var(--blue);padding:0 .125rem;cursor:pointer;line-height:inherit}.slash button.on{font-weight:600}.slash span{padding:0 .25rem}
 .setrow{display:flex;align-items:center;width:100%;min-width:0;min-height:2.625rem}.setrow .tagbar{flex:1;min-width:0}.setrow>.btn.on{color:var(--blue);background:var(--tint)}
 .setcol button,.setcol label{padding:0 0.5625rem;display:flex;align-items:center;position:relative;cursor:pointer}.setcol i{display:block;width:1.125rem;height:1.125rem;border-radius:50%;background:var(--c)}.setcol .on i{box-shadow:0 0 0 2px var(--bg),0 0 0 3.5px var(--c)}.setcol i.own{background:conic-gradient(#c22a3a,#deac4a,#2f7d4f,#2563eb,#6d43c6,#c22a3a)}.setcol label.on i.own{box-shadow:0 0 0 2px var(--bg),0 0 0 3.5px var(--ink)}.setcol input{position:absolute;inset:0;opacity:0;width:100%;height:100%;cursor:pointer}.ptitle{font-weight:700;font-size:1.4375rem;letter-spacing:-.02em;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding-left:.375rem}.stripping #b-new{display:none}
 .rows li{border-bottom:1px solid var(--rule);overflow:hidden}.rows li>button{border-bottom:0}
@@ -206,7 +206,7 @@ let tag=null,cfg=LS.get('cfg',{}),notes=LS.get('notes',[]),cur=null,q='',lastRaw
 const CLIENT_ID='944670607121-bg0sthlffrqt0flgh9re5qp8e8nqqifo.apps.googleusercontent.com',SCOPE='https://www.googleapis.com/auth/drive.file',API='https://www.googleapis.com/drive/v3/files',UP='https://www.googleapis.com/upload/drive/v3/files',FIELDS='id,name,modifiedTime,version,trashed,webViewLink,appProperties,size';
 let auth=LS.get('auth',null),tc=null,afterAuth=null;
 notes.forEach(n=>{n.saving=false;n.again=false;n.busy=false});
-const VER='2026-12-03b';
+const VER='2026-12-03c';
 let logBuf=LS.get('log',[]),lT=null;
 let logDirty=false,logPushed=0,logBusy=false;
 function log(k,m,key){logDirty=true;const L=logBuf[logBuf.length-1];m=String(m).slice(0,300);if(key&&L&&L[3]===key&&Date.now()-L[0]<6e5){L[0]=Date.now();L[2]=m;L[4]=(L[4]||1)+1}else logBuf.push(key?[Date.now(),k,m,key]:[Date.now(),k,m]);if(logBuf.length>300)logBuf.splice(0,logBuf.length-300);if(!lT)lT=setTimeout(saveLog,800)}
