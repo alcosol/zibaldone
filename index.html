@@ -51,7 +51,8 @@ button:focus-visible,input:focus-visible{outline:0.125rem solid var(--blue);outl
 .btn svg .dot{fill:currentColor;stroke:none}
 .bar .btn{width:2.5rem;padding:0}#b-back{width:auto;padding:0 0.625rem}
 @keyframes zb{50%{opacity:0}}@media (prefers-reduced-motion:reduce){.brand i{animation:none}}
-.sug{flex:none;background:var(--bg);border-top:1px solid var(--rule)}.sug[hidden]{display:none}
+.sug{flex:none;background:var(--bg);border-top:1px solid var(--rule)}#rows,#rows *{overflow-anchor:none}
+.sug[hidden]{display:none}
 .sug button.thb{padding:0;width:2.75rem;height:2.75rem;overflow:hidden}.sug button.thb img{width:100%;height:100%;object-fit:cover;display:block}
 .ln.im img{display:block;max-width:100%;height:auto;border-radius:.375rem;margin:.375rem 0;cursor:zoom-in}.ln.im img:not([src]){min-height:6rem;width:100%;background:var(--tint)}.ln.im img.miss{min-height:0;background:none;color:var(--faint);font-size:.875rem}
 #pvw{position:fixed;inset:0;z-index:90;background:#000;display:flex;align-items:center;justify-content:center}#pvw img{max-width:100%;max-height:100%;object-fit:contain}.sug .wrap{display:flex;gap:0.5rem;overflow-x:auto;padding-top:0.5rem;padding-bottom:0.5rem;scrollbar-width:none}.sug .wrap::-webkit-scrollbar{display:none}.btn.ud[hidden]{display:none}.btn.ud:disabled{opacity:.3}
@@ -209,7 +210,7 @@ let tag=null,cfg=LS.get('cfg',{}),notes=LS.get('notes',[]),cur=null,q='',lastRaw
 const CLIENT_ID='944670607121-bg0sthlffrqt0flgh9re5qp8e8nqqifo.apps.googleusercontent.com',SCOPE='https://www.googleapis.com/auth/drive.file',API='https://www.googleapis.com/drive/v3/files',UP='https://www.googleapis.com/upload/drive/v3/files',FIELDS='id,name,modifiedTime,version,trashed,webViewLink,appProperties,size';
 let auth=LS.get('auth',null),tc=null,afterAuth=null;
 notes.forEach(n=>{n.saving=false;n.again=false;n.busy=false});
-const VER='2026-12-04g';
+const VER='2026-12-04h';
 let logBuf=LS.get('log',[]),lT=null;
 let logDirty=false,logPushed=0,logBusy=false;
 function log(k,m,key){logDirty=true;const L=logBuf[logBuf.length-1];m=String(m).slice(0,300);if(key&&L&&L[3]===key&&Date.now()-L[0]<6e5){L[0]=Date.now();L[2]=m;L[4]=(L[4]||1)+1}else logBuf.push(key?[Date.now(),k,m,key]:[Date.now(),k,m]);if(logBuf.length>300)logBuf.splice(0,logBuf.length-300);if(!lT)lT=setTimeout(saveLog,800)}
@@ -661,7 +662,7 @@ async function doRename(old,g){const todo=notes.filter(n=>n.text==null&&n.fid);
  for(const n of hit)await save(n)}
 async function doDelete(n=cur){if(n===cur)clearTimeout(timer);
  if(n.fid){try{await drive.trash(n.fid)}catch(e){fail(e);return}}
- log('verwijderd',nid(n));notes=notes.filter(x=>x!==n);persist();if(n===cur||!cur)renderList();else if(W)rows();
+ log('verwijderd',nid(n));notes=notes.filter(x=>x!==n);persist();if(n===cur)renderList();else{const li=document.querySelector('#rows li.open');if(li){closeActs(1);li.style.height=li.offsetHeight+'px';li.style.overflow='hidden';requestAnimationFrame(()=>{li.style.transition='height .2s ease,opacity .2s';li.style.height='0';li.style.opacity='0'});setTimeout(rows,220)}else rows()}
  const msg='Verwijderd';status(msg,false,async()=>{status('Terugzetten…');
   if(n.fid){try{const f=await drive.untrash(n.fid);n.ver=f.version;n.mtime=f.modifiedTime;n.name=f.name}catch(e){fail(e);return}}
   if(!notes.includes(n))notes.push(n);log('teruggezet',nid(n));persist();if(!cur)rows();flash('Teruggezet')},'Ongedaan maken');
