@@ -210,7 +210,7 @@ let tag=null,cfg=LS.get('cfg',{}),notes=LS.get('notes',[]),cur=null,q='',lastRaw
 const CLIENT_ID='944670607121-bg0sthlffrqt0flgh9re5qp8e8nqqifo.apps.googleusercontent.com',SCOPE='https://www.googleapis.com/auth/drive.file',API='https://www.googleapis.com/drive/v3/files',UP='https://www.googleapis.com/upload/drive/v3/files',FIELDS='id,name,modifiedTime,version,trashed,webViewLink,appProperties,size';
 let auth=LS.get('auth',null),tc=null,afterAuth=null;
 notes.forEach(n=>{n.saving=false;n.again=false;n.busy=false});
-const VER='2026-12-04k';
+const VER='2026-12-04l';
 let logBuf=LS.get('log',[]),lT=null;
 let logDirty=false,logPushed=0,logBusy=false;
 function log(k,m,key){logDirty=true;const L=logBuf[logBuf.length-1];m=String(m).slice(0,300);if(key&&L&&L[3]===key&&Date.now()-L[0]<6e5){L[0]=Date.now();L[2]=m;L[4]=(L[4]||1)+1}else logBuf.push(key?[Date.now(),k,m,key]:[Date.now(),k,m]);if(logBuf.length>300)logBuf.splice(0,logBuf.length-300);if(!lT)lT=setTimeout(saveLog,800)}
@@ -470,6 +470,7 @@ function renderList(){
  cur=null;ed=null;navStack=[];
  if(W){blankPane();if($('#rows'))rows();else listUI();return}
  listUI()}
+let listTop=0;
 function listUI(){const P=LP();P.main.scrollTop=0;if(W)requestAnimationFrame(sgFix);
  lbar(`<h1 class="brand" id="brand">Zibaldone<i aria-hidden="true"></i></h1><button class="btn" id="b-find" aria-label="Zoeken">${ic('search')}</button><button class="btn" id="b-tag" aria-label="Filter op tag">${AIC.tag}</button><button class="btn" id="b-more" aria-label="Instellingen">${sic('gear')}</button><button class="btn" id="b-new" aria-label="Nieuwe notitie">${ic('plus')}</button>`);
  $('#b-find').onclick=()=>searchStrip(true);
@@ -478,7 +479,7 @@ function listUI(){const P=LP();P.main.scrollTop=0;if(W)requestAnimationFrame(sgF
  
  const R=$('#rows'),nOf=b=>notes.find(n=>n.k===b.dataset.k);let lp=false,sw=null;
  R.onclick=e=>{const a=e.target.closest('.acts button');if(a){rowAct(a);return}const b=e.target.closest('button[data-k]');if(lp){lp=false;e.preventDefault();return}
-  if(R.querySelector('li.open')){closeActs();return}if(b){if(W)navStack=[];openNote(nOf(b))}};
+  if(R.querySelector('li.open')){closeActs();return}if(b){if(W)navStack=[];else listTop=LP().main.scrollTop;openNote(nOf(b))}};
  R.onpointerdown=()=>{lp=false};
  R.addEventListener('selectstart',e=>e.preventDefault());
  R.oncontextmenu=e=>{const b=e.target.closest('button[data-k]');e.preventDefault();if(b)openActs(b.parentNode)};
@@ -493,7 +494,7 @@ function listUI(){const P=LP();P.main.scrollTop=0;if(W)requestAnimationFrame(sgF
    if(sw.base===0&&o<-li.offsetWidth*.2){const n=nOf(b);if(n){if(W)navStack=[];openNote(n)}}
    else if(sw.base>0?o>sw.base-40:o>Math.min(40,sw.aw*.4)){if(!li.classList.contains('open'))openActs(li)}else if(li.classList.contains('open'))closeActs()}sw=null};
  R.addEventListener('touchend',swEnd,{passive:true});R.addEventListener('touchcancel',()=>{if(sw&&sw.o!=null)sw.o=sw.base;swEnd()},{passive:true});
- rows();if(q)searchStrip(false);
+ rows();if(q)searchStrip(false);if(listTop){P.main.scrollTop=listTop;listTop=0}
 }
 function stampFor(ts){const d=new Date(ts),n=new Date(),day=x=>new Date(x.getFullYear(),x.getMonth(),x.getDate()).getTime(),diff=Math.round((day(n)-day(d))/864e5);
  return diff<=0?d.toLocaleTimeString('nl-BE',{hour:'2-digit',minute:'2-digit'}):diff===1?'gisteren':diff<7?d.toLocaleDateString('nl-BE',{weekday:'long'}):when(ts)}
