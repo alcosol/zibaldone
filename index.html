@@ -210,7 +210,7 @@ let tag=null,cfg=LS.get('cfg',{}),notes=LS.get('notes',[]),cur=null,q='',lastRaw
 const CLIENT_ID='944670607121-bg0sthlffrqt0flgh9re5qp8e8nqqifo.apps.googleusercontent.com',SCOPE='https://www.googleapis.com/auth/drive.file',API='https://www.googleapis.com/drive/v3/files',UP='https://www.googleapis.com/upload/drive/v3/files',FIELDS='id,name,modifiedTime,version,trashed,webViewLink,appProperties,size';
 let auth=LS.get('auth',null),tc=null,afterAuth=null;
 notes.forEach(n=>{n.saving=false;n.again=false;n.busy=false});
-const VER='2026-12-04j';
+const VER='2026-12-04k';
 let logBuf=LS.get('log',[]),lT=null;
 let logDirty=false,logPushed=0,logBusy=false;
 function log(k,m,key){logDirty=true;const L=logBuf[logBuf.length-1];m=String(m).slice(0,300);if(key&&L&&L[3]===key&&Date.now()-L[0]<6e5){L[0]=Date.now();L[2]=m;L[4]=(L[4]||1)+1}else logBuf.push(key?[Date.now(),k,m,key]:[Date.now(),k,m]);if(logBuf.length>300)logBuf.splice(0,logBuf.length-300);if(!lT)lT=setTimeout(saveLog,800)}
@@ -979,7 +979,7 @@ function fromSimplenote(j){return (j.activeNotes||[]).map(n=>{let t=withHead(nor
  if(g.length)t+='\n\n'+g.map(x=>'#'+x).join(' ');
  return {text:t,mtime:n.lastModified,ctime:n.creationDate,pin:!!(n.pinned||(n.systemTags||[]).includes('pinned'))}})}
 let impItems=null;
-async function prepImport(fl){const st=$('#s-imp-st'),go=$('#s-imp-go');st.hidden=false;go.hidden=true;st.textContent='Bestanden lezen…';const items=[];
+async function prepImport(fl,st=$('#s-imp-st'),go=$('#s-imp-go')){st.hidden=false;go.hidden=true;st.textContent='Bestanden lezen…';const items=[];
  try{for(const f of fl){const nm=f.name.toLowerCase();
   if(nm.endsWith('.zip')){const z=await unzip(await f.arrayBuffer()),j=z.find(x=>/(^|\/)notes\.json$/i.test(x.name));
    if(j)items.push(...fromSimplenote(JSON.parse(await j.get())));
@@ -993,13 +993,14 @@ async function prepImport(fl){const st=$('#s-imp-st'),go=$('#s-imp-go');st.hidde
  const have=new Set(notes.map(n=>normT(n.text))),seen=new Set();impItems=[];let dup=0,empty=0;
  for(const it of items){const k=normT(it.text);if(!k.replace(/[#\s]/g,'')){empty++;continue}if(have.has(k)||seen.has(k)){dup++;continue}seen.add(k);impItems.push(it)}
  st.textContent=(impItems.length===1?'1 nieuwe notitie':impItems.length+' nieuwe notities')+' gevonden'+(dup?', '+dup+' al aanwezig':'')+(empty?', '+empty+' leeg':'')+'.';
- go.hidden=!impItems.length;$('#s-imp-run').onclick=runImport}
+ go.hidden=!impItems.length;const r=$('#s-imp-run');if(r)r.onclick=runImport}
 document.addEventListener('dragover',e=>{if(e.dataTransfer&&[...e.dataTransfer.types].includes('Files'))e.preventDefault()});
 document.addEventListener('drop',async e=>{const fl=[...(e.dataTransfer&&e.dataTransfer.files||[])].filter(f=>/\.(md|markdown|txt)$/i.test(f.name));if(!e.dataTransfer||!e.dataTransfer.files.length)return;e.preventDefault();if(!fl.length){flash('Alleen .md- en .txt-bestanden');return}
  importFiles(fl)});
-async function importFiles(fl){if(!fl.length)return;flush();renderSettings();await prepImport(fl);if(impItems&&impItems.length){const k=notes.length;await runImport();if(notes.length===k+1)openNote(notes[k]);else if(notes.length>k)renderList()}}
+async function importFiles(fl){if(!fl.length)return;flush();const st=document.createElement('p');impItems=null;await prepImport(fl,st,st);if(!impItems||!impItems.length){flash(st.textContent);return}
+ const k=notes.length;await runImport();if(notes.length===k+1)openNote(notes[k]);else if(notes.length>k)renderList()}
 async function runImport(){if(!impItems||!impItems.length)return;if(!valid()){needAuth(runImport);return}
- const st=$('#s-imp-st'),go=$('#s-imp-go'),list=impItems;impItems=null;go.hidden=true;let done=0;
+ const st=$('#s-imp-st')||document.createElement('p'),go=$('#s-imp-go')||st,list=impItems;impItems=null;go.hidden=true;let done=0;
  try{if(!cfg.folder){const f=await drive.folder();cfg={folder:f.id,name:f.name||'Zibaldone',url:f.webViewLink||''};LS.set('cfg',cfg)}
   for(const it of list){const name=fname(it.text),ex={...(it.mtime?{modifiedTime:it.mtime}:{}),...(it.ctime?{createdTime:it.ctime}:{})};let f;
    try{f=await drive.create(cfg.folder,name,it.text,it.pin,ex)}catch(e){if(e.code==='auth'||!Object.keys(ex).length)throw e;f=await drive.create(cfg.folder,name,it.text,it.pin)}
