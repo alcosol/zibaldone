@@ -206,7 +206,7 @@ let tag=null,cfg=LS.get('cfg',{}),notes=LS.get('notes',[]),cur=null,q='',lastRaw
 const CLIENT_ID='944670607121-bg0sthlffrqt0flgh9re5qp8e8nqqifo.apps.googleusercontent.com',SCOPE='https://www.googleapis.com/auth/drive.file',API='https://www.googleapis.com/drive/v3/files',UP='https://www.googleapis.com/upload/drive/v3/files',FIELDS='id,name,modifiedTime,version,trashed,webViewLink,appProperties,size';
 let auth=LS.get('auth',null),tc=null,afterAuth=null;
 notes.forEach(n=>{n.saving=false;n.again=false;n.busy=false});
-const VER='2026-12-04e';
+const VER='2026-12-04f';
 let logBuf=LS.get('log',[]),lT=null;
 let logDirty=false,logPushed=0,logBusy=false;
 function log(k,m,key){logDirty=true;const L=logBuf[logBuf.length-1];m=String(m).slice(0,300);if(key&&L&&L[3]===key&&Date.now()-L[0]<6e5){L[0]=Date.now();L[2]=m;L[4]=(L[4]||1)+1}else logBuf.push(key?[Date.now(),k,m,key]:[Date.now(),k,m]);if(logBuf.length>300)logBuf.splice(0,logBuf.length-300);if(!lT)lT=setTimeout(saveLog,800)}
@@ -238,6 +238,7 @@ function persistNow(){clearTimeout(pT);pT=null;saveLog();const all=notes.map(({s
 const persist=()=>{if(!pT)pT=setTimeout(persistNow,400);if(W)rowsSoon()};
 const uid=()=>Math.random().toString(36).slice(2,10)+Date.now().toString(36);
 const fmtD=t=>new Date(t).toLocaleString('nl-BE',{weekday:'short',day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});
+const h32=t=>{let h=2166136261;for(let i=0;i<t.length;i++){h^=t.charCodeAt(i);h=Math.imul(h,16777619)}return(h>>>0).toString(36)};
 const tsOf=n=>n.t||Date.parse(n.mtime||0)||0;
 const when=m=>{const d=new Date(m),n=new Date();return d.toDateString()===n.toDateString()?d.toLocaleTimeString('nl-BE',{hour:'2-digit',minute:'2-digit'}):d.toLocaleDateString('nl-BE',{day:'numeric',month:'short',year:d.getFullYear()===n.getFullYear()?undefined:'numeric'})};
 const stamp=()=>{const d=new Date(),p=x=>String(x).padStart(2,'0');return d.getFullYear()+p(d.getMonth()+1)+p(d.getDate())+'-'+p(d.getHours())+p(d.getMinutes())};
@@ -312,8 +313,8 @@ const drive={
  async list(folder){let out=[],tok;for(let i=0;i<50;i++){const p=await req(API+'?'+qs({q:`'${folder}' in parents and trashed = false`,fields:'nextPageToken,files('+FIELDS+',mimeType)',pageSize:200,orderBy:'modifiedTime desc',...(tok?{pageToken:tok}:{})}));out=out.concat(p.files||[]);tok=p.nextPageToken;if(!tok)break}const r=out.filter(f=>/\.(md|markdown|txt)$/i.test(f.name||'')&&!/folder/.test(f.mimeType||''));r.partial=!!tok;return r},
  read:fid=>req(API+'/'+fid+'?alt=media',{},true),
  meta:fid=>req(API+'/'+fid+'?fields='+FIELDS),
- create(folder,name,text,pin,extra){const m=mp({name,mimeType:'text/markdown',parents:[folder],...(extra||{}),appProperties:{zibDev:DEV,...(pin?{zibPin:'1'}:{}),...((extra||{}).appProperties||{})}},text);return req(UP+'?uploadType=multipart&fields='+FIELDS,{method:'POST',...m})},
- update(fid,name,text){const m=mp({name,appProperties:{zibDev:DEV}},text);return req(UP+'/'+fid+'?uploadType=multipart&fields='+FIELDS,{method:'PATCH',...m})},
+ create(folder,name,text,pin,extra){const m=mp({name,mimeType:'text/markdown',parents:[folder],...(extra||{}),appProperties:{zibDev:DEV,zibH:h32(text),...(pin?{zibPin:'1'}:{}),...((extra||{}).appProperties||{})}},text);return req(UP+'?uploadType=multipart&fields='+FIELDS,{method:'POST',...m})},
+ update(fid,name,text){const m=mp({name,appProperties:{zibDev:DEV,zibH:h32(text)}},text);return req(UP+'/'+fid+'?uploadType=multipart&fields='+FIELDS,{method:'PATCH',...m})},
  revisions:fid=>req(API+'/'+fid+'/revisions?fields=revisions(id,modifiedTime,size)&pageSize=200').then(p=>p.revisions||[]),
  revText:(fid,rid)=>req(API+'/'+fid+'/revisions/'+rid+'?alt=media',{},true),
  props:(fid,p)=>req(API+'/'+fid+'?fields='+FIELDS,{method:'PATCH',headers:{'Content-Type':'application/json'},body:JSON.stringify({appProperties:p})}),
@@ -343,7 +344,7 @@ async function doRefresh(){
    if(!n){nNew++;notes.push({k:uid(),fid:f.id,name:f.name,text:null,base:null,ver:f.version,mtime:f.modifiedTime,t:0,dirty:false,pin,conflictOf:co});continue}
    n.conflictOf=co;if(n.pinDirty){if(!n.pinBusy)syncPin(n)}else if(!n.pinBusy)n.pin=pin;
    if(n.ver!==f.version&&f.modifiedTime===n.mtime&&n.base!=null&&(f.size==null||+f.size===new TextEncoder().encode(n.base).length))n.ver=f.version;
-   else if(n.ver!==f.version&&!n.dirty&&!n.saving&&n!==cur){nUpd++;n.text=null;n.base=null;n.ver=f.version;n.mtime=f.modifiedTime;n.name=f.name;n.t=0}}
+   else if(n.ver!==f.version&&!n.dirty&&!n.saving&&n!==cur){nUpd++;n.rh=p.zibH||null;n.text=null;n.base=null;n.ver=f.version;n.mtime=f.modifiedTime;n.name=f.name;n.t=0}}
   if(!files.partial)notes=notes.filter(n=>!n.fid||seen.has(n.fid)||n.dirty||n===cur);
   log('sync',files.length+' bestanden, '+nNew+' nieuw, '+nUpd+' elders gewijzigd, '+(before+nNew-notes.length)+' weg'+(files.partial?', lijst onvolledig':'')+', '+notes.filter(n=>n.dirty).length+' te bewaren');
   persist();lastSync=Date.now();if(!cur){status('');rows()}else renderNote();preload();
@@ -354,7 +355,7 @@ async function doRefresh(){
 let lastSync=0;let loading=0;
 function preload(){const todo=notes.filter(n=>n.text==null&&n.fid&&!n.busy).sort((a,b)=>tsOf(b)-tsOf(a)).slice(0,500);
  const next=()=>{if(loading>=3||!valid())return;const n=todo.shift();if(!n)return;loading++;n.busy=true;
-  drive.read(n.fid).then(t=>{if(n.text==null){n.text=t;n.base=t;persist();rowsSoon()}}).catch(()=>{}).finally(()=>{n.busy=false;loading--;next()});next()};
+  drive.read(n.fid).then(t=>{if(n.text==null){n.text=t;n.base=t;if(n.rh){n.ext=n.rh!==h32(t);n.rh=null}persist();rowsSoon()}}).catch(()=>{}).finally(()=>{n.busy=false;loading--;next()});next()};
  next();next();next()}
 
 function schedule(){clearTimeout(timer);timer=setTimeout(()=>save(cur),2500)}
@@ -370,7 +371,7 @@ async function save(n){
   let f=null;
   let m0=false,conf=false;if(n.fid){let m=null;try{m=await drive.meta(n.fid)}catch(e){if(e.code!=='notfound')throw e}m0=!m||m.trashed;
    if(m&&!m.trashed){
-    if(n.ver&&m.version!==n.ver){const remote=await drive.read(n.fid);if(remote!==n.base){const mg=n.base!=null?merge3(n.base,snap,remote):null;
+    if(n.ver&&m.version!==n.ver){const remote=await drive.read(n.fid);if(m.appProperties&&m.appProperties.zibH&&m.appProperties.zibH!==h32(remote))n.ext=true;if(remote!==n.base){const mg=n.base!=null?merge3(n.base,snap,remote):null;
      if(mg!=null){merged=mg;f=await drive.update(n.fid,fname(mg),mg);log('samengevoegd',nid(n)+' v'+n.ver+' → v'+m.version)}
      else{const of=n.fid;f=await drive.create(cfg.folder,name.replace(/\.md$/,' (conflict '+stamp()+').md'),snap,false,{appProperties:{zibConflictOf:of}});conf=true;log('conflict',nid(n)+' v'+n.ver+' ≠ v'+m.version+', conflictbestand …'+f.id.slice(-6));n.conflictOf=of;if(!notes.some(x=>x!==n&&x.fid===of))notes.push({k:uid(),fid:of,name:m.name,text:remote,base:remote,ver:m.version,mtime:m.modifiedTime,t:0,dirty:false,pin:n.pin,conflictOf:null});n.pin=false;n.err='Dit bestand was elders gewijzigd. Je versie staat ernaast als conflictbestand. Tik onderaan op Vergelijken.'}}}
     if(!f)f=await drive.update(n.fid,name,snap)}}
@@ -503,7 +504,7 @@ function rows(){
  if(!l.length){el.innerHTML=`<p class="empty">${tag?'Geen notities met #'+esc(tag)+'.':q?'Niets gevonden.':!valid()&&!cfg.folder?'':'Nog geen notities. Tik op + om te beginnen.'}</p>`;return}
  const pin='<svg class="pin" viewBox="0 0 24 24" aria-label="Vastgepind"><path d="M8.5 3h7l-.8 6.2L18 13.5H6l3.3-4.3z" fill="currentColor" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round"/><path d="M12 13.5V21" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>';
  const cp=LS.get('compact',false);
- el.innerHTML='<ul class="rows'+(cp?' compact':'')+'">'+l.map(n=>`<li${W&&n===cur?' class="sel"':''}><button data-k="${esc(n.k)}"><div class="t"><span>${cp?'<span class="tt">'+esc(titleOf(n))+'</span>':esc(titleOf(n))}${n.dirty?'<svg class="uns" viewBox="0 0 24 24" role="img" aria-label="Nog niet in Drive"><path d="M20 12a8 8 0 1 1-2.34-5.66"/><path d="M20 4v4.5h-4.5"/></svg>':''}${cp?pv(n):''}</span><span>${n.conflictOf?'<span class="cf">conflict</span>':''}${n.pin?pin:tsOf(n)?esc(stampFor(tsOf(n))):''}</span></div>${cp?'':'<div class="p">'+rowP(n)+'</div>'}</button>${actsFor(n)}</li>`).join('')+'</ul>';
+ el.innerHTML='<ul class="rows'+(cp?' compact':'')+'">'+l.map(n=>`<li${W&&n===cur?' class="sel"':''}><button data-k="${esc(n.k)}"><div class="t"><span>${cp?'<span class="tt">'+esc(titleOf(n))+'</span>':esc(titleOf(n))}${n.dirty?'<svg class="uns" viewBox="0 0 24 24" role="img" aria-label="Nog niet in Drive"><path d="M20 12a8 8 0 1 1-2.34-5.66"/><path d="M20 4v4.5h-4.5"/></svg>':''}${cp?pv(n):''}</span><span>${n.conflictOf?'<span class="cf">conflict</span>':n.ext?'<span class="cf">gewijzigd</span>':''}${n.pin?pin:tsOf(n)?esc(stampFor(tsOf(n))):''}</span></div>${cp?'':'<div class="p">'+rowP(n)+'</div>'}</button>${actsFor(n)}</li>`).join('')+'</ul>';
 }
 const pv=n=>{const p=previewOf(n).replace(TAG,'$1').replace(/\s+/g,' ').trim();return p?'<span class="ex">'+esc(p)+'</span>':''};
 function rowP(n){const p=previewOf(n).replace(TAG,'$1').replace(/\s+/g,' ').replace(/ ([,.;:!?])/g,'$1').trim(),g=tagsOf(n.text).filter(x=>x!==tag),more=g.length>3?g.length-2:0;
@@ -525,7 +526,8 @@ async function openNote(n,caret){
  n.lt=titleOf(n);ed.contentEditable='true';render(n.text,true);bind();hist=[{t:n.text,s:[n.text.length,n.text.length]}];hi=0;lastPush=0;renderNote();
  if(caret!=null){ed.focus();setSel(caret)}
 }
-function renderNote(){if(!ed||!cur||cur.text==null)return;{const v=$('#view'),c=v&&v.querySelector('.cfn');if(cfPart(cur)){if(!c){v.insertAdjacentHTML('afterbegin','<div class="cfn"><span>Conflicterende versie</span><button id="cfn-b">Vergelijken</button></div>');const n=cur;$('#cfn-b').onclick=()=>compare(n)}}else if(c)c.remove()}const w=(cur.text.replace(/[#*`>\-\[\]]/g,' ').match(/\S+/g)||[]).length,k=backlinks(cur).length,g=tagsOf(cur.text).length;count(w===1?'1 woord':w+' woorden');
+function renderNote(){if(!ed||!cur||cur.text==null)return;{const v=$('#view'),k=cfPart(cur)?'cf':cur.ext?'ext':'';let c=v&&v.querySelector('.cfn');if(c&&c.dataset.k!==k){c.remove();c=null}
+  if(k&&!c&&v){const n=cur;v.insertAdjacentHTML('afterbegin',`<div class="cfn" data-k="${k}"><span>${k==='cf'?'Conflicterende versie':'Gewijzigd buiten Zibaldone'}</span><button id="cfn-b">${k==='cf'?'Vergelijken':'Vorige versie'}</button></div>`);$('#cfn-b').onclick=()=>k==='cf'?compare(n):versions(n)}}const w=(cur.text.replace(/[#*`>\-\[\]]/g,' ').match(/\S+/g)||[]).length,k=backlinks(cur).length,g=tagsOf(cur.text).length;count(w===1?'1 woord':w+' woorden');
  $('#st3').innerHTML=`<span aria-label="${g} tags"><b>#</b>${g||''}</span><span aria-label="${k} backlinks"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 14a4 4 0 0 0 5.66 0l3-3a4 4 0 0 0-5.66-5.66l-1 1"/><path d="M14 10a4 4 0 0 0-5.66 0l-3 3a4 4 0 0 0 5.66 5.66l1-1"/></svg>${k||''}</span>`;
  if(cur.dirty&&!valid()){needAuth();status('Nog niet bewaard')}
  else if(cur.failed)status(cur.err||'Bewaren mislukt.',true,()=>save(cur));
@@ -769,7 +771,7 @@ function mark(){suggest();slashUI();if(!ed)return;const s=getSelection(),L=s.ran
 function push(force){const s=getSel()||[0,0],now=Date.now();
  if(!force&&hi>=0&&now-lastPush<900)hist[hi]={t:cur.text,s};else{hist=hist.slice(0,hi+1);hist.push({t:cur.text,s});if(hist.length>300)hist.shift();hi=hist.length-1}lastPush=now}
 function undo(dir){const j=hi+dir;if(j<0||j>=hist.length)return;if(dir<0&&hi===hist.length-1)hist[hi]={t:readText(),s:getSel()||[0,0]};hi=j;const h=hist[hi];cur.text=h.t;render(h.t);setSel(h.s[0],h.s[1]);lastPush=0;touched(true)}
-function touched(noHist,brk){if(!noHist){if(brk)lastPush=0;push();if(brk)lastPush=0}cur.dirty=true;cur.failed=false;cur.err=null;cur.t=Date.now();persist();renderNote();schedule()}
+function touched(noHist,brk){if(!noHist){if(brk)lastPush=0;push();if(brk)lastPush=0}cur.dirty=true;cur.ext=false;cur.failed=false;cur.err=null;cur.t=Date.now();persist();renderNote();schedule()}
 function setText(t,a,b,brk){cur.text=t;render(t);setSel(a,b);fmtSel=[a,b==null?a:b];touched(false,brk)}
 function sync(){const s=getSel(),t=readText();cur.text=t;if(render(t)&&s)setSel(s[0],s[1]);else mark();touched()}
 function wordAt(t,i){const w=/[\p{L}\p{N}_'’-]/u;let a=i,b=i;while(a>0&&w.test(t[a-1]))a--;while(b<t.length&&w.test(t[b]))b++;return a<b?[a,b]:null}
