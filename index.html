@@ -206,7 +206,7 @@ let tag=null,cfg=LS.get('cfg',{}),notes=LS.get('notes',[]),cur=null,q='',lastRaw
 const CLIENT_ID='944670607121-bg0sthlffrqt0flgh9re5qp8e8nqqifo.apps.googleusercontent.com',SCOPE='https://www.googleapis.com/auth/drive.file',API='https://www.googleapis.com/drive/v3/files',UP='https://www.googleapis.com/upload/drive/v3/files',FIELDS='id,name,modifiedTime,version,trashed,webViewLink,appProperties,size';
 let auth=LS.get('auth',null),tc=null,afterAuth=null;
 notes.forEach(n=>{n.saving=false;n.again=false;n.busy=false});
-const VER='2026-12-04b';
+const VER='2026-12-04c';
 let logBuf=LS.get('log',[]),lT=null;
 let logDirty=false,logPushed=0,logBusy=false;
 function log(k,m,key){logDirty=true;const L=logBuf[logBuf.length-1];m=String(m).slice(0,300);if(key&&L&&L[3]===key&&Date.now()-L[0]<6e5){L[0]=Date.now();L[2]=m;L[4]=(L[4]||1)+1}else logBuf.push(key?[Date.now(),k,m,key]:[Date.now(),k,m]);if(logBuf.length>300)logBuf.splice(0,logBuf.length-300);if(!lT)lT=setTimeout(saveLog,800)}
@@ -267,11 +267,12 @@ function srch(n){const c=SC.get(n),t=n.text||'';if(c&&c[0]===t&&c[1]===n.name)re
 function flash(msg){status(msg);const s=$('#st1');sT=setTimeout(()=>{if(s.textContent===msg)s.textContent=''},2500)}
 function status(msg,bad,retry,label){const s=$('#st1');clearTimeout(sT);s.className=bad?'bad':'';s.textContent=msg||'';if(retry){const b=document.createElement('button');b.textContent=label||'Opnieuw';b.onclick=retry;s.appendChild(b)}}
 const count=t=>$('#st2').textContent=t||'',lcount=t=>LP().cnt.textContent=t||'';
-document.addEventListener('pointerdown',e=>{if((!e.target.closest||!e.target.closest('#rows li.open'))&&document.querySelector('#rows li.open')){closeActs();actsT=Date.now()}
- if((!e.target.closest||!e.target.closest('#rows li.tagging'))&&document.querySelector('#rows li.tagging')){closeTagbar();actsT=Date.now()}
- for(const[d,keep,m]of[[$('#drw'),'#drw,#nst','#nm'],[$('#ldrw'),'#ldrw,.lst','#lmain']])if(!d.hidden&&e.target.closest&&!e.target.closest(keep)){closeDrawer(d);if(e.target.closest(m)){if(m==='#nm')edT=Date.now();if(m==='#lmain'||!cur)actsT=Date.now()}}
-{const S=LP().strip;if(!S.hidden&&S.dataset.k!=='search'&&e.target.closest&&!e.target.closest('.strip')&&!e.target.closest('#b-more')&&!e.target.closest('#b-tag')){closeStrip();actsT=Date.now()}}},true);let actsT=0,edT=0;
-for(const k of ['touchend','mousedown','click'])document.addEventListener(k,e=>{if(Date.now()-edT<700&&e.target.closest&&e.target.closest('#nm')){e.preventDefault();e.stopPropagation();if(k==='click')edT=0}},{capture:true,passive:false});
+document.addEventListener('pointerdown',e=>{if((!e.target.closest||!e.target.closest('#rows li.open'))&&document.querySelector('#rows li.open')){closeActs();swallow('#rows',700)}
+ if((!e.target.closest||!e.target.closest('#rows li.tagging'))&&document.querySelector('#rows li.tagging')){closeTagbar();swallow('#rows',700)}
+ for(const[d,keep,m]of[[$('#drw'),'#drw,#nst','#nm'],[$('#ldrw'),'#ldrw,.lst','#lmain']])if(!d.hidden&&e.target.closest&&!e.target.closest(keep)){closeDrawer(d);if(e.target.closest(m)){if(m==='#nm'&&cur)swallow('#nm',700,true);else swallow('#rows',700)}}
+{const S=LP().strip;if(!S.hidden&&S.dataset.k!=='search'&&e.target.closest&&!e.target.closest('.strip')&&!e.target.closest('#b-more')&&!e.target.closest('#b-tag')){closeStrip();swallow('#rows',700)}}},true);
+let SW={t:0};function swallow(sel,ms,hard){SW={t:Date.now()+ms,sel,hard}}
+for(const k of ['touchend','mousedown','click'])document.addEventListener(k,e=>{if(Date.now()>SW.t||k!=='click'&&!SW.hard||SW.sel&&!(e.target.closest&&e.target.closest(SW.sel)))return;e.preventDefault();e.stopPropagation();if(k==='click'&&SW.hard)SW.t=0},{capture:true,passive:false});
 document.addEventListener('keydown',e=>{if((e.metaKey||e.ctrlKey)&&e.key.toLowerCase()==='f'&&$('#rows')&&(W||!cur)&&$('#b-find')){e.preventDefault();searchStrip(true);return}
  if(e.key!=='Escape')return;const S=LP().strip;if(!S.hidden){e.preventDefault();if(S.dataset.k==='search')endSearch();else closeStrip()}else if(!$('#drw').hidden)closeDrawer();else if(document.querySelector('#rows li.tagging'))closeTagbar();else if(document.querySelector('#rows li.open'))closeActs();else if((cur||W&&$('#b-back'))&&$('#b-back')&&$('#sug').hidden){e.preventDefault();$('#b-back').click()}});
 
@@ -446,12 +447,11 @@ function closeDrawer(d=$('#drw')){if(d.hidden)return;const inp=d.querySelector('
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'){flush();persistNow();pushLog(true)}else{checkVer();if(!cur&&Date.now()-lastSync>30000)refresh()}});
 addEventListener('online',()=>{if(valid()&&notes.some(n=>n.dirty))refresh()});
 
-{const H=e=>e.target.closest&&e.target.closest('.tb-in,.sug .wrap');let dg=null,dgT=0;
+{const H=e=>e.target.closest&&e.target.closest('.tb-in,.sug .wrap');let dg=null;
  document.addEventListener('wheel',e=>{const s=H(e);if(!s||s.scrollWidth<=s.clientWidth||Math.abs(e.deltaX)>=Math.abs(e.deltaY))return;e.preventDefault();s.scrollLeft+=e.deltaY},{passive:false});
  document.addEventListener('pointerdown',e=>{const s=e.pointerType==='mouse'&&!e.button&&H(e);dg=s&&s.scrollWidth>s.clientWidth?{s,x:e.clientX,l:s.scrollLeft,m:false}:null});
  document.addEventListener('pointermove',e=>{if(!dg)return;const d=e.clientX-dg.x;if(!dg.m&&Math.abs(d)>5)dg.m=true;if(dg.m)dg.s.scrollLeft=dg.l-d});
- document.addEventListener('pointerup',()=>{if(dg&&dg.m)dgT=Date.now();dg=null});
- document.addEventListener('click',e=>{if(Date.now()-dgT<80){e.stopPropagation();e.preventDefault()}},true);}
+ document.addEventListener('pointerup',()=>{if(dg&&dg.m)swallow(null,80);dg=null});}
 function lbar(html){if(!W)return bar(html);$('#lbar').innerHTML=html}
 function leave(){if(!cur)return;flush();if(!cur.fid&&blank(cur.text))notes=notes.filter(n=>n!==cur);persist()}
 function bar(html){slashHide();$('#bar').innerHTML=html;$('#sug').hidden=true;if(!W)closeStrip();else if($('#rows'))rows();closeDrawer();$('#st3').innerHTML='';document.body.classList.toggle('note-v',/b-back[^]*data-f=/.test(html))}
@@ -470,7 +470,7 @@ function listUI(){const P=LP();P.main.scrollTop=0;if(W)requestAnimationFrame(sgF
  
  const R=$('#rows'),nOf=b=>notes.find(n=>n.k===b.dataset.k);let lp=false,sw=null;
  R.onclick=e=>{const a=e.target.closest('.acts button');if(a){rowAct(a);return}const b=e.target.closest('button[data-k]');if(lp){lp=false;e.preventDefault();return}
-  if(R.querySelector('li.open')){closeActs();return}if(Date.now()-actsT<700)return;if(b){if(W)navStack=[];openNote(nOf(b))}};
+  if(R.querySelector('li.open')){closeActs();return}if(b){if(W)navStack=[];openNote(nOf(b))}};
  R.onpointerdown=()=>{lp=false};
  R.addEventListener('selectstart',e=>e.preventDefault());
  R.oncontextmenu=e=>{const b=e.target.closest('button[data-k]');e.preventDefault();if(b)openActs(b.parentNode)};
