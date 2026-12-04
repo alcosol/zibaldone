@@ -1,6 +1,6 @@
 // Zibaldone service worker: lets the app open without a network.
 // App files: network first, always revalidated with the server (updates arrive at once), cached copy when offline or slow.
-// Fonts are app files too. Google Drive and sign-in are never cached.
+// Fonts are app files too. Google Drive and sign-in are never cached here; photos are cached by the page in 'zib-media'.
 const APP = 'zib-app-v1';
 const SHELL = ['./', './index.html', './manifest.webmanifest', './icon-180.png', './icon-192.png'];
 
@@ -11,7 +11,7 @@ self.addEventListener('install', e => {
 
 self.addEventListener('activate', e => {
   e.waitUntil(caches.keys()
-    .then(keys => Promise.all(keys.filter(k => k !== APP).map(k => caches.delete(k))))
+    .then(keys => Promise.all(keys.filter(k => k !== APP && k !== 'zib-media').map(k => caches.delete(k))))
     .then(() => self.clients.claim()));
 });
 

@@ -51,7 +51,10 @@ button:focus-visible,input:focus-visible{outline:0.125rem solid var(--blue);outl
 .btn svg .dot{fill:currentColor;stroke:none}
 .bar .btn{width:2.5rem;padding:0}#b-back{width:auto;padding:0 0.625rem}
 @keyframes zb{50%{opacity:0}}@media (prefers-reduced-motion:reduce){.brand i{animation:none}}
-.sug{flex:none;background:var(--bg);border-top:1px solid var(--rule)}.sug[hidden]{display:none}.sug .wrap{display:flex;gap:0.5rem;overflow-x:auto;padding-top:0.5rem;padding-bottom:0.5rem;scrollbar-width:none}.sug .wrap::-webkit-scrollbar{display:none}.btn.ud[hidden]{display:none}.btn.ud:disabled{opacity:.3}
+.sug{flex:none;background:var(--bg);border-top:1px solid var(--rule)}.sug[hidden]{display:none}
+.sug button.thb{padding:0;width:2.75rem;height:2.75rem;overflow:hidden}.sug button.thb img{width:100%;height:100%;object-fit:cover;display:block}
+.ln.im img{display:block;max-width:100%;height:auto;border-radius:.375rem;margin:.375rem 0;cursor:zoom-in}.ln.im img:not([src]){min-height:6rem;width:100%;background:var(--tint)}.ln.im img.miss{min-height:0;background:none;color:var(--faint);font-size:.875rem}
+#pvw{position:fixed;inset:0;z-index:90;background:#000;display:flex;align-items:center;justify-content:center}#pvw img{max-width:100%;max-height:100%;object-fit:contain}.sug .wrap{display:flex;gap:0.5rem;overflow-x:auto;padding-top:0.5rem;padding-bottom:0.5rem;scrollbar-width:none}.sug .wrap::-webkit-scrollbar{display:none}.btn.ud[hidden]{display:none}.btn.ud:disabled{opacity:.3}
 .sug button{flex:none;min-height:2.125rem;padding:0 0.75rem;border-radius:0.5rem;background:var(--tint);color:var(--ink);font-size:0.9375rem}
 .rows .p .pp{flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis}.rows .p .pp:empty{display:none}
 .rows.compact button{padding:0.875rem 0}.rows.compact .t>span:first-child{flex:1;min-width:0;display:flex;align-items:baseline}.rows.compact .tt{flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.rows.compact .ex{flex:1 1 0;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.rows.compact .t>span:last-child{flex:none}.rows .ex{font-weight:var(--wb,350);color:var(--faint);font-size:0.9375rem;margin-left:.5em}
@@ -206,7 +209,7 @@ let tag=null,cfg=LS.get('cfg',{}),notes=LS.get('notes',[]),cur=null,q='',lastRaw
 const CLIENT_ID='944670607121-bg0sthlffrqt0flgh9re5qp8e8nqqifo.apps.googleusercontent.com',SCOPE='https://www.googleapis.com/auth/drive.file',API='https://www.googleapis.com/drive/v3/files',UP='https://www.googleapis.com/upload/drive/v3/files',FIELDS='id,name,modifiedTime,version,trashed,webViewLink,appProperties,size';
 let auth=LS.get('auth',null),tc=null,afterAuth=null;
 notes.forEach(n=>{n.saving=false;n.again=false;n.busy=false});
-const VER='2026-12-04f';
+const VER='2026-12-04g';
 let logBuf=LS.get('log',[]),lT=null;
 let logDirty=false,logPushed=0,logBusy=false;
 function log(k,m,key){logDirty=true;const L=logBuf[logBuf.length-1];m=String(m).slice(0,300);if(key&&L&&L[3]===key&&Date.now()-L[0]<6e5){L[0]=Date.now();L[2]=m;L[4]=(L[4]||1)+1}else logBuf.push(key?[Date.now(),k,m,key]:[Date.now(),k,m]);if(logBuf.length>300)logBuf.splice(0,logBuf.length-300);if(!lT)lT=setTimeout(saveLog,800)}
@@ -259,7 +262,7 @@ function withTag(t,g,on){const re=tagRe(g);
  if(tagsOf(t).includes(g))return t;const ls=t.replace(/\s+$/,'').split('\n'),last=ls[ls.length-1];
  if(ls.length>1&&last.trim()&&!last.replace(TAG,'').trim())ls[ls.length-1]=last+' #'+g;else ls.push('','#'+g);return ls.join('\n')}
 const blank=t=>!String(t||'').replace(TAG,'$1').replace(/[#\s]/g,'');
-const previewOf=n=>{if(n.text==null)return '';const l=n.text.split('\n').filter(x=>x.trim()&&x.replace(TAG,'').trim());return plain(l[1]||'')};
+const previewOf=n=>{if(n.text==null)return '';const l=n.text.split('\n').filter(x=>x.trim()&&x.replace(TAG,'').trim()&&!/^!\[/.test(x));return plain(l[1]||'')};
 
 function errMsg(e){const c=e&&e.code;return({auth:'Aanmelden bij Google nodig.',offline:'Geen verbinding.',notfound:'Bestand niet gevonden in Drive.',forbidden:'Google Drive weigert de toegang.',server:'Google Drive antwoordt niet. Probeer het zo opnieuw.',gis:'De aanmeldmodule van Google laadde niet. Herlaad de pagina.'}[c])||('Er liep iets mis ('+(c||e&&e.message||'onbekend')+').')}
 let sT=null;
@@ -299,6 +302,7 @@ async function req(url,opt={},raw){
  if(!valid())throw{code:'auth'};
  const what=(opt.method||'GET')+' '+url.replace(/^https:\/\/www\.googleapis\.com\/(upload\/)?drive\/v3\//,'').replace(/\?.*?(alt=media)?.*$/,(m,a)=>a?'?alt=media':'');
  let r;try{r=await fetch(url,{...opt,headers:{Authorization:'Bearer '+auth.t,...(opt.headers||{})}})}catch(e){log('drive',what+' → geen verbinding');throw{code:'offline'}}
+ if(raw==='blob'&&r.ok)return r.blob();
  const t=await r.text();if(!r.ok)log('drive',what+' → '+r.status+(r.status>=400&&r.status!==404?' '+t.replace(/\s+/g,' ').slice(0,120):''));lastRaw=(opt.method||'GET')+' '+url+'\n'+r.status+'\n'+t.slice(0,2000);
  if(r.status===401){log('aanmelding','verlopen (401)');auth=null;LS.del('auth');throw{code:'auth'}}
  if(r.status===404)throw{code:'notfound'};
@@ -527,7 +531,7 @@ async function openNote(n,caret){
  if(caret!=null){ed.focus();setSel(caret)}
 }
 function renderNote(){if(!ed||!cur||cur.text==null)return;{const v=$('#view'),k=cfPart(cur)?'cf':cur.ext?'ext':'';let c=v&&v.querySelector('.cfn');if(c&&c.dataset.k!==k){c.remove();c=null}
-  if(k&&!c&&v){const n=cur;v.insertAdjacentHTML('afterbegin',`<div class="cfn" data-k="${k}"><span>${k==='cf'?'Conflicterende versie':'Gewijzigd buiten Zibaldone'}</span><button id="cfn-b">${k==='cf'?'Vergelijken':'Vorige versie'}</button></div>`);$('#cfn-b').onclick=()=>k==='cf'?compare(n):versions(n)}}const w=(cur.text.replace(/[#*`>\-\[\]]/g,' ').match(/\S+/g)||[]).length,k=backlinks(cur).length,g=tagsOf(cur.text).length;count(w===1?'1 woord':w+' woorden');
+  if(k&&!c&&v){const n=cur;v.insertAdjacentHTML('afterbegin',`<div class="cfn" data-k="${k}"><span>${k==='cf'?'Conflicterende versie':'Gewijzigd buiten Zibaldone'}</span><button id="cfn-b">${k==='cf'?'Vergelijken':'Vorige versie'}</button></div>`);$('#cfn-b').onclick=()=>k==='cf'?compare(n):versions(n)}}const w=(cur.text.replace(/^!\[.*$/gm,'').replace(/[#*`>\-\[\]]/g,' ').match(/\S+/g)||[]).length,k=backlinks(cur).length,g=tagsOf(cur.text).length;count(w===1?'1 woord':w+' woorden');
  $('#st3').innerHTML=`<span aria-label="${g} tags"><b>#</b>${g||''}</span><span aria-label="${k} backlinks"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 14a4 4 0 0 0 5.66 0l3-3a4 4 0 0 0-5.66-5.66l-1 1"/><path d="M14 10a4 4 0 0 0-5.66 0l-3 3a4 4 0 0 0 5.66 5.66l1-1"/></svg>${k||''}</span>`;
  if(cur.dirty&&!valid()){needAuth();status('Nog niet bewaard')}
  else if(cur.failed)status(cur.err||'Bewaren mislukt.',true,()=>save(cur));
@@ -666,7 +670,8 @@ async function doDelete(n=cur){if(n===cur)clearTimeout(timer);
 function inline(s){let h=esc(s).replace(TAG,'$1\u0007#$2\u0008');
  h=h.replace(/`([^`]+)`/g,'\u0005$1\u0006').replace(/(^|[^*])\*\*\*(?=[^*\s])((?:[^*]|\*(?!\*)[^*]+?\*)+?)\*\*(?!\*)/g,'$1*\u0001$2\u0002').replace(/\*\*((?:[^*]|\*(?!\*)[^*]+?\*)+?)\*\*/g,'\u0001$1\u0002').replace(/(^|[^*\w])\*([^*\s][^*]*?)\*(?!\w)/g,'$1\u0003$2\u0004').replace(/\[\[([^\[\]]+)\]\]/g,'<span class="mk hx">[[</span><span class="wl">$1</span><span class="mk hx">]]</span>').replace(/\[([^\]]+)\]\(([^)\s]+)\)/g,'<span class="mk hx">[</span><span class="lk">$1</span><span class="mk hx">]($2)</span>').replace(/&(amp|lt|gt|quot|#39);/g,m=>ENT[m]).replace(LINKRE,(m,p,k)=>okLink(k)?p+'<span class="url">'+k+'</span>':m).replace(/[\u0011-\u0015]/g,c=>UNENT[c]);
  return h.replace(/\u0005/g,'<span class="mk hx">`</span><span class="cd">').replace(/\u0006/g,'</span><span class="mk hx">`</span>').replace(/\u0001/g,'<span class="mk hx">**</span><span class="b">').replace(/\u0002/g,'</span><span class="mk hx">**</span>').replace(/\u0003/g,'<span class="mk hx">*</span><span class="i">').replace(/\u0004/g,'</span><span class="mk hx">*</span>').replace(/\u0007/g,'<span class="tg">').replace(/\u0008/g,'</span>')}
-function line(s){let m,c='ln',hang='',pre='',r=s;
+function line(s){const im=s.match(/^!\[[^\]]*\]\(_media\/([\w.-]+)\)$/);if(im)return `<div class="ln im"><span class="tx"><span class="mk hx">${esc(s)}</span></span><img data-m="${im[1]}" alt="" contenteditable="false"></div>`;
+ let m,c='ln',hang='',pre='',r=s;
  if(m=s.match(/^(#{1,3} )(.*)$/)){c+=' h'+(m[1].length-1);hang=m[1];r=m[2]}
  else if(m=s.match(/^([-*] )(\[([ xX])\] )(.*)$/)){c+=' task'+(m[3]!==' '?' done':'');hang=m[1];pre=m[2];r=m[4]}
  else if(m=s.match(/^(\s+[-*] \[([ xX])\] )(.*)$/)){c+=' task'+(m[2]!==' '?' done':'');pre=m[1];r=m[3]}
@@ -679,9 +684,9 @@ function line(s){let m,c='ln',hang='',pre='',r=s;
  return `<div class="${c}">${s.length?(hang?'<span class="mk hang'+hx+lp+'">'+esc(hang)+'</span>':'')+(pre?'<span class="mk'+hx+lp+'">'+esc(pre)+'</span>':'')+'<span class="tx'+(r?'':' e')+'">'+(inline(r)||(hang||pre?'<br>':''))+'</span>':'<br>'}</div>`}
 const HC=new WeakMap();
 function render(t,full){const ls=t.split('\n'),html=ls.map(line),kids=ed.childNodes;let ch=false;
- if(full||kids.length!==ls.length||[...kids].some(k=>k.nodeType!==1)){ed.innerHTML=html.join('');[...ed.childNodes].forEach((k,i)=>HC.set(k,html[i]));return true}
+ if(full||kids.length!==ls.length||[...kids].some(k=>k.nodeType!==1)){ed.innerHTML=html.join('');[...ed.childNodes].forEach((k,i)=>HC.set(k,html[i]));medFill();return true}
  html.forEach((h,i)=>{const el=kids[i];if(HC.get(el)!==h||el.textContent!==ls[i]){const d=document.createElement('div');d.innerHTML=h;const nn=d.firstChild;
-  if(el.innerHTML===nn.innerHTML||!ls[i]&&!el.textContent&&!el.querySelector('.mk')){if(el.className!==nn.className)el.className=nn.className;HC.set(el,h);return}HC.set(nn,h);ed.replaceChild(nn,el);ch=true}});return ch}
+  if(el.innerHTML===nn.innerHTML||!ls[i]&&!el.textContent&&!el.querySelector('.mk')){if(el.className!==nn.className)el.className=nn.className;HC.set(el,h);return}HC.set(nn,h);ed.replaceChild(nn,el);ch=true}});medFill();return ch}
 const readText=()=>[...ed.childNodes].map(n=>n.textContent).join('\n');
 function lineOf(node){if(!node||node===ed||!ed.contains(node))return null;while(node.parentNode!==ed)node=node.parentNode;return node}
 function offOf(node,o){const kids=ed.childNodes;let s=0;
@@ -709,7 +714,7 @@ function linksIn(line){const r=[];
  for(const m of line.matchAll(LINKRE)){if(!okLink(m[2]))continue;const a=m.index+m[1].length;r.push({a,z:a+m[2].length,u:hrefOf(m[2]),l:m[2].replace(/^https?:\/\/(www\.)?/,'')})}
  return r}
 function updUndo(){const u=$('#b-undo'),r=$('#b-redo');if(!u)return;const wd=W||DESK,on=!!ed&&(wd||document.activeElement===ed&&document.body.classList.contains('kb'));u.hidden=!on;u.disabled=!(hi>0);r.hidden=!on||!wd&&!(hi<hist.length-1);r.disabled=!(hi<hist.length-1)}
-const SLASH=[{k:'link',l:'link'},{k:'datum',l:'datum'}];let slAt=null,slOff=-1;
+const SLASH=[{k:'link',l:'link'},{k:'datum',l:'datum'},{k:'foto',l:'foto'}];let slAt=null,slOff=-1,phAt=null,medL=[];
 function slashEl(){let o=$('#slash');if(o)return o;o=document.createElement('div');o.id='slash';o.className='slash';o.hidden=true;document.body.appendChild(o);
  o.addEventListener('pointerdown',e=>e.preventDefault());let tx=0,mv=false;
  o.addEventListener('touchstart',e=>{tx=e.touches[0].clientX;mv=false},{passive:true});o.addEventListener('touchmove',e=>{if(Math.abs(e.touches[0].clientX-tx)>8)mv=true;e.stopPropagation()},{passive:true});
@@ -731,9 +736,12 @@ function slashUI(){const S=ed&&cur&&document.activeElement===ed?getSel():null;if
 function slashDo(k){if(!slAt||!cur||!ed)return;const[a,b]=slAt,t=readText();slashHide();let ins='';
  if(k==='datum'){const d=new Date();ins=String(d.getDate()).padStart(2,'0')+'.'+String(d.getMonth()+1).padStart(2,'0')+'.'+d.getFullYear()}
  else if(k==='link')ins='[[';
+ else if(k==='foto'){phAt=a;medList()}
  if(document.activeElement!==ed)ed.focus({preventScroll:true});setText(t.slice(0,a)+ins+t.slice(b),a+ins.length,null,1);log('invoegen',k)}
 function suggest(){const box=$('#sug'),S=ed&&document.activeElement===ed?getSel():null;let items=[];sugAt=null;
- if(S&&S[0]===S[1]){const t=readText(),c0=S[0],a=t.lastIndexOf('\n',c0-1)+1,e0=t.indexOf('\n',c0),e=e0<0?t.length:e0,before=t.slice(a,c0);let m;
+ if(phAt!=null&&!(S&&S[0]===phAt&&S[1]===phAt))phAt=null;
+ if(phAt!=null)items=['<button data-p="+">+ Nieuw</button>',...medL.map(f=>`<button class="thb" data-p="${esc(f.name)}" aria-label="Foto ${esc(f.name)}"><img data-m="${esc(f.name)}" alt="" src="${esc(MED.get(f.name)||f.thumbnailLink||'')}"></button>`)];
+ else if(S&&S[0]===S[1]){const t=readText(),c0=S[0],a=t.lastIndexOf('\n',c0-1)+1,e0=t.indexOf('\n',c0),e=e0<0?t.length:e0,before=t.slice(a,c0);let m;
   if(m=before.match(/\[\[([^\[\]\n]*)$/)){const q=m[1].toLowerCase().trim(),own=titleOf(cur).toLowerCase(),rest=t.slice(c0,e),j=rest.indexOf(']]'),k=rest.indexOf('[[');
    const l=[...new Set(notes.filter(n=>n!==cur).sort((x,y)=>tsOf(y)-tsOf(x)).map(titleOf))].filter(x=>x.toLowerCase()!==own&&x.toLowerCase()!==q&&x.toLowerCase().includes(q)).sort((x,y)=>y.toLowerCase().startsWith(q)-x.toLowerCase().startsWith(q)).slice(0,8);
    sugAt=[c0-m[1].length,j>=0&&(k<0||j<k)?c0+j+2:c0];items=l.map(x=>`<button data-w="${esc(x)}">${esc(x)}</button>`)}
@@ -744,14 +752,38 @@ function suggest(){const box=$('#sug'),S=ed&&document.activeElement===ed?getSel(
    if(L)items=[`<button data-o="${esc(L.w?'w:'+L.w:'u:'+L.u)}">${L.w?(noteTitled(L.w)?'→ ':'+ ')+esc(L.w):'↗ '+esc((L.l||L.u.replace(/^https?:\/\/(www\.)?/,'')).slice(0,40))}</button>`]}}
  updUndo();
  if(!items.length){box.hidden=true;return}
- $('#sug-in').innerHTML=items.join('');const was=box.hidden;box.hidden=false;if(was)caretIntoView()}
+ $('#sug-in').innerHTML=items.join('');$('#sug-in').querySelectorAll('img').forEach(im=>{im.onerror=()=>{im.onerror=null;medURL(im.dataset.m).then(u=>{im.src=u}).catch(()=>{})};if(!im.getAttribute('src'))im.onerror()});const was=box.hidden;box.hidden=false;if(was)caretIntoView()}
 {let sx=0;$('#sug').addEventListener('pointerdown',e=>{e.preventDefault();sx=e.clientX});
 $('#sug').addEventListener('pointerup',e=>{if(Math.abs(e.clientX-sx)<8)pick(e)});$('#sug').addEventListener('click',e=>{if(e.detail===0)pick(e)})}
 function pick(e){const b=e.target.closest('#sug button');if(!b||!ed)return;$('#sug').hidden=true;
+ if(b.dataset.p!=null){const at=phAt;phAt=null;if(b.dataset.p!=='+')return insPhoto(at,b.dataset.p);
+  const fi=$('#fi')||document.body.appendChild(Object.assign(document.createElement('input'),{type:'file',accept:'image/*',id:'fi',hidden:true}));fi.onchange=()=>{const f=fi.files[0];fi.value='';if(f)addPhoto(f,at)};fi.click();return}
  if(b.dataset.o){const v=b.dataset.o;sugAt=null;follow(v[0]==='w'?{w:v.slice(2),make:1}:{u:v.slice(2)});return}
  if(!sugAt)return;const[a,z]=sugAt,t=readText();sugAt=null;
  if(b.dataset.w!=null){const ins=b.dataset.w+']]';setText(t.slice(0,a)+ins+t.slice(z),a+ins.length,null,1);return}
  const ins=b.dataset.g+(t[z]===' '?'':' ');setText(t.slice(0,a)+ins+t.slice(z),a+ins.length+(t[z]===' '?1:0),null,1)}
+const MED=new Map();let medIds=LS.get('medIds',{});
+async function medDir(){if(!cfg.media){cfg.media=await drive.sub(cfg.folder,'_media');LS.set('cfg',cfg)}return cfg.media}
+async function medList(){try{medL=((await req(API+'?'+qs({q:`'${await medDir()}' in parents and trashed = false`,fields:'files(id,name,thumbnailLink)',orderBy:'createdTime desc',pageSize:30}))).files||[]);for(const f of medL)medIds[f.name]=f.id;LS.set('medIds',medIds);suggest()}catch(e){}}
+async function medURL(name){if(MED.has(name))return MED.get(name);let b=null;
+ try{const r=await (await caches.open('zib-media')).match('m/'+name);if(r)b=await r.blob()}catch(e){}
+ if(!b){let id=medIds[name];if(!id){const p=await req(API+'?'+qs({q:`name = '${name}' and '${await medDir()}' in parents and trashed = false`,fields:'files(id)'}));id=p.files&&p.files[0]&&p.files[0].id;if(!id)throw{code:'notfound'};medIds[name]=id;LS.set('medIds',medIds)}
+  b=await req(API+'/'+id+'?alt=media',{},'blob');try{await (await caches.open('zib-media')).put('m/'+name,new Response(b))}catch(e){}}
+ const u=URL.createObjectURL(b);MED.set(name,u);return u}
+function medFill(){ed.querySelectorAll('img[data-m]:not([src]):not(.miss)').forEach(im=>medURL(im.dataset.m).then(u=>{im.src=u}).catch(()=>{im.classList.add('miss');im.alt='Foto niet gevonden'}))}
+async function shrink(f){let bm;try{bm=await createImageBitmap(f,{imageOrientation:'from-image'})}catch(e){bm=await new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=()=>no({code:'img'});i.src=URL.createObjectURL(f)})}
+ const s=Math.min(1,2000/Math.max(bm.width,bm.height)),c=document.createElement('canvas');c.width=Math.round(bm.width*s);c.height=Math.round(bm.height*s);c.getContext('2d').drawImage(bm,0,0,c.width,c.height);
+ return new Promise((ok,no)=>c.toBlob(b=>b?ok(b):no({code:'img'}),'image/jpeg',.85))}
+async function addPhoto(f,at){if(!navigator.onLine){status('Geen verbinding: een foto toevoegen kan nu niet.',true);return}status('Foto bewaren…');
+ try{const b=await shrink(f),d=new Date(),p=x=>String(x).padStart(2,'0'),name=`${d.getFullYear()}${p(d.getMonth()+1)}${p(d.getDate())}-${p(d.getHours())}${p(d.getMinutes())}${p(d.getSeconds())}.jpg`,k='zib'+uid();
+  const r=await req(UP+'?uploadType=multipart&fields=id',{method:'POST',headers:{'Content-Type':'multipart/related; boundary='+k},body:new Blob([`--${k}\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n${JSON.stringify({name,parents:[await medDir()]})}\r\n--${k}\r\nContent-Type: image/jpeg\r\n\r\n`,b,`\r\n--${k}--`])});
+  medIds[name]=r.id;LS.set('medIds',medIds);MED.set(name,URL.createObjectURL(b));try{await (await caches.open('zib-media')).put('m/'+name,new Response(b))}catch(e){}
+  log('foto',name+' '+Math.round(b.size/1024)+' kB');status('');if(!ed){status('Foto bewaard, maar de notitie is gesloten.');return}insPhoto(at,name)}catch(e){fail(e)}}
+function insPhoto(at,name){if(!ed)return;const t=readText();at=Math.min(at,t.length);const ls=t.lastIndexOf('\n',at-1)+1,ins=(t.slice(ls,at).trim()?'\n':'')+'![](_media/'+name+')\n';
+ if(document.activeElement!==ed)ed.focus({preventScroll:true});setText(t.slice(0,at)+ins+t.slice(at),at+ins.length,null,1)}
+function viewPhoto(src){const v=document.createElement('div');v.id='pvw';v.innerHTML=`<img src="${src}" alt="">`;
+ const k=e=>{if(e.key==='Escape'){e.preventDefault();e.stopPropagation();shut()}},shut=()=>{v.remove();document.removeEventListener('keydown',k,true)};
+ v.onclick=shut;document.addEventListener('keydown',k,true);document.body.appendChild(v)}
 let navStack=[];
 function follow(L){if(L.u){const u=/^[a-z][\w+.-]*:/i.test(L.u)?L.u:hrefOf(L.u);if(!/^(https?:\/\/|mailto:|tel:)/i.test(u))return;if(/^(mailto|tel):/.test(u))location.href=u;else window.open(u,'_blank','noopener');return}
  const t=L.w.trim(),n=noteTitled(t);
@@ -760,13 +792,13 @@ function follow(L){if(L.u){const u=/^[a-z][\w+.-]*:/i.test(L.u)?L.u:hrefOf(L.u);
  openStrip(h=>{h.innerHTML='<div class="sbar"><span class="sl"></span><button class="btn tx" id="mk-go">Maken</button></div>';h.querySelector('.sl').textContent='“'+t+'” bestaat nog niet';$('#mk-go').onclick=()=>{closeStrip();makeNote(t)}},'make')}
 const noteTitled=w=>{const k=w.trim().toLowerCase();return notes.find(x=>titleOf(x).toLowerCase()===k)};
 function makeNote(t){flush();if(cur)navStack.push(cur);const m={k:uid(),fid:null,name:null,text:'# '+t+'\n',base:'',mtime:null,t:Date.now(),dirty:true};notes.push(m);openNote(m,m.text.length)}
-{let lt=null;const linkEl=n=>n&&n.closest&&n.closest('.wl,.lk,.url');
- const go=el=>{if(el.classList.contains('wl'))return follow({w:el.textContent});const u=el.classList.contains('lk')?(el.nextElementSibling?el.nextElementSibling.textContent.replace(/^\]\(|\)$/g,''):''):hrefOf(el.textContent);if(u)follow({u})};
+{let lt=null;const linkEl=n=>n&&n.closest&&n.closest('.wl,.lk,.url,img[data-m]');
+ const go=el=>{if(el.tagName==='IMG'){if(el.src)viewPhoto(el.src);return}if(el.classList.contains('wl'))return follow({w:el.textContent});const u=el.classList.contains('lk')?(el.nextElementSibling?el.nextElementSibling.textContent.replace(/^\]\(|\)$/g,''):''):hrefOf(el.textContent);if(u)follow({u})};
  const mn=$('#nm');
- mn.addEventListener('touchstart',e=>{lt=null;if(!ed||document.activeElement===ed||e.touches.length>1)return;const el=linkEl(e.target);if(el)lt={el,x:e.touches[0].clientX,y:e.touches[0].clientY,t:Date.now()}},{passive:true});
+ mn.addEventListener('touchstart',e=>{lt=null;if(!ed||e.touches.length>1)return;const el=linkEl(e.target);if(el&&(el.tagName==='IMG'||document.activeElement!==ed))lt={el,x:e.touches[0].clientX,y:e.touches[0].clientY,t:Date.now()}},{passive:true});
  mn.addEventListener('touchmove',e=>{if(lt&&(Math.abs(e.touches[0].clientX-lt.x)>8||Math.abs(e.touches[0].clientY-lt.y)>8))lt=null},{passive:true});
  mn.addEventListener('touchend',e=>{if(lt&&Date.now()-lt.t<500){e.preventDefault();const el=lt.el;lt=null;go(el)}lt=null},{passive:false});
- mn.addEventListener('mousedown',e=>{if('ontouchstart' in window||!ed||document.activeElement===ed)return;const el=linkEl(e.target);if(el){e.preventDefault();go(el)}});}
+ mn.addEventListener('mousedown',e=>{if('ontouchstart' in window||!ed)return;const el=linkEl(e.target);if(el&&(el.tagName==='IMG'||document.activeElement!==ed)){e.preventDefault();go(el)}});}
 function mark(){suggest();slashUI();if(!ed)return;const s=getSelection(),L=s.rangeCount&&document.activeElement===ed?lineOf(s.anchorNode):null;const P=ed.querySelector('.cur');if(P!==L){if(P)P.classList.remove('cur');if(L&&L.classList)L.classList.add('cur')}fmtBtns()}
 function push(force){const s=getSel()||[0,0],now=Date.now();
  if(!force&&hi>=0&&now-lastPush<900)hist[hi]={t:cur.text,s};else{hist=hist.slice(0,hi+1);hist.push({t:cur.text,s});if(hist.length>300)hist.shift();hi=hist.length-1}lastPush=now}
