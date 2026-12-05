@@ -155,7 +155,7 @@ html{-webkit-tap-highlight-color:transparent;font-size:16px}
 .df{font-size:0.9688rem;line-height:1.55;margin-top:1rem;border-top:.5px solid var(--line);padding-top:0.75rem;white-space:pre-wrap;overflow-wrap:anywhere}
 .df .va+.vb{margin-left:.125rem}.df .va,.df .vb{border-radius:.1875rem;padding:0 .0625rem;-webkit-box-decoration-break:clone;box-decoration-break:clone}.df .va,.cmpl .cva::before,.cva{color:var(--blue)}.df .vb,.cmpl .cvb::before,.cvb{color:var(--warn)}.df .va{background:color-mix(in srgb,var(--blue) 12%,transparent)}.df .vb{background:color-mix(in srgb,var(--warn) 14%,transparent)}
 .cmpl{display:flex;flex-wrap:wrap;gap:.375rem 1.125rem;font-size:.875rem}.cmpl span::before{content:'';display:inline-block;width:.625rem;height:.625rem;border-radius:.125rem;background:currentColor;opacity:.35;margin-right:.375rem;vertical-align:-.0625rem}.cmpb{margin-top:1.25rem;flex-direction:column}.cmpb .btn{width:100%;justify-content:center;text-align:center}.btn.out.cva{border-color:color-mix(in srgb,var(--blue) 45%,transparent)}.btn.out.cvb{border-color:color-mix(in srgb,var(--warn) 45%,transparent)}
-.cfn{display:flex;justify-content:space-between;align-items:center;gap:.75rem;font-size:.875rem;color:var(--warn);padding:.75rem 0 .625rem;border-bottom:.5px solid var(--line)}.cfn button{border:0;background:none;font:inherit;font-weight:600;color:inherit;padding:0;cursor:pointer}
+.cfn{display:flex;justify-content:space-between;align-items:center;gap:.75rem;font-size:.875rem;color:var(--warn);padding:.75rem 0 .625rem;border-bottom:.5px solid var(--line)}.cfn button+button{margin-left:1.25rem}.cfn button{border:0;background:none;font:inherit;font-weight:600;color:inherit;padding:0;cursor:pointer}
 .vers{list-style:none;margin:0.5rem 0 0;padding:0}.vers button{display:flex;justify-content:space-between;width:100%;padding:0.8125rem 0;border-bottom:.5px solid var(--line);font-size:1rem;text-align:left}.vers span:last-child{color:var(--faint);font-size:0.8125rem}
 .pv{white-space:pre-wrap;overflow-wrap:anywhere;font-size:1rem;line-height:1.6;color:var(--soft);border-top:.5px solid var(--line);margin-top:1rem;padding-top:1rem}
 .panel h2{font-size:0.875rem;font-weight:600;color:var(--faint);letter-spacing:.01em;margin:1.875rem 0 0.5rem}.panel p{color:var(--soft);margin:0 0 0.75rem;max-width:60ch;font-size:0.9375rem}
@@ -210,7 +210,7 @@ let tag=null,cfg=LS.get('cfg',{}),notes=LS.get('notes',[]),cur=null,q='',lastRaw
 const CLIENT_ID='944670607121-bg0sthlffrqt0flgh9re5qp8e8nqqifo.apps.googleusercontent.com',SCOPE='https://www.googleapis.com/auth/drive.file',API='https://www.googleapis.com/drive/v3/files',UP='https://www.googleapis.com/upload/drive/v3/files',FIELDS='id,name,modifiedTime,version,trashed,webViewLink,appProperties,size';
 let auth=LS.get('auth',null),tc=null,afterAuth=null;
 notes.forEach(n=>{n.saving=false;n.again=false;n.busy=false});
-const VER='2026-12-05d';
+const VER='2026-12-05e';
 let logBuf=LS.get('log',[]),lT=null;
 let logDirty=false,logPushed=0,logBusy=false;
 function log(k,m,key){logDirty=true;const L=logBuf[logBuf.length-1];m=String(m).slice(0,300);if(key&&L&&L[3]===key&&Date.now()-L[0]<6e5){L[0]=Date.now();L[2]=m;L[4]=(L[4]||1)+1}else logBuf.push(key?[Date.now(),k,m,key]:[Date.now(),k,m]);if(logBuf.length>300)logBuf.splice(0,logBuf.length-300);if(!lT)lT=setTimeout(saveLog,800)}
@@ -539,7 +539,7 @@ async function openNote(n,caret){
  if(caret!=null){ed.focus();setSel(caret)}
 }
 function renderNote(){if(!ed||!cur||cur.text==null)return;{const v=$('#view'),k=cfPart(cur)?'cf':cur.ext?'ext':'';let c=v&&v.querySelector('.cfn');if(c&&c.dataset.k!==k){c.remove();c=null}
-  if(k&&!c&&v){const n=cur;v.insertAdjacentHTML('afterbegin',`<div class="cfn" data-k="${k}"><span>${k==='cf'?'Conflicterende versie':'Gewijzigd buiten Zibaldone'}</span><button id="cfn-b">${k==='cf'?'Vergelijken':'Vorige versie'}</button></div>`);$('#cfn-b').onclick=()=>k==='cf'?compare(n):versions(n)}}const w=(cur.text.replace(/^!\[.*$/gm,'').replace(/[#*`>\-\[\]]/g,' ').match(/\S+/g)||[]).length,k=backlinks(cur).length,g=tagsOf(cur.text).length;count(w===1?'1 woord':w+' woorden');
+  if(k&&!c&&v){const n=cur;v.insertAdjacentHTML('afterbegin',`<div class="cfn" data-k="${k}"><span>${k==='cf'?'Conflicterende versie':'Gewijzigd buiten Zibaldone'}</span><span><button id="cfn-b">${k==='cf'?'Vergelijken':'Vorige versie'}</button>${k==='ext'?'<button id="cfn-ok">OK</button>':''}</span></div>`);$('#cfn-b').onclick=()=>k==='cf'?compare(n):versions(n);if(k==='ext')$('#cfn-ok').onclick=()=>{n.ext=false;persist();renderNote()}}}const w=(cur.text.replace(/^!\[.*$/gm,'').replace(/[#*`>\-\[\]]/g,' ').match(/\S+/g)||[]).length,k=backlinks(cur).length,g=tagsOf(cur.text).length;count(w===1?'1 woord':w+' woorden');
  $('#st3').innerHTML=`<span aria-label="${g} tags"><b>#</b>${g||''}</span><span aria-label="${k} backlinks"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 14a4 4 0 0 0 5.66 0l3-3a4 4 0 0 0-5.66-5.66l-1 1"/><path d="M14 10a4 4 0 0 0-5.66 0l-3 3a4 4 0 0 0 5.66 5.66l1-1"/></svg>${k||''}</span>`;
  if(cur.dirty&&!valid()){needAuth();status('Nog niet bewaard')}
  else if(cur.failed)status(cur.err||'Bewaren mislukt.',true,()=>save(cur));
