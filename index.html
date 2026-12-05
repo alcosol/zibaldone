@@ -210,7 +210,7 @@ let tag=null,cfg=LS.get('cfg',{}),notes=LS.get('notes',[]),cur=null,q='',lastRaw
 const CLIENT_ID='944670607121-bg0sthlffrqt0flgh9re5qp8e8nqqifo.apps.googleusercontent.com',SCOPE='https://www.googleapis.com/auth/drive.file',API='https://www.googleapis.com/drive/v3/files',UP='https://www.googleapis.com/upload/drive/v3/files',FIELDS='id,name,modifiedTime,version,trashed,webViewLink,appProperties,size';
 let auth=LS.get('auth',null),tc=null,afterAuth=null;
 notes.forEach(n=>{n.saving=false;n.again=false;n.busy=false});
-const VER='2026-12-05b';
+const VER='2026-12-05c';
 let logBuf=LS.get('log',[]),lT=null;
 let logDirty=false,logPushed=0,logBusy=false;
 function log(k,m,key){logDirty=true;const L=logBuf[logBuf.length-1];m=String(m).slice(0,300);if(key&&L&&L[3]===key&&Date.now()-L[0]<6e5){L[0]=Date.now();L[2]=m;L[4]=(L[4]||1)+1}else logBuf.push(key?[Date.now(),k,m,key]:[Date.now(),k,m]);if(logBuf.length>300)logBuf.splice(0,logBuf.length-300);if(!lT)lT=setTimeout(saveLog,800)}
@@ -804,10 +804,11 @@ function makeNote(t){flush();if(cur)navStack.push(cur);const m={k:uid(),fid:null
 {let lt=null;const linkEl=n=>n&&n.closest&&n.closest('.wl,.lk,.url,img[data-m]');
  const go=el=>{if(el.tagName==='IMG'){if(el.src)viewPhoto(el.src);return}if(el.classList.contains('wl'))return follow({w:el.textContent});const u=el.classList.contains('lk')?(el.nextElementSibling?el.nextElementSibling.textContent.replace(/^\]\(|\)$/g,''):''):hrefOf(el.textContent);if(u)follow({u})};
  const mn=$('#nm');
- mn.addEventListener('touchstart',e=>{lt=null;if(!ed||e.touches.length>1)return;const el=linkEl(e.target);if(el&&(el.tagName==='IMG'||document.activeElement!==ed))lt={el,x:e.touches[0].clientX,y:e.touches[0].clientY,t:Date.now()}},{passive:true});
+ mn.addEventListener('click',e=>{const im=ed&&document.activeElement===ed&&e.target.closest&&e.target.closest('#ed img[data-m],#ed .capt');if(!im)return;e.preventDefault();const L=im.closest('.ln'),ls=readText().split('\n'),i=[...ed.children].indexOf(L);let p=0;for(let k=0;k<i;k++)p+=ls[k].length+1;p+=Math.max(2,ls[i].indexOf(']('));setSel(p,p)});
+ mn.addEventListener('touchstart',e=>{lt=null;if(!ed||e.touches.length>1)return;const el=linkEl(e.target);if(el&&document.activeElement!==ed)lt={el,x:e.touches[0].clientX,y:e.touches[0].clientY,t:Date.now()}},{passive:true});
  mn.addEventListener('touchmove',e=>{if(lt&&(Math.abs(e.touches[0].clientX-lt.x)>8||Math.abs(e.touches[0].clientY-lt.y)>8))lt=null},{passive:true});
  mn.addEventListener('touchend',e=>{if(lt&&Date.now()-lt.t<500){e.preventDefault();const el=lt.el;lt=null;go(el)}lt=null},{passive:false});
- mn.addEventListener('mousedown',e=>{if('ontouchstart' in window||!ed)return;const el=linkEl(e.target);if(el&&(el.tagName==='IMG'||document.activeElement!==ed)){e.preventDefault();go(el)}});}
+ mn.addEventListener('mousedown',e=>{if('ontouchstart' in window||!ed)return;const el=linkEl(e.target);if(el&&document.activeElement!==ed){e.preventDefault();go(el)}});}
 function mark(){suggest();slashUI();if(!ed)return;const s=getSelection(),L=s.rangeCount&&document.activeElement===ed?lineOf(s.anchorNode):null;const P=ed.querySelector('.cur');if(P!==L){if(P)P.classList.remove('cur');if(L&&L.classList)L.classList.add('cur')}fmtBtns()}
 function push(force){const s=getSel()||[0,0],now=Date.now();
  if(!force&&hi>=0&&now-lastPush<900)hist[hi]={t:cur.text,s};else{hist=hist.slice(0,hi+1);hist.push({t:cur.text,s});if(hist.length>300)hist.shift();hi=hist.length-1}lastPush=now}
