@@ -210,7 +210,7 @@ let tag=null,cfg=LS.get('cfg',{}),notes=LS.get('notes',[]),cur=null,q='',lastRaw
 const CLIENT_ID='944670607121-bg0sthlffrqt0flgh9re5qp8e8nqqifo.apps.googleusercontent.com',SCOPE='https://www.googleapis.com/auth/drive.file',API='https://www.googleapis.com/drive/v3/files',UP='https://www.googleapis.com/upload/drive/v3/files',FIELDS='id,name,modifiedTime,version,trashed,webViewLink,appProperties,size';
 let auth=LS.get('auth',null),tc=null,afterAuth=null;
 notes.forEach(n=>{n.saving=false;n.again=false;n.busy=false});
-const VER='2026-12-05c';
+const VER='2026-12-05d';
 let logBuf=LS.get('log',[]),lT=null;
 let logDirty=false,logPushed=0,logBusy=false;
 function log(k,m,key){logDirty=true;const L=logBuf[logBuf.length-1];m=String(m).slice(0,300);if(key&&L&&L[3]===key&&Date.now()-L[0]<6e5){L[0]=Date.now();L[2]=m;L[4]=(L[4]||1)+1}else logBuf.push(key?[Date.now(),k,m,key]:[Date.now(),k,m]);if(logBuf.length>300)logBuf.splice(0,logBuf.length-300);if(!lT)lT=setTimeout(saveLog,800)}
@@ -804,6 +804,7 @@ function makeNote(t){flush();if(cur)navStack.push(cur);const m={k:uid(),fid:null
 {let lt=null;const linkEl=n=>n&&n.closest&&n.closest('.wl,.lk,.url,img[data-m]');
  const go=el=>{if(el.tagName==='IMG'){if(el.src)viewPhoto(el.src);return}if(el.classList.contains('wl'))return follow({w:el.textContent});const u=el.classList.contains('lk')?(el.nextElementSibling?el.nextElementSibling.textContent.replace(/^\]\(|\)$/g,''):''):hrefOf(el.textContent);if(u)follow({u})};
  const mn=$('#nm');
+ mn.addEventListener('click',e=>{if(!ed||!e.target.closest||e.target!==ed&&e.target.closest('#ed,#drw,.cfn,button,a'))return;const l=ed.lastElementChild;if(!l||e.clientY<l.getBoundingClientRect().bottom)return;e.preventDefault();const n=readText().length;ed.focus({preventScroll:true});setSel(n,n)});
  mn.addEventListener('click',e=>{const im=ed&&document.activeElement===ed&&e.target.closest&&e.target.closest('#ed img[data-m],#ed .capt');if(!im)return;e.preventDefault();const L=im.closest('.ln'),ls=readText().split('\n'),i=[...ed.children].indexOf(L);let p=0;for(let k=0;k<i;k++)p+=ls[k].length+1;p+=Math.max(2,ls[i].indexOf(']('));setSel(p,p)});
  mn.addEventListener('touchstart',e=>{lt=null;if(!ed||e.touches.length>1)return;const el=linkEl(e.target);if(el&&document.activeElement!==ed)lt={el,x:e.touches[0].clientX,y:e.touches[0].clientY,t:Date.now()}},{passive:true});
  mn.addEventListener('touchmove',e=>{if(lt&&(Math.abs(e.touches[0].clientX-lt.x)>8||Math.abs(e.touches[0].clientY-lt.y)>8))lt=null},{passive:true});
