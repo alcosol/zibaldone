@@ -51,7 +51,7 @@ button:focus-visible,input:focus-visible{outline:0.125rem solid var(--blue);outl
 .btn svg .dot{fill:currentColor;stroke:none}
 .bar .btn{width:2.5rem;padding:0}#b-back{width:auto;padding:0 0.625rem}
 @keyframes zb{50%{opacity:0}}@media (prefers-reduced-motion:reduce){.brand i{animation:none}}
-.sug{flex:none;background:var(--bg);border-top:1px solid var(--rule)}#rows,#rows *{overflow-anchor:none}
+.sug{flex:none;background:var(--bg);border-top:1px solid var(--rule)}#rows,#rows *{overflow-anchor:none}.rows li.kbsel{background:var(--tint)}
 .sug[hidden]{display:none}
 .sug button.thb{padding:0;width:2.75rem;height:2.75rem;overflow:hidden}.sug button.thb img{width:100%;height:100%;object-fit:cover;display:block}
 .ln.im img{display:block;max-width:100%;height:auto;border-radius:.375rem;margin:.375rem 0;cursor:zoom-in}.ln.im img:not([src]){min-height:6rem;width:100%;background:var(--tint)}.ln.im img.miss{min-height:0;background:none;color:var(--faint);font-size:.875rem}
@@ -210,7 +210,7 @@ let tag=null,cfg=LS.get('cfg',{}),notes=LS.get('notes',[]),cur=null,q='',lastRaw
 const CLIENT_ID='944670607121-bg0sthlffrqt0flgh9re5qp8e8nqqifo.apps.googleusercontent.com',SCOPE='https://www.googleapis.com/auth/drive.file',API='https://www.googleapis.com/drive/v3/files',UP='https://www.googleapis.com/upload/drive/v3/files',FIELDS='id,name,modifiedTime,version,trashed,webViewLink,appProperties,size';
 let auth=LS.get('auth',null),tc=null,afterAuth=null;
 notes.forEach(n=>{n.saving=false;n.again=false;n.busy=false});
-const VER='2026-12-04p';
+const VER='2026-12-05a';
 let logBuf=LS.get('log',[]),lT=null;
 let logDirty=false,logPushed=0,logBusy=false;
 function log(k,m,key){logDirty=true;const L=logBuf[logBuf.length-1];m=String(m).slice(0,300);if(key&&L&&L[3]===key&&Date.now()-L[0]<6e5){L[0]=Date.now();L[2]=m;L[4]=(L[4]||1)+1}else logBuf.push(key?[Date.now(),k,m,key]:[Date.now(),k,m]);if(logBuf.length>300)logBuf.splice(0,logBuf.length-300);if(!lT)lT=setTimeout(saveLog,800)}
@@ -279,6 +279,10 @@ document.addEventListener('pointerdown',e=>{if((!e.target.closest||!e.target.clo
 let SW={t:0};function swallow(sel,ms,hard){SW={t:Date.now()+ms,sel,hard}}
 for(const k of ['touchend','mousedown','click'])document.addEventListener(k,e=>{if(Date.now()>SW.t||k!=='click'&&!SW.hard||SW.sel&&!(e.target.closest&&e.target.closest(SW.sel)))return;e.preventDefault();e.stopPropagation();if(k==='click'&&SW.hard)SW.t=0},{capture:true,passive:false});
 document.addEventListener('keydown',e=>{if((e.metaKey||e.ctrlKey)&&e.key.toLowerCase()==='f'&&$('#rows')&&(W||!cur)&&$('#b-find')){e.preventDefault();searchStrip(true);return}
+ if((e.metaKey||e.ctrlKey)&&!e.shiftKey&&!e.altKey&&e.key.toLowerCase()==='n'&&(cur||$('#rows'))){e.preventDefault();newNote();return}
+ if(/^(ArrowDown|ArrowUp|Enter)$/.test(e.key)&&!e.metaKey&&!e.altKey&&$('#rows')&&(!cur||W)&&!(e.target.closest&&e.target.closest('input,textarea,[contenteditable="true"]'))){const ls=[...document.querySelectorAll('#rows li')];let i=ls.findIndex(l=>l.classList.contains('kbsel'));
+  if(e.key==='Enter'){if(i>=0){e.preventDefault();ls[i].querySelector('button[data-k]').click()}return}
+  if(!ls.length)return;e.preventDefault();if(i>=0)ls[i].classList.remove('kbsel');i=i<0?0:Math.max(0,Math.min(ls.length-1,i+(e.key==='ArrowDown'?1:-1)));ls[i].classList.add('kbsel');ls[i].scrollIntoView({block:'nearest'});return}
  if(e.key!=='Escape')return;const S=LP().strip;if(!S.hidden){e.preventDefault();if(S.dataset.k==='search')endSearch();else closeStrip()}else if(!$('#drw').hidden)closeDrawer();else if(document.querySelector('#rows li.tagging'))closeTagbar();else if(document.querySelector('#rows li.open'))closeActs();else if((cur||W&&$('#b-back'))&&$('#b-back')&&$('#sug').hidden){e.preventDefault();$('#b-back').click()}});
 
 const valid=()=>!!(auth&&auth.exp>Date.now()+60000);
