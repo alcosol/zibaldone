@@ -54,7 +54,7 @@ button:focus-visible,input:focus-visible{outline:0.125rem solid var(--blue);outl
 .sug{flex:none;background:var(--bg);border-top:1px solid var(--rule)}#rows,#rows *{overflow-anchor:none}.rows li.kbsel{background:var(--tint)}
 .sug[hidden]{display:none}
 .sug button.thb{padding:0;width:2.75rem;height:2.75rem;overflow:hidden}.sug button.thb img{width:100%;height:100%;object-fit:cover;display:block}
-.ln.im img{display:block;max-width:100%;height:auto;border-radius:.375rem;margin:.375rem 0;cursor:zoom-in}.ln.im img:not([src]){min-height:6rem;width:100%;background:var(--tint)}.ln.im img.miss{min-height:0;background:none;color:var(--faint);font-size:.875rem}
+.ln.im img{display:block;max-width:100%;height:auto;border-radius:.375rem;margin:.375rem 0;cursor:zoom-in}.ln.im img:not([src]){min-height:6rem;width:100%;background:var(--tint)}.ln.im .capt{display:block;font-size:.8125rem;color:var(--faint);margin:-.125rem 0 .375rem}.ln.im .capt::after{content:attr(data-cap)}.ln.im img.miss{min-height:0;background:none;color:var(--faint);font-size:.875rem}
 #pvw{position:fixed;inset:0;z-index:90;background:#000;display:flex;align-items:center;justify-content:center}#pvw img{max-width:100%;max-height:100%;object-fit:contain}.sug .wrap{display:flex;gap:0.5rem;overflow-x:auto;padding-top:0.5rem;padding-bottom:0.5rem;scrollbar-width:none}.sug .wrap::-webkit-scrollbar{display:none}.btn.ud[hidden]{display:none}.btn.ud:disabled{opacity:.3}
 .sug button{flex:none;min-height:2.125rem;padding:0 0.75rem;border-radius:0.5rem;background:var(--tint);color:var(--ink);font-size:0.9375rem}
 .rows .p .pp{flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis}.rows .p .pp:empty{display:none}
@@ -210,7 +210,7 @@ let tag=null,cfg=LS.get('cfg',{}),notes=LS.get('notes',[]),cur=null,q='',lastRaw
 const CLIENT_ID='944670607121-bg0sthlffrqt0flgh9re5qp8e8nqqifo.apps.googleusercontent.com',SCOPE='https://www.googleapis.com/auth/drive.file',API='https://www.googleapis.com/drive/v3/files',UP='https://www.googleapis.com/upload/drive/v3/files',FIELDS='id,name,modifiedTime,version,trashed,webViewLink,appProperties,size';
 let auth=LS.get('auth',null),tc=null,afterAuth=null;
 notes.forEach(n=>{n.saving=false;n.again=false;n.busy=false});
-const VER='2026-12-05a';
+const VER='2026-12-05b';
 let logBuf=LS.get('log',[]),lT=null;
 let logDirty=false,logPushed=0,logBusy=false;
 function log(k,m,key){logDirty=true;const L=logBuf[logBuf.length-1];m=String(m).slice(0,300);if(key&&L&&L[3]===key&&Date.now()-L[0]<6e5){L[0]=Date.now();L[2]=m;L[4]=(L[4]||1)+1}else logBuf.push(key?[Date.now(),k,m,key]:[Date.now(),k,m]);if(logBuf.length>300)logBuf.splice(0,logBuf.length-300);if(!lT)lT=setTimeout(saveLog,800)}
@@ -679,7 +679,7 @@ async function doDelete(n=cur){if(n===cur)clearTimeout(timer);
 function inline(s){let h=esc(s).replace(TAG,'$1\u0007#$2\u0008');
  h=h.replace(/`([^`]+)`/g,'\u0005$1\u0006').replace(/(^|[^*])\*\*\*(?=[^*\s])((?:[^*]|\*(?!\*)[^*]+?\*)+?)\*\*(?!\*)/g,'$1*\u0001$2\u0002').replace(/\*\*((?:[^*]|\*(?!\*)[^*]+?\*)+?)\*\*/g,'\u0001$1\u0002').replace(/(^|[^*\w])\*([^*\s][^*]*?)\*(?!\w)/g,'$1\u0003$2\u0004').replace(/\[\[([^\[\]]+)\]\]/g,'<span class="mk hx">[[</span><span class="wl">$1</span><span class="mk hx">]]</span>').replace(/\[([^\]]+)\]\(([^)\s]+)\)/g,'<span class="mk hx">[</span><span class="lk">$1</span><span class="mk hx">]($2)</span>').replace(/&(amp|lt|gt|quot|#39);/g,m=>ENT[m]).replace(LINKRE,(m,p,k)=>okLink(k)?p+'<span class="url">'+k+'</span>':m).replace(/[\u0011-\u0015]/g,c=>UNENT[c]);
  return h.replace(/\u0005/g,'<span class="mk hx">`</span><span class="cd">').replace(/\u0006/g,'</span><span class="mk hx">`</span>').replace(/\u0001/g,'<span class="mk hx">**</span><span class="b">').replace(/\u0002/g,'</span><span class="mk hx">**</span>').replace(/\u0003/g,'<span class="mk hx">*</span><span class="i">').replace(/\u0004/g,'</span><span class="mk hx">*</span>').replace(/\u0007/g,'<span class="tg">').replace(/\u0008/g,'</span>')}
-function line(s){const im=s.match(/^!\[[^\]]*\]\(_media\/([\w.-]+)\)$/);if(im)return `<div class="ln im"><span class="tx"><span class="mk hx">${esc(s)}</span></span><img data-m="${im[1]}" alt="" contenteditable="false"></div>`;
+function line(s){const im=s.match(/^!\[([^\]]*)\]\(_media\/([\w.-]+)\)$/);if(im){const c=esc(im[1].trim());return `<div class="ln im"><span class="tx"><span class="mk hx">${esc(s)}</span></span><img data-m="${im[2]}" alt="${c}" contenteditable="false">${c?`<span class="capt" data-cap="${c}" contenteditable="false"></span>`:''}</div>`}
  let m,c='ln',hang='',pre='',r=s;
  if(m=s.match(/^(#{1,3} )(.*)$/)){c+=' h'+(m[1].length-1);hang=m[1];r=m[2]}
  else if(m=s.match(/^([-*] )(\[([ xX])\] )(.*)$/)){c+=' task'+(m[3]!==' '?' done':'');hang=m[1];pre=m[2];r=m[4]}
