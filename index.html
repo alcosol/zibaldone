@@ -210,7 +210,7 @@ let tag=null,cfg=LS.get('cfg',{}),notes=LS.get('notes',[]),cur=null,q='',lastRaw
 const CLIENT_ID='944670607121-bg0sthlffrqt0flgh9re5qp8e8nqqifo.apps.googleusercontent.com',SCOPE='https://www.googleapis.com/auth/drive.file',API='https://www.googleapis.com/drive/v3/files',UP='https://www.googleapis.com/upload/drive/v3/files',FIELDS='id,name,modifiedTime,version,trashed,webViewLink,appProperties,size';
 let auth=LS.get('auth',null),tc=null,afterAuth=null;
 notes.forEach(n=>{n.saving=false;n.again=false;n.busy=false});
-const VER='2026-12-05h';
+const VER='2026-12-05i';
 let logBuf=LS.get('log',[]),lT=null;
 let logDirty=false,logPushed=0,logBusy=false;
 function log(k,m,key){logDirty=true;const L=logBuf[logBuf.length-1];m=String(m).slice(0,300);if(key&&L&&L[3]===key&&Date.now()-L[0]<6e5){L[0]=Date.now();L[2]=m;L[4]=(L[4]||1)+1}else logBuf.push(key?[Date.now(),k,m,key]:[Date.now(),k,m]);if(logBuf.length>300)logBuf.splice(0,logBuf.length-300);if(!lT)lT=setTimeout(saveLog,800)}
@@ -599,8 +599,8 @@ async function versions(n){flush();cur=null;ed=null;status('');count('');
  list.innerHTML=revs.length?revs.slice(0,60).map((r,i)=>`<li><button data-r="${esc(r.id)}"><span>${esc(fmtD(r.modifiedTime))}</span><span>${i===0?'huidige':((+r.size||0)<1000?'< 1 kB':Math.round((+r.size)/100)/10+' kB')}</span></button></li>`).join(''):'<li class="empty">Geen eerdere versies gevonden.</li>';
  list.onclick=async e=>{const b=e.target.closest('button[data-r]');if(!b)return;const rid=b.dataset.r;
   let t;try{t=await drive.revText(n.fid,rid)}catch(err){fail(err);return}
-  v.innerHTML=`<div class="panel"><div id="dv"></div><div class="stack cmpb"><button class="btn out" id="v-restore">Deze versie terugzetten</button><button class="btn out" id="v-cancel">Annuleren</button></div></div>`;
-  diffView($('#dv'),n.text||'',t,'Nu','Versie · '+fmtD(revs.find(r=>r.id===rid).modifiedTime));
+  v.innerHTML=`<div class="panel"><div id="dv"></div><div class="stack cmpb"><button class="btn out cvb" id="v-restore"></button><button class="btn out" id="v-cancel">Annuleren</button></div></div>`;
+  {const d=fmtD(revs.find(r=>r.id===rid).modifiedTime);diffView($('#dv'),n.text||'',t,'Nu','Versie · '+d);$('#v-restore').textContent='Versie van '+d+' terugzetten'}
   $('#v-cancel').onclick=()=>versions(n);{const p=$('#bar .ptitle');if(p)p.textContent='Versie';const bk=$('#b-back');if(bk){bk.onclick=()=>versions(n);bk.setAttribute('aria-label','Terug naar eerdere versies')}}
   $('#v-restore').onclick=async()=>{await openNote(n);if(cur!==n||!ed)return;setText(t,0,null,1);log('versie',nid(n)+' teruggezet');flash('Versie teruggezet')}}}
 function setTag(n,g,on){const t=withTag(n.text,g,on);if(t===n.text)return false;if(n===cur&&ed){cur.text=t;render(t);touched(false,1);return true}n.text=t;n.dirty=true;n.failed=false;n.t=Date.now();persist();save(n);return true}
