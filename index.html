@@ -152,10 +152,9 @@ html{-webkit-tap-highlight-color:transparent;font-size:16px}
 .out{border:.5px solid var(--line)!important}
 .panel{padding:1.25rem 0 3rem}.panel h1{font-size:1.3125rem;line-height:1.4;font-weight:600;margin:0 0 0.625rem}
 .cf{font-size:0.7812rem;color:var(--danger);margin-right:0.5rem;letter-spacing:.01em}
-.df{font-size:0.9688rem;line-height:1.55;margin-top:1rem;border-top:.5px solid var(--line);padding-top:0.75rem;white-space:pre-wrap;overflow-wrap:anywhere}
-.df .va+.vb{margin-left:.125rem}.df .va,.df .vb{border-radius:.1875rem;padding:0 .0625rem;-webkit-box-decoration-break:clone;box-decoration-break:clone}.df .va,.cva{color:var(--blue)}.df .vb,.cvb{color:var(--warn)}.df .va{background:color-mix(in srgb,var(--blue) 12%,transparent)}.df .vb{background:color-mix(in srgb,var(--warn) 14%,transparent)}
-.vtog .cva::before,.vtog .cvb::before{content:'';display:inline-block;width:.625rem;height:.625rem;border-radius:.125rem;background:currentColor;opacity:.35;margin-right:.375rem;vertical-align:-.0625rem}.cmpb{margin-top:1.25rem;flex-direction:column}.cmpb .btn{width:100%;justify-content:center;text-align:center}.btn.out.cva{border-color:color-mix(in srgb,var(--blue) 45%,transparent)}.btn.out.cvb{border-color:color-mix(in srgb,var(--warn) 45%,transparent)}
-.cfn{display:flex;justify-content:space-between;align-items:center;gap:.75rem;font-size:.875rem;color:var(--warn);padding:.75rem 0 .625rem;border-bottom:.5px solid var(--line)}.vtog{display:flex;flex-wrap:wrap;gap:.375rem 1.125rem;font-size:.875rem;color:var(--faint);margin:.25rem 0 .75rem}.vtog button{border:0;background:none;font:inherit;padding:0;cursor:pointer;color:var(--faint)}.vtog .cva{color:var(--blue)}.vtog .cvb{color:var(--warn)}.vtog .on{font-weight:600}.vtog [data-v=d].on{color:var(--ink)}.cfn button+button{margin-left:1.25rem}.cfn button{border:0;background:none;font:inherit;font-weight:600;color:inherit;padding:0;cursor:pointer}
+.cva{color:var(--blue)}.cvb{color:var(--warn)}.vw .va+.vb{margin-left:.125rem}
+.cmpb{position:sticky;bottom:0;z-index:2;background:var(--bg);margin-top:1rem;padding:.625rem 0;border-top:.5px solid var(--line);display:flex;flex-direction:row;gap:.5rem}.cmpb[hidden]{display:none}.cmpb .btn{flex:1;min-width:0;justify-content:center;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.vstrip{display:flex;align-items:center;gap:.375rem;overflow-x:auto;scrollbar-width:none;padding:.25rem 0 .625rem;border-bottom:.5px solid var(--line)}.vstrip::-webkit-scrollbar{display:none}.vstrip button{flex:0 0 auto;font:inherit;font-size:.8125rem;white-space:nowrap;border:.5px solid var(--rule);border-radius:999px;padding:.1875rem .625rem;background:none;color:var(--soft);cursor:pointer}.vstrip [data-v=d]{color:var(--ink);border-color:var(--ink)}.vstrip [data-v=d].on{background:var(--ink);color:var(--bg)}.vstrip .cva{border-color:color-mix(in srgb,var(--blue) 55%,transparent)}.vstrip .cva.on{background:color-mix(in srgb,var(--blue) 12%,transparent)}.vstrip .cvb{color:var(--warn);border-color:color-mix(in srgb,var(--warn) 55%,transparent)}.vstrip .cvb.on{background:color-mix(in srgb,var(--warn) 14%,transparent)}.vsep{flex:0 0 1px;align-self:stretch;background:var(--line);margin:.125rem}.vw{padding:.75rem 0 .5rem;min-height:0}.vw .va,.vw .vb{border-radius:.1875rem;padding:0 .0625rem;-webkit-box-decoration-break:clone;box-decoration-break:clone}.vw .va{color:var(--blue);background:color-mix(in srgb,var(--blue) 12%,transparent)}.vw .vb{color:var(--warn);background:color-mix(in srgb,var(--warn) 14%,transparent)}.vnote{font-size:.875rem;color:var(--faint)}.btn.out.cva{border-color:color-mix(in srgb,var(--blue) 45%,transparent)}.btn.out.cvb{border-color:color-mix(in srgb,var(--warn) 45%,transparent)}
+.cfn{display:flex;justify-content:space-between;align-items:center;gap:.75rem;font-size:.875rem;color:var(--warn);padding:.75rem 0 .625rem;border-bottom:.5px solid var(--line)}.cfn button+button{margin-left:1.25rem}.cfn button{border:0;background:none;font:inherit;font-weight:600;color:inherit;padding:0;cursor:pointer}
 .vers{list-style:none;margin:0.5rem 0 0;padding:0}.vers button{display:flex;justify-content:space-between;width:100%;padding:0.8125rem 0;border-bottom:.5px solid var(--line);font-size:1rem;text-align:left}.vers span:last-child{color:var(--faint);font-size:0.8125rem}
 .pv{white-space:pre-wrap;overflow-wrap:anywhere;font-size:1rem;line-height:1.6;color:var(--soft);border-top:.5px solid var(--line);margin-top:1rem;padding-top:1rem}
 .panel h2{font-size:0.875rem;font-weight:600;color:var(--faint);letter-spacing:.01em;margin:1.875rem 0 0.5rem}.panel p{color:var(--soft);margin:0 0 0.75rem;max-width:60ch;font-size:0.9375rem}
@@ -210,7 +209,7 @@ let tag=null,cfg=LS.get('cfg',{}),notes=LS.get('notes',[]),cur=null,q='',lastRaw
 const CLIENT_ID='944670607121-bg0sthlffrqt0flgh9re5qp8e8nqqifo.apps.googleusercontent.com',SCOPE='https://www.googleapis.com/auth/drive.file',API='https://www.googleapis.com/drive/v3/files',UP='https://www.googleapis.com/upload/drive/v3/files',FIELDS='id,name,modifiedTime,version,trashed,webViewLink,appProperties,size';
 let auth=LS.get('auth',null),tc=null,afterAuth=null;
 notes.forEach(n=>{n.saving=false;n.again=false;n.busy=false});
-const VER='2026-12-05i';
+const VER='2026-12-05j';
 let logBuf=LS.get('log',[]),lT=null;
 let logDirty=false,logPushed=0,logBusy=false;
 function log(k,m,key){logDirty=true;const L=logBuf[logBuf.length-1];m=String(m).slice(0,300);if(key&&L&&L[3]===key&&Date.now()-L[0]<6e5){L[0]=Date.now();L[2]=m;L[4]=(L[4]||1)+1}else logBuf.push(key?[Date.now(),k,m,key]:[Date.now(),k,m]);if(logBuf.length>300)logBuf.splice(0,logBuf.length-300);if(!lT)lT=setTimeout(saveLog,800)}
@@ -554,23 +553,34 @@ function togglePin(n=cur){if(!n)return;n.pin=!n.pin;n.pinDirty=true;persist();fl
 async function syncPin(n){if(!n.fid||!valid())return;n.pinBusy=true;const want=n.pin;
  try{const f=await drive.props(n.fid,{zibPin:want?'1':null});if(f&&f.version&&n.ver===String(+f.version-1))n.ver=f.version;if(n.pin===want)n.pinDirty=false}catch(e){}n.pinBusy=false;persist()}
 function cfPart(n){return n.conflictOf?n.conflictOf:notes.find(x=>x.conflictOf&&x.conflictOf===n.fid)||null}
+const spl=(k,t)=>esc(t).split('\n').map(x=>x&&`<span class="${k}">${x}</span>`).join('\n');
 function wdiff(X,Y){const tk=t=>t.match(/\s+|[\p{L}\p{N}_]+|[^\s\p{L}\p{N}_]/gu)||[],a=tk(X),b=tk(Y),pr=lcsPairs(a,b);if(!pr)return null;
  const w=l=>l.filter(x=>/\S/.test(x)).length,c=pr.filter(([i])=>/\S/.test(a[i])).length;if(c<0.5*Math.max(w(a),w(b)))return null;
  const ops=[];let i=0,j=0;const put=(k,t)=>{if(!t)return;const L=ops[ops.length-1];if(L&&L[0]===k)L[1]+=t;else ops.push([k,t])};
  for(const[x,y]of[...pr,[a.length,b.length]]){put('a',a.slice(i,x).join(''));put('b',b.slice(j,y).join(''));if(x<a.length)put('e',a[x]);i=x+1;j=y+1}
  const g=[];for(let k=0;k<ops.length;k++){const[t,v]=ops[k];if(t==='e'&&k>0&&k<ops.length-1&&v.replace(/\s/g,'').length<3)g.push(['x',v]);else g.push([t,v])}
- let o='',A='',B='';const fl=()=>{if(A)o+=`<span class="va">${esc(A)}</span>`;if(B)o+=`<span class="vb">${esc(B)}</span>`;A=B=''};
+ let o='',A='',B='';const fl=()=>{o+=spl('va',A)+spl('vb',B);A=B=''};
  for(const[t,v]of g){if(t==='e'){fl();o+=esc(v)}else{if(t!=='b')A+=v;if(t!=='a')B+=v}}fl();return o}
 function cmpHTML(X,Y){const A=X.split('\n'),B=Y.split('\n'),pr=lcsPairs(A,B);if(!pr)return null;let o=[],i=0,j=0;
- const blk=(k,l)=>l.length?`<span class="v${k}">${esc(l.join('\n'))||' '}</span>`:'';
+ const blk=(k,l)=>spl('v'+k,l.join('\n'));
  for(const[x,y]of[...pr,[A.length,B.length]]){const xs=A.slice(i,x),ys=B.slice(j,y);
   if(xs.length&&ys.length){const w=wdiff(xs.join('\n'),ys.join('\n'));o.push(w!=null?w:blk('a',xs)+'\n'+blk('b',ys))}else if(xs.length)o.push(blk('a',xs));else if(ys.length)o.push(blk('b',ys));
   if(x<A.length)o.push(esc(A[x]));i=x+1;j=y+1}return o.join('\n')}
-function diffView(box,A,B,la,lb){box.innerHTML='<p class="vtog"><button data-v="d">Verschillen</button><button data-v="a" class="cva"></button><button data-v="b" class="cvb"></button></p><div class="df"></div>';
- box.querySelector('.cva').textContent=la;box.querySelector('.cvb').textContent=lb;const df=box.querySelector('.df');
- const show=v=>{if(v==='a')df.textContent=A;else if(v==='b')df.textContent=B;else if(A===B)df.textContent='Geen verschillen.';else{const h=cmpHTML(A,B);if(h==null)df.textContent='Te groot om te vergelijken. Kies hierboven een versie.';else df.innerHTML=h}
-  box.querySelectorAll('.vtog button').forEach(x=>x.classList.toggle('on',x.dataset.v===v))};
- show('d');box.querySelector('.vtog').onclick=e=>{const x=e.target.closest('button');if(x)show(x.dataset.v)}}
+const pfx=s=>{const m=s.match(/^(#{1,3} |[-*] \[[ xX]\] |\s+[-*] \[[ xX]\] |[-*] |\d+\. |\s+[-*] |\s+\d+\. |> ?)/);return m?m[1].length:0};
+function dropN(h,k){let o='',i=0;while(i<h.length){if(h[i]==='<'){const j=h.indexOf('>',i)+1;o+=h.slice(i,j);i=j}else if(k>0){i=h[i]==='&'?h.indexOf(';',i)+1:i+1;k--}else return o+h.slice(i)}return o}
+function vwLines(h){const d=document.createElement('div');return h.split('\n').map(x=>{d.innerHTML=x;const p=d.textContent;if(!x.includes('<span'))return line(p);
+ const L=line(p),i=L.lastIndexOf('<span class="tx');return i<0?`<div class="ln">${x}</div>`:L.slice(0,i)+'<span class="tx">'+dropN(x,pfx(p))+'</span></div>'}).join('')}
+function diffView(box,A,la,vers,sel=0){let mode='d';const T=new Map();
+ box.innerHTML=`<div class="vstrip"><button data-v="d">Verschillen</button><span class="vsep"></span><button data-v="a" class="cva"></button>${vers.map((v,i)=>`<button data-v="${i}"></button>`).join('')}</div><div class="ed hidemk vw"></div>`;
+ const bs=box.querySelectorAll('.vstrip button'),out=box.querySelector('.vw');bs[1].textContent=la;vers.forEach((v,i)=>bs[i+2].textContent=v.label);
+ const get=i=>T.get(i)||(T.set(i,Promise.resolve(vers[i].load())),T.get(i));
+ const show=async()=>{bs.forEach(x=>{const v=x.dataset.v;x.classList.toggle('on',v===String(mode==='v'?sel:mode));if(v!=='d'&&v!=='a')x.classList.toggle('cvb',+v===sel)});
+  if(mode==='a'){out.innerHTML=vwLines(esc(A));medFill(out);return}
+  let B;try{B=await get(sel)}catch(e){out.textContent='Deze versie kon niet geladen worden.';return}
+  if(mode==='v')out.innerHTML=vwLines(esc(B));else if(A===B)out.textContent='Geen verschillen.';else{const h=cmpHTML(A,B);if(h==null)out.textContent='Te groot om te vergelijken. Kies hierboven een versie.';else out.innerHTML=vwLines(h)}
+  medFill(out)};
+ box.querySelector('.vstrip').onclick=e=>{const x=e.target.closest('button');if(!x)return;const v=x.dataset.v;if(v==='d'||v==='a')mode=v;else{sel=+v;mode='v'}show()};
+ show();return{get sel(){return sel},get:()=>get(sel)}}
 function verLab(m,t){const d=new Date(t),now=new Date(),dev=((m&&m.appProperties&&m.appProperties.zibDev)||'').split('-')[0],
  tm=d.toLocaleString('nl-BE',d.toDateString()===now.toDateString()?{hour:'2-digit',minute:'2-digit'}:{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});return (dev?dev+' · ':'')+tm}
 async function compare(n,from){flush();from=from||n;if(!n.conflictOf){const c=cfPart(n);if(c)return compare(c,n)}
@@ -580,29 +590,24 @@ async function compare(n,from){flush();from=from||n;if(!n.conflictOf){const c=cf
  const v=$('#view');
  if(!o){v.innerHTML=`<div class="panel"><p>De andere versie staat niet meer in de map. Deze notitie is nu gewoon een notitie.</p><div class="stack"><button class="btn out" id="c-clear">Conflictmarkering weghalen</button></div></div>`;
   $('#c-clear').onclick=async()=>{try{await drive.props(n.fid,{zibConflictOf:null})}catch(e){fail(e);return}n.conflictOf=null;persist();openNote(n)};return}
- v.innerHTML=`<div class="panel"><div id="dv"><p class="vtog">Laden…</p></div><div class="stack cmpb" hidden><button class="btn out cva" id="c-mine"></button><button class="btn out cvb" id="c-theirs"></button><button class="btn out" id="c-both">Allebei houden</button></div><div class="err" id="c-err"></div></div>`;
+ v.innerHTML=`<div class="panel"><div id="dv"><p>Laden…</p></div><div class="stack cmpb" hidden><button class="btn out cva" id="c-mine"></button><button class="btn out cvb" id="c-theirs"></button><button class="btn out" id="c-both">Allebei houden</button></div><div class="err" id="c-err"></div></div>`;
  let ot,ov,mo,mn;try{[mo,mn]=await Promise.all([drive.meta(o.fid),n.fid?drive.meta(n.fid).catch(()=>null):null]);ov=mo.version;ot=await drive.read(o.fid);if(!o.dirty){o.text=ot;o.base=ot;o.ver=ov}}catch(e){fail(e,()=>compare(n,from));return}
  const dv=$('#dv');if(!dv)return;let la=verLab(mn,n.dirty?n.t:(mn&&mn.modifiedTime)||n.mtime),lb=verLab(mo,mo.modifiedTime);if(la===lb){la+=' (a)';lb+=' (b)'}
- diffView(dv,n.text,ot,la,lb);
- $('#c-mine').textContent='Houd '+la;$('#c-theirs').textContent='Houd '+lb;$('.cmpb').hidden=false;
+ diffView(dv,n.text,la,[{label:lb,load:()=>ot}]);{const sa=la.split(' · ')[0],sb=lb.split(' · ')[0],[x,y]=sa!==sb?[sa,sb]:[la,lb];la=x;lb=y}
+ $('#c-mine').textContent='Houd '+la;$('#c-theirs').textContent='Houd '+lb;$('#c-both').textContent='Allebei';$('.cmpb').hidden=false;
  $('#c-both').onclick=async()=>{try{await drive.props(n.fid,{zibConflictOf:null})}catch(e){fail(e);return}n.conflictOf=null;persist();openNote(from);flash('Allebei gehouden')};
  $('#c-theirs').onclick=async()=>{try{await drive.trash(n.fid)}catch(e){fail(e);return}notes=notes.filter(x=>x!==n);persist();openNote(o);flash('Versie '+lb+' gehouden')};
  $('#c-mine').onclick=async()=>{o.text=n.text;o.base=ot;o.ver=ov;o.dirty=true;o.failed=false;o.t=Date.now();await save(o);if(o.failed||o.dirty){$('#c-err').textContent='Bewaren lukte niet. Probeer opnieuw.';return}
   try{await drive.trash(n.fid)}catch(e){}notes=notes.filter(x=>x!==n);persist();openNote(o);flash('Versie '+la+' gehouden')}}
 async function versions(n){flush();cur=null;ed=null;status('');count('');
- bar(`<button class="btn" id="b-back" aria-label="Terug naar de notitie">${ic('back')}</button><span class="ptitle">Eerdere versies</span>`);
- $('#b-back').onclick=()=>openNote(n);
- const v=$('#view');v.innerHTML=`<div class="panel"><p></p><ul class="vers" id="vers"><li class="empty">Laden…</li></ul></div>`;
- v.querySelector('p').textContent=titleOf(n)+'. Google Drive bewaart oudere versies een beperkte tijd.';
+ bar(`<button class="btn" id="b-back" aria-label="Terug naar de notitie">${ic('back')}</button><span class="ptitle">Versies</span>`);$('#b-back').onclick=()=>openNote(n);
+ const v=$('#view');v.innerHTML=`<div class="panel"><p class="vnote"></p><div id="dv"><p>Laden…</p></div><div class="stack cmpb" hidden><button class="btn out cvb" id="v-restore">Deze terugzetten</button><button class="btn out" id="v-cancel">Annuleren</button></div></div>`;
+ v.querySelector('.vnote').textContent=titleOf(n)+'. Google Drive bewaart oudere versies een beperkte tijd.';
  let revs;try{revs=(await drive.revisions(n.fid)).reverse()}catch(e){fail(e,()=>versions(n));return}
- const list=$('#vers');if(!list)return;
- list.innerHTML=revs.length?revs.slice(0,60).map((r,i)=>`<li><button data-r="${esc(r.id)}"><span>${esc(fmtD(r.modifiedTime))}</span><span>${i===0?'huidige':((+r.size||0)<1000?'< 1 kB':Math.round((+r.size)/100)/10+' kB')}</span></button></li>`).join(''):'<li class="empty">Geen eerdere versies gevonden.</li>';
- list.onclick=async e=>{const b=e.target.closest('button[data-r]');if(!b)return;const rid=b.dataset.r;
-  let t;try{t=await drive.revText(n.fid,rid)}catch(err){fail(err);return}
-  v.innerHTML=`<div class="panel"><div id="dv"></div><div class="stack cmpb"><button class="btn out cvb" id="v-restore"></button><button class="btn out" id="v-cancel">Annuleren</button></div></div>`;
-  {const d=fmtD(revs.find(r=>r.id===rid).modifiedTime);diffView($('#dv'),n.text||'',t,'Nu','Versie · '+d);$('#v-restore').textContent='Versie van '+d+' terugzetten'}
-  $('#v-cancel').onclick=()=>versions(n);{const p=$('#bar .ptitle');if(p)p.textContent='Versie';const bk=$('#b-back');if(bk){bk.onclick=()=>versions(n);bk.setAttribute('aria-label','Terug naar eerdere versies')}}
-  $('#v-restore').onclick=async()=>{await openNote(n);if(cur!==n||!ed)return;setText(t,0,null,1);log('versie',nid(n)+' teruggezet');flash('Versie teruggezet')}}}
+ const dvEl=$('#dv');if(!dvEl)return;const old=revs.slice(n.dirty?0:1,60);if(!old.length){dvEl.innerHTML='<p>Geen eerdere versies gevonden.</p>';return}
+ const dv=diffView(dvEl,n.text||'','Nu',old.map(r=>({label:fmtD(r.modifiedTime),load:()=>drive.revText(n.fid,r.id)})));$('.cmpb').hidden=false;
+ $('#v-cancel').onclick=()=>openNote(n);
+ $('#v-restore').onclick=async()=>{let t;try{t=await dv.get()}catch(e){fail(e);return}await openNote(n);if(cur!==n||!ed)return;setText(t,0,null,1);log('versie',nid(n)+' teruggezet');flash('Versie teruggezet')}}
 function setTag(n,g,on){const t=withTag(n.text,g,on);if(t===n.text)return false;if(n===cur&&ed){cur.text=t;render(t);touched(false,1);return true}n.text=t;n.dirty=true;n.failed=false;n.t=Date.now();persist();save(n);return true}
 function tagBar(host,o){host.innerHTML=`<div class="tagbar"><div class="tb-in"></div>${o.add?`<button class="tb-add" aria-label="Nieuwe tag">${AIC.plus}</button>`:''}${o.noOk?'':`<button class="tb-ok" aria-label="Klaar">${AIC.ok}</button>`}</div>`;
  const bar=host.firstChild,box=bar.querySelector('.tb-in'),fill=()=>{const has=o.has(),tags=o.tags();for(const g of has)if(!tags.includes(g))tags.push(g);
@@ -783,7 +788,7 @@ async function medURL(name){if(MED.has(name))return MED.get(name);let b=null;
  if(!b){let id=medIds[name];if(!id){const p=await req(API+'?'+qs({q:`name = '${name}' and '${await medDir()}' in parents and trashed = false`,fields:'files(id)'}));id=p.files&&p.files[0]&&p.files[0].id;if(!id)throw{code:'notfound'};medIds[name]=id;LS.set('medIds',medIds)}
   b=await req(API+'/'+id+'?alt=media',{},'blob');try{await (await caches.open('zib-media')).put('m/'+name,new Response(b))}catch(e){}}
  const u=URL.createObjectURL(b);MED.set(name,u);return u}
-function medFill(){ed.querySelectorAll('img[data-m]:not([src]):not(.miss)').forEach(im=>medURL(im.dataset.m).then(u=>{im.src=u}).catch(()=>{im.classList.add('miss');im.alt='Foto niet gevonden'}))}
+function medFill(r=ed){r.querySelectorAll('img[data-m]:not([src]):not(.miss)').forEach(im=>medURL(im.dataset.m).then(u=>{im.src=u}).catch(()=>{im.classList.add('miss');im.alt='Foto niet gevonden'}))}
 async function shrink(f){let bm;try{bm=await createImageBitmap(f,{imageOrientation:'from-image'})}catch(e){bm=await new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=()=>no({code:'img'});i.src=URL.createObjectURL(f)})}
  const s=Math.min(1,2000/Math.max(bm.width,bm.height)),c=document.createElement('canvas');c.width=Math.round(bm.width*s);c.height=Math.round(bm.height*s);c.getContext('2d').drawImage(bm,0,0,c.width,c.height);
  return new Promise((ok,no)=>c.toBlob(b=>b?ok(b):no({code:'img'}),'image/jpeg',.85))}
