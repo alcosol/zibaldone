@@ -206,7 +206,7 @@ let tag=null,cfg=LS.get('cfg',{}),notes=LS.get('notes',[]),cur=null,q='',lastRaw
 const CLIENT_ID='944670607121-bg0sthlffrqt0flgh9re5qp8e8nqqifo.apps.googleusercontent.com',SCOPE='https://www.googleapis.com/auth/drive.file',API='https://www.googleapis.com/drive/v3/files',UP='https://www.googleapis.com/upload/drive/v3/files',FIELDS='id,name,modifiedTime,version,trashed,webViewLink,appProperties,size';
 let auth=LS.get('auth',null),tc=null,afterAuth=null;
 notes.forEach(n=>{n.saving=false;n.again=false;n.busy=false});
-const VER='2026-12-07h';
+const VER='2026-12-07i';
 let logBuf=LS.get('log',[]),lT=null;
 let logDirty=false,logPushed=0,logBusy=false;
 function log(k,m,key){logDirty=true;const L=logBuf[logBuf.length-1];m=String(m).slice(0,300);if(key&&L&&L[3]===key&&Date.now()-L[0]<6e5){L[0]=Date.now();L[2]=m;L[4]=(L[4]||1)+1}else logBuf.push(key?[Date.now(),k,m,key]:[Date.now(),k,m]);if(logBuf.length>300)logBuf.splice(0,logBuf.length-300);if(!lT)lT=setTimeout(saveLog,800)}
@@ -374,7 +374,7 @@ async function save(n){
  if(n.saving){n.again=true;return}
  if(!n.fid&&blank(n.text))return;
  if(n.fid&&n.text===n.base&&n.ver!=='opnieuw'){n.dirty=false;persist();if(n===cur)renderNote();return}
- const ss=Date.now()-(n.up||Date.parse(n.mtime)||0)>=6e5;n.up=Date.now();
+ const pu=n.up,ss=Date.now()-(pu||Date.parse(n.mtime)||0)>=6e5;n.up=Date.now();
  n.saving=true;n.failed=false;n.err=null;if(n===cur)renderNote();
  const snap=n.text,name=fname(snap);let merged=null;
  try{
@@ -391,7 +391,7 @@ async function save(n){
   if(merged!=null){n.base=merged;const was=n.text,nt=was===snap?merged:merge3(snap,was,merged);
    if(nt!=null){n.text=nt;if(n===cur&&ed)applyText(nt,was)}else{n.base=snap;n.ver='opnieuw'}if(n.text===merged)n.dirty=false;flash('Samengevoegd met wijzigingen van elders')}
   else{n.base=snap;if(n.text===snap)n.dirty=false;if(n!==cur){if(n.err)status(n.err,true);else flash('Bewaard')}}
- if(ss)keep(n)}catch(e){log('bewaren',nid(n)+' mislukt: '+(e.code==='size'?e.message:errMsg(e)));if(e.code!=='auth'){n.failed=true;n.err=(e.code==='size'?e.message:errMsg(e))+' Je tekst blijft op dit toestel.';if(n!==cur)status(n.err,true)}}
+ if(ss)keep(n)}catch(e){n.up=pu;log('bewaren',nid(n)+' mislukt: '+(e.code==='size'?e.message:errMsg(e)));if(e.code!=='auth'){n.failed=true;n.err=(e.code==='size'?e.message:errMsg(e))+' Je tekst blijft op dit toestel.';if(n!==cur)status(n.err,true)}}
  n.saving=false;persist();if(n===cur)renderNote();else rows();
  if(n.again){n.again=false;if(n.dirty&&!n.failed)save(n)}
 }
@@ -602,8 +602,8 @@ async function compare(n,from){flush();from=from||n;if(!n.conflictOf){const c=cf
  $('#c-theirs').onclick=async()=>{try{await drive.trash(n.fid)}catch(e){fail(e);return}notes=notes.filter(x=>x!==n);persist();openNote(o);flash('Versie '+lb+' gehouden')};
  $('#c-mine').onclick=async()=>{o.text=n.text;o.base=ot;o.ver=ov;o.dirty=true;o.failed=false;o.t=Date.now();await save(o);if(o.failed||o.dirty){$('#c-err').textContent='Bewaren lukte niet. Probeer opnieuw.';return}
   try{await drive.trash(n.fid)}catch(e){}notes=notes.filter(x=>x!==n);persist();openNote(o);flash('Versie '+la+' gehouden')}}
-// Lijst: blijvende versies plus werksessies van de laatste 7 dagen. Eén versie per werksessie: een pauze van 10 minuten sluit een sessie af; ongewijzigde inhoud telt niet als nieuwe versie.
-function sessions(r){const t=x=>Date.parse(x.modifiedTime);return r.filter((x,i)=>i===r.length-1||t(r[i+1])-t(x)>=6e5).filter((x,i,a)=>i===a.length-1||!x.md5Checksum||x.md5Checksum!==a[i+1].md5Checksum)}
+// Eén versie per werksessie: een pauze van 10 minuten sluit een sessie af; ongewijzigde inhoud telt niet als nieuwe versie.
+function sessions(r){const t=x=>Date.parse(x.modifiedTime);return r.filter((x,i)=>x.keepForever||i===r.length-1||t(r[i+1])-t(x)>=6e5).filter((x,i,a)=>x.keepForever||i===a.length-1||!x.md5Checksum||x.md5Checksum!==a[i+1].md5Checksum)}
 // Drive wist gewone versies na 30 dagen of zodra er 100 zijn. Het einde van een werksessie dat substantieel verschilt van de vorige blijvende versie wordt "Keep Forever".
 function substantial(a,b){const A=a.split('\n'),B=b.split('\n'),pr=lcsPairs(A,B);if(!pr)return true;let c=0,l=0,i=0,j=0;
  for(const[x,y]of[...pr,[A.length,B.length]]){const xs=A.slice(i,x),ys=B.slice(j,y);if(xs.length||ys.length){l+=Math.abs(xs.filter(v=>v.trim()).length-ys.filter(v=>v.trim()).length);
@@ -618,6 +618,7 @@ async function keep(n){if(n.keeping||!n.fid)return;n.keeping=true;
 async function versions(n){flush();cur=null;ed=null;status('');count('');
  bar(`<button class="btn" id="b-back" aria-label="Terug naar de notitie">${ic('back')}</button>`);$('#b-back').onclick=()=>openNote(n);
  const v=$('#view');v.innerHTML=`<div class="panel vp"><div id="dv"><p>Laden…</p></div><div class="stack cmpb" hidden><button class="btn out" id="v-cancel">Sluiten</button><button class="btn out cvb" id="v-restore"></button></div></div>`;
+ // Lijst: blijvende versies plus werksessies van de laatste 7 dagen.
  let revs;try{revs=sessions(await drive.revisions(n.fid)).filter((r,i,a)=>r.keepForever||i===a.length-1||Date.now()-Date.parse(r.modifiedTime)<6048e5).reverse()}catch(e){fail(e,()=>versions(n));return}
  const dvEl=$('#dv');if(!dvEl)return;const old=revs.slice(n.dirty?0:1,60);if(!old.length){dvEl.innerHTML='<p>Geen eerdere versies gevonden.</p>';return}
  const dv=diffView(dvEl,n.text||'','Nu',old.map(r=>({label:fmtD(r.modifiedTime),load:()=>drive.revText(n.fid,r.id)})),0,x=>{const b=$('#v-restore');b.hidden=!x;if(x)b.textContent='Zet '+x.label.replace(/^\S+ /,'')+' terug'});$('.cmpb').hidden=false;
