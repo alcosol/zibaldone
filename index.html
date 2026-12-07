@@ -206,7 +206,7 @@ let tag=null,cfg=LS.get('cfg',{}),notes=LS.get('notes',[]),cur=null,q='',lastRaw
 const CLIENT_ID='944670607121-bg0sthlffrqt0flgh9re5qp8e8nqqifo.apps.googleusercontent.com',SCOPE='https://www.googleapis.com/auth/drive.file',API='https://www.googleapis.com/drive/v3/files',UP='https://www.googleapis.com/upload/drive/v3/files',FIELDS='id,name,modifiedTime,version,trashed,webViewLink,appProperties,size';
 let auth=LS.get('auth',null),tc=null,afterAuth=null;
 notes.forEach(n=>{n.saving=false;n.again=false;n.busy=false});
-const VER='2026-12-07e';
+const VER='2026-12-07f';
 let logBuf=LS.get('log',[]),lT=null;
 let logDirty=false,logPushed=0,logBusy=false;
 function log(k,m,key){logDirty=true;const L=logBuf[logBuf.length-1];m=String(m).slice(0,300);if(key&&L&&L[3]===key&&Date.now()-L[0]<6e5){L[0]=Date.now();L[2]=m;L[4]=(L[4]||1)+1}else logBuf.push(key?[Date.now(),k,m,key]:[Date.now(),k,m]);if(logBuf.length>300)logBuf.splice(0,logBuf.length-300);if(!lT)lT=setTimeout(saveLog,800)}
@@ -233,7 +233,7 @@ async function pushLog(force){if(logBusy||!logDirty||!valid()||!cfg.folder||!for
   catch(e){if(e.code!=='notfound')throw e;cfg.logFile=null;cfg.logDir=null;LS.set('cfg',cfg);logDirty=true}
   logPushed=Date.now()}catch(e){logDirty=true}logBusy=false}
 setInterval(()=>pushLog(false),6e4);
-function persistNow(){clearTimeout(pT);pT=null;saveLog();const all=notes.map(({saving,again,busy,pinBusy,...n})=>n);
+function persistNow(){clearTimeout(pT);pT=null;saveLog();const all=notes.map(({saving,again,busy,pinBusy,up,...n})=>n);
  try{localStorage.setItem('zib:notes',JSON.stringify(all))}catch(e){try{localStorage.setItem('zib:notes',JSON.stringify(all.map(n=>n.dirty?n:{...n,text:null,base:null})))}catch(e2){}}}
 const persist=()=>{if(!pT)pT=setTimeout(persistNow,400);if(W)rowsSoon()};
 const uid=()=>Math.random().toString(36).slice(2,10)+Date.now().toString(36);
@@ -363,13 +363,16 @@ function preload(){const todo=notes.filter(n=>n.text==null&&n.fid&&!n.busy).sort
   drive.read(n.fid).then(t=>{if(n.text==null){n.text=t;n.base=t;if(n.rh){n.ext=n.rh!==h32(t);n.rh=null}persist();rowsSoon()}}).catch(()=>{}).finally(()=>{n.busy=false;loading--;next()});next()};
  next();next();next()}
 
-function schedule(){clearTimeout(timer);timer=setTimeout(()=>save(cur),2500)}
+// Bewaren in Drive maakt telkens een versie: eerst na 2,5 s pauze, daarna hoogstens om de 2 min zolang je doorschrijft. Verlaten van nota of app bewaart meteen (flush).
+function schedule(){clearTimeout(timer);timer=setTimeout(()=>save(cur),Math.max(2500,(cur.up||0)+12e4-Date.now()))}
 async function save(n){
  if(!n||!n.dirty)return;
  if(!valid()){if(n===cur)renderNote();return}
  if(!cfg.folder){refresh();return}
  if(n.saving){n.again=true;return}
  if(!n.fid&&blank(n.text))return;
+ if(n.fid&&n.text===n.base&&n.ver!=='opnieuw'){n.dirty=false;persist();if(n===cur)renderNote();return}
+ n.up=Date.now();
  n.saving=true;n.failed=false;n.err=null;if(n===cur)renderNote();
  const snap=n.text,name=fname(snap);let merged=null;
  try{
@@ -930,7 +933,7 @@ barEl.addEventListener('mousedown',e=>{if(e.target.closest('button[data-f]'))e.p
 barEl.addEventListener('click',e=>{const b=e.target.closest('button[data-f]');if(b&&e.detail===0)fmt(b.dataset.f)});
 if(window.navigator.standalone===true||matchMedia('(display-mode: standalone)').matches)document.documentElement.classList.add('sa');
 if(window.visualViewport){visualViewport.addEventListener('resize',fit);visualViewport.addEventListener('scroll',fit)}
-addEventListener('pagehide',persistNow);addEventListener('resize',fit);addEventListener('scroll',()=>{if(scrollY)scrollTo(0,0)});fit();
+addEventListener('pagehide',persistNow);addEventListener('blur',()=>{if(cur&&cur.dirty)flush()});addEventListener('resize',fit);addEventListener('scroll',()=>{if(scrollY)scrollTo(0,0)});fit();
 function enter(){const s=getSel();if(!s)return;const t=readText(),c=s[0],ls=t.lastIndexOf('\n',c-1)+1,le=t.indexOf('\n',c),lt=t.slice(ls,le<0?t.length:le);
  const m=lt.match(/^(\s*)([-*] \[[ xX]\] |[-*] |(\d+)\. )/);
  if(m&&c>=ls+m[0].length){if(lt.trim()===m[0].trim()){setText(t.slice(0,ls)+t.slice(ls+m[0].length),ls,null,1);return}
