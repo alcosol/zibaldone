@@ -206,7 +206,7 @@ let tag=null,cfg=LS.get('cfg',{}),notes=LS.get('notes',[]),cur=null,q='',lastRaw
 const CLIENT_ID='944670607121-bg0sthlffrqt0flgh9re5qp8e8nqqifo.apps.googleusercontent.com',SCOPE='https://www.googleapis.com/auth/drive.file',API='https://www.googleapis.com/drive/v3/files',UP='https://www.googleapis.com/upload/drive/v3/files',FIELDS='id,name,modifiedTime,version,trashed,webViewLink,appProperties,size';
 let auth=LS.get('auth',null),tc=null,afterAuth=null;
 notes.forEach(n=>{n.saving=false;n.again=false;n.busy=false});
-const VER='2026-12-07g';
+const VER='2026-12-07h';
 let logBuf=LS.get('log',[]),lT=null;
 let logDirty=false,logPushed=0,logBusy=false;
 function log(k,m,key){logDirty=true;const L=logBuf[logBuf.length-1];m=String(m).slice(0,300);if(key&&L&&L[3]===key&&Date.now()-L[0]<6e5){L[0]=Date.now();L[2]=m;L[4]=(L[4]||1)+1}else logBuf.push(key?[Date.now(),k,m,key]:[Date.now(),k,m]);if(logBuf.length>300)logBuf.splice(0,logBuf.length-300);if(!lT)lT=setTimeout(saveLog,800)}
@@ -322,6 +322,7 @@ const drive={
  update(fid,name,text){const m=mp({name,appProperties:{zibDev:DEV,zibH:h32(text)}},text);return req(UP+'/'+fid+'?uploadType=multipart&fields='+FIELDS,{method:'PATCH',...m})},
  revisions:fid=>req(API+'/'+fid+'/revisions?fields=revisions(id,modifiedTime,size,md5Checksum,keepForever)&pageSize=200').then(p=>p.revisions||[]),
  revText:(fid,rid)=>req(API+'/'+fid+'/revisions/'+rid+'?alt=media',{},true),
+ dropRev:(fid,rid)=>req(API+'/'+fid+'/revisions/'+rid,{method:'DELETE'},true),
  keep:(fid,rid)=>req(API+'/'+fid+'/revisions/'+rid+'?fields=id',{method:'PATCH',headers:{'Content-Type':'application/json'},body:JSON.stringify({keepForever:true})}),
  props:(fid,p)=>req(API+'/'+fid+'?fields='+FIELDS,{method:'PATCH',headers:{'Content-Type':'application/json'},body:JSON.stringify({appProperties:p})}),
  trashed:folder=>req(API+'?'+qs({q:`'${folder}' in parents and trashed = true`,fields:'files(id,name,modifiedTime,mimeType)',pageSize:100,orderBy:'modifiedTime desc'})).then(p=>(p.files||[]).filter(f=>f.mimeType!=='application/vnd.google-apps.folder')),
@@ -601,7 +602,7 @@ async function compare(n,from){flush();from=from||n;if(!n.conflictOf){const c=cf
  $('#c-theirs').onclick=async()=>{try{await drive.trash(n.fid)}catch(e){fail(e);return}notes=notes.filter(x=>x!==n);persist();openNote(o);flash('Versie '+lb+' gehouden')};
  $('#c-mine').onclick=async()=>{o.text=n.text;o.base=ot;o.ver=ov;o.dirty=true;o.failed=false;o.t=Date.now();await save(o);if(o.failed||o.dirty){$('#c-err').textContent='Bewaren lukte niet. Probeer opnieuw.';return}
   try{await drive.trash(n.fid)}catch(e){}notes=notes.filter(x=>x!==n);persist();openNote(o);flash('Versie '+la+' gehouden')}}
-// Eén versie per werksessie: een pauze van 10 minuten sluit een sessie af; ongewijzigde inhoud telt niet als nieuwe versie.
+// Lijst: blijvende versies plus werksessies van de laatste 7 dagen. Eén versie per werksessie: een pauze van 10 minuten sluit een sessie af; ongewijzigde inhoud telt niet als nieuwe versie.
 function sessions(r){const t=x=>Date.parse(x.modifiedTime);return r.filter((x,i)=>i===r.length-1||t(r[i+1])-t(x)>=6e5).filter((x,i,a)=>i===a.length-1||!x.md5Checksum||x.md5Checksum!==a[i+1].md5Checksum)}
 // Drive wist gewone versies na 30 dagen of zodra er 100 zijn. Het einde van een werksessie dat substantieel verschilt van de vorige blijvende versie wordt "Keep Forever".
 function substantial(a,b){const A=a.split('\n'),B=b.split('\n'),pr=lcsPairs(A,B);if(!pr)return true;let c=0,l=0,i=0,j=0;
@@ -609,15 +610,15 @@ function substantial(a,b){const A=a.split('\n'),B=b.split('\n'),pr=lcsPairs(A,B)
   const p=xs.join('\n'),q=ys.join('\n');let k=0,e=0;while(k<p.length&&k<q.length&&p[k]===q[k])k++;while(e<p.length-k&&e<q.length-k&&p[p.length-1-e]===q[q.length-1-e])e++;c+=Math.max(p.length,q.length)-k-e}i=x+1;j=y+1}
  return c>=200||l>=3}
 async function keep(n){if(n.keeping||!n.fid)return;n.keeping=true;
- try{const all=await drive.revisions(n.fid),t=x=>Date.parse(x.modifiedTime),kp=all.filter(x=>x.keepForever).pop(),from=Math.max(kp?t(kp):-1,n.kchk||-1);
+ try{const all=await drive.revisions(n.fid),t=x=>Date.parse(x.modifiedTime),ks=all.filter(x=>x.keepForever),kp=ks[ks.length-1],from=Math.max(kp?t(kp):-1,n.kchk||-1);
   let ref=kp?await drive.revText(n.fid,kp.id):null;
   for(const r of sessions(all).slice(0,-1)){if(t(r)<=from||r.keepForever)continue;const x=await drive.revText(n.fid,r.id);
-   if(ref==null||substantial(ref,x)){await drive.keep(n.fid,r.id);ref=x;log('versie',nid(n)+' blijvend bewaard ('+r.modifiedTime+')')}n.kchk=t(r)}
+   if(ref==null||substantial(ref,x)){if(ks.length>=200){const o=ks.shift();await drive.dropRev(n.fid,o.id);log('versie',nid(n)+' oudste blijvende versie gewist ('+o.modifiedTime+')')}await drive.keep(n.fid,r.id);ks.push(r);ref=x;log('versie',nid(n)+' blijvend bewaard ('+r.modifiedTime+')')}n.kchk=t(r)}
  }catch(e){log('versies',nid(n)+' blijvend bewaren mislukt: '+errMsg(e))}n.keeping=false;persist()}
 async function versions(n){flush();cur=null;ed=null;status('');count('');
  bar(`<button class="btn" id="b-back" aria-label="Terug naar de notitie">${ic('back')}</button>`);$('#b-back').onclick=()=>openNote(n);
  const v=$('#view');v.innerHTML=`<div class="panel vp"><div id="dv"><p>Laden…</p></div><div class="stack cmpb" hidden><button class="btn out" id="v-cancel">Sluiten</button><button class="btn out cvb" id="v-restore"></button></div></div>`;
- let revs;try{revs=sessions(await drive.revisions(n.fid)).reverse()}catch(e){fail(e,()=>versions(n));return}
+ let revs;try{revs=sessions(await drive.revisions(n.fid)).filter((r,i,a)=>r.keepForever||i===a.length-1||Date.now()-Date.parse(r.modifiedTime)<6048e5).reverse()}catch(e){fail(e,()=>versions(n));return}
  const dvEl=$('#dv');if(!dvEl)return;const old=revs.slice(n.dirty?0:1,60);if(!old.length){dvEl.innerHTML='<p>Geen eerdere versies gevonden.</p>';return}
  const dv=diffView(dvEl,n.text||'','Nu',old.map(r=>({label:fmtD(r.modifiedTime),load:()=>drive.revText(n.fid,r.id)})),0,x=>{const b=$('#v-restore');b.hidden=!x;if(x)b.textContent='Zet '+x.label.replace(/^\S+ /,'')+' terug'});$('.cmpb').hidden=false;
  $('#v-cancel').onclick=()=>openNote(n);
