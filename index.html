@@ -206,7 +206,7 @@ let tag=null,cfg=LS.get('cfg',{}),notes=LS.get('notes',[]),cur=null,q='',lastRaw
 const CLIENT_ID='944670607121-bg0sthlffrqt0flgh9re5qp8e8nqqifo.apps.googleusercontent.com',SCOPE='https://www.googleapis.com/auth/drive.file',API='https://www.googleapis.com/drive/v3/files',UP='https://www.googleapis.com/upload/drive/v3/files',FIELDS='id,name,modifiedTime,version,trashed,webViewLink,appProperties,size';
 let auth=LS.get('auth',null),tc=null,afterAuth=null;
 notes.forEach(n=>{n.saving=false;n.again=false;n.busy=false});
-const VER='2026-12-07b';
+const VER='2026-12-07c';
 let logBuf=LS.get('log',[]),lT=null;
 let logDirty=false,logPushed=0,logBusy=false;
 function log(k,m,key){logDirty=true;const L=logBuf[logBuf.length-1];m=String(m).slice(0,300);if(key&&L&&L[3]===key&&Date.now()-L[0]<6e5){L[0]=Date.now();L[2]=m;L[4]=(L[4]||1)+1}else logBuf.push(key?[Date.now(),k,m,key]:[Date.now(),k,m]);if(logBuf.length>300)logBuf.splice(0,logBuf.length-300);if(!lT)lT=setTimeout(saveLog,800)}
@@ -572,7 +572,7 @@ function diffView(box,A,la,vers,view=0,on){let dif=true,tok=0;const T=new Map();
  box.innerHTML=`<div class="vstrip"><button data-v="d">Verschillen</button><span class="vsep"></span><button data-v="a" class="cva"></button>${vers.map((v,i)=>`<button data-v="${i}"></button>`).join('')}</div><div class="ed hidemk vw"></div>`;
  const bs=box.querySelectorAll('.vstrip button'),out=box.querySelector('.vw');bs[1].textContent=la;vers.forEach((v,i)=>bs[i+2].textContent=v.label);
  const get=i=>T.get(i)||(T.set(i,Promise.resolve().then(()=>vers[i].load()).catch(e=>{T.delete(i);throw e})),T.get(i));
- const show=async()=>{const k=++tok,nu=view==='a';bs.forEach(x=>{const v=x.dataset.v;x.classList.toggle('on',v==='d'?dif&&!nu:v===String(view));if(v==='d')x.classList.toggle('off',nu);else if(v!=='a')x.classList.toggle('cvb',+v===view)});
+ const show=async()=>{const k=++tok,nu=view==='a';bs.forEach(x=>{const v=x.dataset.v;x.classList.toggle('on',v==='d'?dif&&!nu:v===String(view));if(v==='d')x.classList.toggle('off',nu);else if(v==='a')x.classList.toggle('cva',nu||dif);else x.classList.toggle('cvb',+v===view)});
   on&&on(nu?null:vers[view]);if(nu){out.innerHTML=vwLines(esc(A));medFill(out);return}
   let B;try{B=await get(view)}catch(e){if(k===tok)out.textContent='Deze versie kon niet geladen worden.';return}if(k!==tok)return;
   if(!dif)out.innerHTML=vwLines(esc(B));else if(A===B)out.textContent='Geen verschillen.';else{const h=cmpHTML(A,B);if(h==null)out.textContent='Te groot om te vergelijken. Kies hierboven een versie.';else out.innerHTML=vwLines(h)}
